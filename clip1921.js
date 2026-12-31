@@ -164,19 +164,19 @@ tunnel(){
       c.save();c.translate(b.o[0],b.o[1]);c.scale(e,e);c.translate(-b.o[0],-b.o[1]);for(const r of b.L)mot(c,...r);c.restore()});
     c.globalCompositeOperation='source-over'}}
 },
-// La ligne de feu : les lettres sont là depuis le début, noires dans le noir. L'horizon s'allume derrière et les fait apparaître.
+// La ligne de feu : l'horizon s'allume d'un bout à l'autre, puis « LE FRONT. » sort de terre devant les lueurs, en dernier.
 front(el){
-  const S={o:0,l:-.05,k:0},P=$('.eclairs p',el),K='B:LE FRONT.';
+  const S={o:0,l:-.05,k:0,fl:0},P=$('.eclairs p',el),K='B:LE FRONT.';
   const g=(W,H)=>{const m=marge(W),w=W-2*m,h=Math.min(H*(W<H?.16:.3),nat(K,w)*(W<H?2:1));return{m,w,h,y:H*.66}};
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.17,H*.76],temps:[.12,.36,.56,.9],tenue:.45,tl(t){t.to(S,{o:1,duration:.12,ease:'sine.out'},.03).to(S,{l:1.32,duration:.76,ease:'none'},.06)
-    .fromTo(P[0],{autoAlpha:.35},{autoAlpha:1,duration:.06,ease:'none'},.03).to(P[0],{autoAlpha:0,duration:.03,ease:'none'},.42).fromTo(P[1],{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.46)},
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.17,H*.76],temps:[.1,.34,.57,.88],tenue:.6,cran:1,evts:[[.71,t=>t.fromTo(S,{k:0},{k:1,duration:1.15,ease:'power3.out'},0).fromTo(S,{fl:0},{fl:1,duration:.16,ease:'power2.in'},0).to(S,{fl:0,duration:1.5,ease:'power2.out'},.16)]],tl(t){t.to(S,{o:1,duration:.1,ease:'sine.out'},.03).to(S,{l:1.32,duration:.42,ease:'none'},.05)
+    .fromTo(P[0],{autoAlpha:.35},{autoAlpha:1,duration:.05,ease:'none'},.03).to(P[0],{autoAlpha:0,duration:.03,ease:'none'},.43).fromTo(P[1],{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.47)},
   dessine(c,W,H,T){const{m,w,h,y}=g(W,H),L=[];
     for(let i=0;i<8;i++){const x=(i+.5)/8+(hasard(i+20)-.5)*.07,vu=lisse(x-.02,x+.1,S.l);if(vu<=0)continue;const ph=(T*(.2+.17*hasard(i+31))+hasard(i+5))%1,a=ph<.04?ph/.04:Math.exp(-(ph-.04)*5.5);L.push([x,y/HT-.004,vu*(.1+.62*a*(.45+.55*hasard(i+Math.floor(T*.2)))),.075+.05*hasard(i+2)])}
-    AMB.ciel(c,'nuit',W,HT,T,[y/HT,1,.9,S.l,0,0,.18,S.o],L);
+    AMB.ciel(c,'nuit',W,HT,T,[y/HT,1,.9,S.l,0,0,.18,S.o*(1+.85*S.fl)],L);
     // étincelles et fusées lointaines qui montent derrière la crête
     c.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const x=.06+.88*hasard(i+60);if(S.l<x+.05)continue;const a=(T*(.13+.08*hasard(i+3))+hasard(i+70))%1.6;if(a>1)continue;const X=W*x+(hasard(i+8)-.5)*W*.16*a,Y=y-H*(.36+.12*hasard(i+44))*(1-(1-a)**2),v=Math.sin(a*Math.PI)*S.o;c.fillStyle=`rgba(255,${190+40*hasard(i)|0},120,${.9*v})`;c.beginPath();c.arc(X,Y,1.5+W*.0012,0,6.29);c.fill();c.fillStyle=`rgba(255,150,60,${.1*v})`;c.beginPath();c.arc(X,Y,9+W*.008,0,6.29);c.fill()}
     c.globalCompositeOperation='source-over';
-    c.fillStyle=`rgba(0,0,0,${S.o})`;crete(c,W,y,H*.02,3,y+H*.02);{const d=c.createLinearGradient(0,y+H*.019,0,y+H*.05);d.addColorStop(0,`rgba(0,0,0,${S.o})`);d.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=d;c.fillRect(0,y+H*.019,W,H*.035);c.fillStyle=`rgba(0,0,0,${S.o})`};piquets(c,W,y+H*.006,H*.045,5,11);mot(c,K,m,y-h+H*.006,w,h);
+    c.fillStyle=`rgba(0,0,0,${S.o})`;crete(c,W,y,H*.02,3,y+H*.02);{const d=c.createLinearGradient(0,y+H*.019,0,y+H*.05);d.addColorStop(0,`rgba(0,0,0,${S.o})`);d.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=d;c.fillRect(0,y+H*.019,W,H*.035);c.fillStyle=`rgba(0,0,0,${S.o})`};piquets(c,W,y+H*.006,H*.045,5,11);if(S.k>0){c.save();c.beginPath();c.rect(0,0,W,y+H*.008);c.clip();mot(c,K,m,y-h+H*.006+(1-S.k)*h*1.08,w,h);c.restore()}
     const d=c.createLinearGradient(0,y+H*.03,0,y+H*.12);d.addColorStop(0,'rgba(0,0,0,0)');d.addColorStop(1,'#000');c.fillStyle=d;c.fillRect(0,y+H*.03,W,H*.09+1);c.fillStyle='#000';c.fillRect(0,y+H*.12,W,HT)}}
 },
 // Les bombardements : chaque explosion éclaire une phrase, la terre monte et retombe devant
@@ -239,17 +239,18 @@ gaz(el){
 fusee(el){
   const S={r:0,b:0,d:0,i:0,f:0},P=$('.eclairs p',el),K=['G:TOUJOURS LES MÊMES','B:POILUS.'];
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1,1.75]:[.62,.72],H*(W<H?.3:.4),H*(W<H?.66:.62));
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.2,texte(W,H).bas+H*.05],temps:[.16,.5,.8],tenue:.4,evts:[[.07,t=>t.fromTo(S,{r:0},{r:1,duration:1.15,ease:'power2.out'},0).fromTo(S,{b:0},{b:1,duration:.07,ease:'none'},1.12).fromTo(S,{i:0},{i:1.3,duration:.09,ease:'power2.in'},1.14).to(S,{i:1,duration:.7,ease:'power2.out'},1.23).fromTo(P[0],{opacity:.4},{opacity:1,duration:.08},1.14)]],tl(t){t.fromTo(P[0],{visibility:'visible'},{visibility:'visible',duration:.001,immediateRender:true},0).set(P[0],{visibility:'hidden'},.44).to(S,{d:1,duration:.62,ease:'none'},.22).to(S,{f:1,duration:.12,ease:'sine.in'},.86)},
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.2,texte(W,H).bas+H*.05],temps:[.18,.56,.82],tenue:.4,evts:[[.07,t=>t.fromTo(S,{r:0},{r:1,duration:1.15,ease:'power2.out'},0).fromTo(S,{b:0},{b:1,duration:.07,ease:'none'},1.12).fromTo(S,{i:0},{i:1.3,duration:.09,ease:'power2.in'},1.14).to(S,{i:1,duration:.7,ease:'power2.out'},1.23).fromTo(P[0],{opacity:.4},{opacity:1,duration:.08},1.14)]],tl(t){t.fromTo(P[0],{visibility:'visible'},{visibility:'visible',duration:.001,immediateRender:true},0).set(P[0],{visibility:'hidden'},.44).to(S,{d:1,duration:.62,ease:'none'},.22).to(S,{f:1,duration:.12,ease:'sine.in'},.86)},
   dessine(c,W,H,T){const P=W<H,hz=H*.5,bal=Math.sin(S.d*11+T*.9)*W*.018;
     const lx=S.b>0?W*mele(.8,.3,S.d)+bal:W*mele(.52,.8,S.r),ly=S.b>0?H*mele(.1,.4,S.d):mele(HT*.98,H*.1,S.r),vac=.86+.1*Math.sin(T*13)+.07*Math.sin(T*23.7),I=S.i*vac*(1-S.f*.93);
     AMB.ciel(c,'nuit',W,HT,T,[hz/HT,1,.7*(.25+I*1.4),-1,1,I*2.5,1.1,1],[[lx/W,ly/HT,I*.82+(1-S.b)*S.r*.06,.13]],undefined,['#05070d','#20262e']);
-    const t=texte(W,H),pied=t.L[1][2]+t.L[1][4],gx=lx,force=I;
+    // la deuxième phrase n'arrive qu'une fois la première lue
+    const t=texte(W,H),pied=t.L[1][2]+t.L[1][4],gx=lx,force=I,venue=lisse(.3,.46,S.d);
     // ombres : chaque lettre s'étire en s'éloignant de la fusée
-    if(force>.02){const hL=pied-hz,long=mele(.95,2.1,S.d);c.save();c.beginPath();c.rect(0,hz,W,pied-hz+2);c.clip();c.globalAlpha=.62*borne(force*1.4)*lisse(.04,.3,S.d);c.fillStyle='#000';for(const[k,x,y,w,h]of t.L)ombres(c,k,x,y,w,h,gx,.55*long,.62);
+    if(force>.02){const hL=pied-hz,long=mele(.95,2.1,S.d);c.save();c.beginPath();c.rect(0,hz,W,pied-hz+2);c.clip();c.globalAlpha=.62*borne(force*1.4)*venue;c.fillStyle='#000';for(const[k,x,y,w,h]of t.L)ombres(c,k,x,y,w,h,gx,.55*long,.62);
       c.restore();for(let i=0;i<7;i++){const X=W*(.04+i*.155),Y=H*(.55+.012*(i%3)),q=(X-gx)*.55;c.strokeStyle=`rgba(0,0,0,${.5*force})`;c.lineWidth=2.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X+q*.5,hz+2);c.stroke()}}
     c.strokeStyle=c.fillStyle=ton([4,5,8],[96,108,122],force*.8);for(let i=0;i<7;i++)queue(c,W*(.04+i*.155),H*(.55+.012*(i%3)),H*.055);for(let k=0;k<3;k++)barbele(c,-10,H*(.515+k*.014),W+10,H*(.517+k*.014),H*.006,.9,k+3,7);
     // les mots reçoivent la lumière
-    lumiere(c,W,HT,t.L,q=>{const g=q.createRadialGradient(lx,ly,0,lx,ly,H*mele(.95,.72,S.d));const u=Math.min(1,force*1.05);g.addColorStop(0,ton([20,23,30],[255,255,255],u));g.addColorStop(.45,ton([15,18,24],[226,236,248],u*lisse(.0,.35,S.d)));g.addColorStop(1,ton([12,14,20],[118,134,156],u*lisse(.1,.6,S.d)));return g});
+    c.globalAlpha=venue;if(venue>0)lumiere(c,W,HT,t.L,q=>{const g=q.createRadialGradient(lx,ly,0,lx,ly,H*mele(.95,.72,S.d));const u=Math.min(1,force*1.05);g.addColorStop(0,ton([20,23,30],[255,255,255],u));g.addColorStop(.45,ton([15,18,24],[226,236,248],u*lisse(.0,.35,S.d)));g.addColorStop(1,ton([12,14,20],[118,134,156],u*lisse(.1,.6,S.d)));return g});c.globalAlpha=1;
     // la fusée, son parachute et sa fumée
     c.globalCompositeOperation='lighter';if(S.r>0&&S.b<1)for(let i=0;i<26;i++){const q=S.r-i*.012;if(q<0)break;const X=W*mele(.52,.8,q)+(hasard(i)-.5)*5,Y=mele(HT*.98,H*.1,q);c.fillStyle=`rgba(255,${210-i*5},${150-i*5},${.8*(1-i/26)})`;c.beginPath();c.arc(X,Y,2.4*(1-i/30),0,6.29);c.fill()}
     if(S.b>0){const R=H*(.05+.12*I+.35*Math.max(0,1-S.d*14)*S.b*(1-S.f)),g=c.createRadialGradient(lx,ly,0,lx,ly,R);g.addColorStop(0,`rgba(255,255,255,${I})`);g.addColorStop(.12,`rgba(235,244,255,${.75*I})`);g.addColorStop(.4,`rgba(160,190,235,${.2*I})`);g.addColorStop(1,'rgba(120,150,210,0)');c.fillStyle=g;c.fillRect(lx-R,ly-R,2*R,2*R);
