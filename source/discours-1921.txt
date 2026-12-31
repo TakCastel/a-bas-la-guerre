@@ -1,12 +1,12 @@
-# clip ouverture 330
+# clip ouverture 36
 Mesdemoiselles, Mesdames, Messieurs, mes chers camarades,
 # lire rose
 Au nom des Poilus de la grande guerre, au nom du Conseil municipal et de la population tout entière, que j’ai eu l’occasion de représenter cette année dans une autre circonstance, je prends la parole au pied de ce monument pour saluer la mémoire de ceux d’entre nous qui sont morts pour que nous restions Français. Aux dix-sept enfants de Baâlons qui, moins heureux que nous, sont restés dans la fournaise, aux deux victimes civiles qui sont mortes dans les geôles allemandes et dont le nom à tous est désormais gravé dans le marbre, j’adresse ainsi qu’à leurs familles éplorées, leurs veuves et leurs orphelins, l’expression de ma plus profonde sympathie et de notre éternelle reconnaissance.
 … Gloire à jamais à ceux qui sont morts en défendant la Liberté !!!
 Et maintenant, si vous voulez, et cette fois je parle en mon nom personnel, reportons-nous sept ans en arrière.
-# clip rembobine 230
+# clip rembobine 105
 
-# clip orage 560
+# clip orage 62
 1er août 1914.
 Jour néfaste !…
 Ciel d’orage, tout chargé d’électricité !
@@ -15,26 +15,26 @@ C’est la mobilisation !
 # lire blanc
 Et quoi qu’en dise à cette époque le président Poincaré, la mobilisation, c’est la guerre…
 Oui, c’est la guerre ! nous le savons, c’est la guerre !!!
-# clip tunnel 430
+# clip tunnel 46
 C’est la guerre, c’est la folie, c’est la barbarie qui reprend ses droits.
 # lire noir
 Le cœur bien gros, nous attendons l’ordre de partir, c’est déjà fait pour quelques-uns et pour les autres, ça ne tarde pas.
 Enfin ! Puisqu’il le faut… nous sommes attaqués, il faut bien nous défendre !
 Deux jours après, nous sommes à Verdun, d’autres ailleurs mais tous repartis sur
-# clip front 370
+# clip front 58
 l’immense ligne de feu
 qui désormais va s’appeler
 le front.
 # lire noir
 Vous retracer toutes les misères endurées par les poilus (vous vous en souvenez, camarades combattants) pendant plus de quatre années passées sur cette ligne infernale, sur la Marne, sur l’Yser, à Verdun, sur la Piave, sur la Somme, aux Dardanelles, à Salonique, sur les fronts anglais, italiens, serbes, partout… est pour moi un devoir auquel je ne faillirai pas. Et si les nuits sans sommeil et les jours sans alerte m’ont donné tout le loisir de penser et d’écrire, qu’il me soit permis de faire appel à ma mémoire pour dire bien haut ce que nous avons souffert.
 Misérables poilus des régions envahies sans nouvelles de leurs familles, sans argent et sans aucun soutien, nous avons fait exactement le même service que ceux des régions de l’intérieur. Abandonnés de tous et particulièrement de nos parlementaires (souvenez-vous, camarades, qu’ils nous ont alloué généreusement
-# clip sous 340
+# clip sous 58
 un sou par jour pendant quinze mois, un sou par jour pour faire ce métier là)
 # lire noir
 il nous a fallu subir aux tranchées les intempéries de quatre hivers consécutifs…
-# clip hiver 320
+# clip hiver 68
 Ah ! Ces hivers, ces longs hivers passés en ligne, sans abri, sans feu, sans sommeil et les pieds gelés,
-# clip obus 450
+# clip obus 62
 toujours dans la boue,
 sous les bombardements continuels
 de torpilles
@@ -42,7 +42,7 @@ et d’engins de tous calibres,
 venant de toutes les directions,
 # lire noir
 sous les menaces sans cesse renouvelées d’obus asphyxiants, de coups de main, d’explosions de mines ou de liquides enflammés,
-# clip gaz 390
+# clip gaz 60
 ces heures entières passées avec le masque sur le nez,
 # lire gaz
 ces quatre hivers passés dans des camps remplis de boue et d’hôtes peu confortables, ces offensives locales aussi inutiles que meurtrières auxquelles nous avons pris part me donnent de nouveau le droit et le devoir de maudire la guerre.
@@ -52,23 +52,23 @@ Et à ce sujet permettez-moi, camarades, de vous rappeler que fin 1916, j’écr
 Alors… alors seulement, j’ai compris que nous étions bien abandonnés, que nous étions sacrifiés et qu’il nous faudrait vider jusqu’à la lie la coupe d’amertume.
 Et en effet, à chaque attaque ou même sans attaque et à chacune de nos montées en ligne, nous laissions quelques-uns de nos camarades.
 Pour eux, la guerre était finie et pour nous, blessés, malades ou indemnes, le grand cauchemar continuait. Couchés sur un lit d’ambulance ou d’hôpital, il fallait entendre les hurlements de ceux d’entre nous qu’on transportait sur la table d’opération. Ah ! Ces plaintes, ces cris, ces gémissements de ceux que la mitraille n’avait pas complètement déchiquetés, c’était épouvantable, impossible à décrire… et ceux qui, rois, empereurs ou autres sont responsables de la guerre,
-# clip feu 300
+# clip feu 62
 méritent d’être grillés à petit feu
 # lire noir
 pour servir d’exemple à celui qui voudrait un jour les imiter.
 Lorsque sortis de l’hôpital, et après dix jours de convalescence, il fallait de nouveau retourner au front, le même métier recommençait, ce qui faisait dire à un loustic :
-# clip memes 300
+# clip memes 50
 « Ce sont toujours les mêmes qui se font tuer »
 # lire noir
 Et il avait raison. Dans les usines ou ailleurs, toujours les mêmes embusqués,
-# clip fusee 390
+# clip fusee 78
 devant les fils barbelés,
 toujours les mêmes poilus.
 # lire noir
 @photo-reseau-barbeles
 # lire rose
 Et pendant que là-bas, dans l’enfer du front,
-# clip cote 440
+# clip cote 66
 nous montions
 notre calvaire
 à la Côte 304
@@ -82,7 +82,7 @@ Je n’insiste pas et je laisse à l’Histoire le soin d’apprécier et le tem
 Mais néanmoins, qu’il me soit permis d’honorer au pied de ce monument élevé en l’honneur de ceux qui sont morts pour la France, la mémoire de notre regretté maire, Ernest Moreaux, resté à son poste à l’invasion et mort pendant l’occupation. Pendant que nous défendions pied à pied le sol natal, il est resté à sa place, il a fait son devoir, il est mort sans avoir vu la libération du territoire.
 Au nom des Poilus, je salue sa mémoire !
 Aussi, je ne puis continuer sans vous raconter ce qui s’est passé entre nous le dimanche 2 août 1914. Alors que je lui demandais ce qu’il ferait en cas d’invasion, alors que je craignais pour les femmes et les enfants que nous allions abandonner le lendemain, c’est de sa bonne grosse voix qu’il me répondit :
-# clip voix 260
+# clip voix 95
 « Pars tranquille, quoi qu’il arrive,
 # reste jaune
 je resterai là
@@ -94,15 +94,15 @@ Et aujourd’hui, en même temps que nous inaugurons ce monument au pied duquel 
 =Pendant l’occupation, des habitants de Baâlons ont caché et nourri un soldat français blessé. Les Allemands les ont mis en prison.
 Dans le même ordre d’idées, je salue également tous les personnels civils déportés en Allemagne et dont deux ne sont pas revenus. Ces hommes, ces femmes ont ravitaillé un soldat français, ils ont été condamnés à un et deux ans de prison. Au pied de ce monument, je dis bien haut qu’ils ont fait leur devoir.
 Camarades combattants, nos dix-sept compagnons d’armes qui sont disparus, nous pouvons nous porter garants qu’eux aussi, ils ont fait leur devoir. Pour délivrer leur famille du joug de l’étranger, ils ont eu la plus pénible, la plus terrible des destinées. Ils ont donné ce qu’ils avaient de meilleur, de plus précieux en eux-mêmes,
-# clip poussiere 330
+# clip poussiere 44
 leur jeunesse, leur amour, leurs espérances, leur vie…
 Ils ont donné tout.
-# noms gris
+# noms gris 36
 =Voici les 19 noms gravés sur le monument.
 # lire gris
 Saluons bien bas leur dépouille mortelle qui comme celle d’Auguste Jadon viendra reposer sous peu au pied de ce monument, saluons également les restes glorieux et épars de ceux qui dormiront toujours sur les champs de carnage n’ayant pu être retrouvés, Gaston Chopin et Fernand Vincent à Fleury, Jules Cheneaux au Chemin des Dames, Lucien Jadon en Argonne.
 Saluons bien bas toutes ces nobles victimes de la plus criminelle des guerres. Morts de la grande guerre, dormez en paix ! Nous ne vous oublierons pas et nous viendrons chaque année rendre visite au monument qui commémore votre sublime sacrifice.
-# clip jour 380
+# clip jour 74
 Et maintenant que la paix a fait place à la guerre,
 # lire bleu
 que la Victoire est venue délivrer nos chaumières, je m’adresse à tous ceux qui m’écoutent, aux jeunes en particulier et je leur dis : nous avons fait la guerre, la guerre de libération et ceux qui sont tombés ont droit qu’à leur cercueil la foule vienne et dise :
@@ -113,14 +113,14 @@ Travaillons donc et faisons en sorte qu’il n’y ait plus de guerres, car la g
 # lire orange
 Camarades combattants, quelques mots avant de finir. N’oubliez pas que si vous avez eu des devoirs pendant la guerre (et des devoirs terribles) aujourd’hui vous avez des droits. Clemenceau a dit, du haut de la tribune de la Chambre que vous aviez des droits sur la Nation, vous en avez sur tout. Vous étiez les premiers là-bas, il est juste, il est de toute logique que vous soyez les premiers ici.
 Soyons unis dans nos sociétés d’anciens combattants, soyons unis comme au front. « L’union fait la force ». Soyons unis et nos réclamations seront accueillies par nos représentants. Mutilés de la guerre, veuves, orphelins, anciens combattants, nous avons droit à autre chose que des discours et de belles paroles. Les pensions doivent être augmentées, la rente du combattant doit sortir des cartons de la Chambre et si pour aboutir il manque quelques millions, c’est bien simple : il n’y a qu’à
-# clip gorge 370
+# clip gorge 60
 faire rendre gorge aux profiteurs de la guerre
 # lire orange
 qui se sont enrichis pendant que nous étions sous la mitraille.
 # lire jaune
 Au nom des Poilus, merci aux jeunes gens et aux jeunes filles en particulier pour la magnifique couronne offerte à nos camarades, merci à tous ceux qui sont venus nous accompagner ici et au nom de tous j’adresse un dernier souvenir à la mémoire de ceux de nos camarades qui sont morts pour la patrie.
 Je crois enfin être leur interprète comme celui des vivants en criant bien haut au pied de ce monument :
-# clip abas 380
+# clip abas 50
 À bas la guerre ! Vive la France, vive la République et vive l’Humanité.
 # lire jaune
 P.-S. : Avant tout, nous devons nous entraider. C’est pourquoi je vous communique l’appel du maire de Blagny en faveur de la malheureuse veuve de guerre victime d’un terrible accident.

@@ -1,7 +1,7 @@
 // Le discours de 1921 en dix-huit plans. GSAP anime des valeurs simples (S), et chaque plan les dessine à sa façon.
 if(window.gsap&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
 gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
-document.body.classList.add('anime');
+document.body.classList.add('anime');document.documentElement.style.scrollBehavior='auto';
 const $=(q,r=document)=>[...r.querySelectorAll(q)],{g:TRACES,m:MOTS}=LETTRES,cache={};
 const css=getComputedStyle(document.documentElement),coul=n=>css.getPropertyValue('--'+n).trim();
 const ROSE=coul('rose'),JAUNE=coul('jaune'),ORANGE=coul('orange'),VERT=coul('vert2'),NEIGE=coul('neige'),GAZ=coul('gaz'),NUIT='#141824';
@@ -85,16 +85,16 @@ function vole(c,t,x,y,rr,a,tour){const k=Math.cos(a),q=Math.max(.05,Math.abs(k))
 // Une rangée de dents et sa gencive, dessinée une fois pour toutes. y=0 est le bord des dents, la gencive monte.
 function machoire(W,HM,bas){const d=Math.min(devicePixelRatio||1,2),o=document.createElement('canvas'),q=o.getContext('2d');o.width=Math.round(W*d);o.height=Math.round(HM*d);q.scale(d,d);q.translate(W/2,HM-HM*.03);
   const P=W<700,u=P?W*.185:W*.092,hT=u*1.28,D=[];for(const s of[-1,1]){let x=0;[1,.8,.88,.78,.8,.98,1,.96,.9].forEach((k,i)=>{const w=u*k*(bas?.9:1)*(1-i*.035);if(x<W/2+u)D.push({x:s>0?x:-x-w,w,h:hT*[1,.9,1.1,.88,.86,.8,.78,.76,.74][i]*(bas?.86:1),i,s});x+=w})}
-  if(bas)D.forEach(t=>t.x+=u*.42);const f=q.createLinearGradient(0,-hT*2.3,0,0);f.addColorStop(0,'#000');f.addColorStop(.5,'#1c0403');f.addColorStop(1,'#050000');
+  if(bas)D.forEach(t=>t.x+=u*.42);const f=q.createLinearGradient(0,-hT*2.3,0,0);f.addColorStop(0,'#000');f.addColorStop(1,'#000');
   q.fillStyle=f;q.fillRect(-W/2,-HM,W,HM-hT*.72);
   D.sort((a,b)=>b.i-a.i).forEach(t=>{const{x,w,h}=t,or=(bas?t.i===1&&t.s<0||t.i===3&&t.s>0:t.i===2&&t.s>0||t.i===4&&t.s<0),c=t.i===2?.2:.06,p=new Path2D();p.moveTo(x+w*.12,-h*1.2);p.bezierCurveTo(x-w*.03,-h*.7,x-w*.02,-h*.32,x+w*.07,-h*(.05+c*.6));p.quadraticCurveTo(x+w*.13,h*0,x+w*.5,h*.005+h*c*.2);p.quadraticCurveTo(x+w*.87,0,x+w*.93,-h*(.05+c*.6));p.bezierCurveTo(x+w*1.02,-h*.32,x+w*1.03,-h*.7,x+w*.88,-h*1.2);p.closePath();
-    const g=q.createLinearGradient(0,-h,0,0);(or?[[0,'#5e3c04'],[.25,'#c98a17'],[.5,'#ffe48a'],[.7,'#d99a22'],[1,'#6b4506']]:[[0,'#6b4a26'],[.2,'#b99a66'],[.55,'#eedfb8'],[.85,'#fbf3da'],[1,'#b9a276']]).forEach(s=>g.addColorStop(...s));q.fillStyle=g;q.fill(p);
+    const g=q.createLinearGradient(0,-h,0,0);(or?[[0,'#2a1802'],[.25,'#8a5a0c'],[.55,'#f3c552'],[.75,'#d99a22'],[1,'#ffdf8c']]:[[0,'#1c0d04'],[.2,'#4a2f16'],[.5,'#96764a'],[.82,'#e2c48c'],[1,'#ffd592']]).forEach(s=>g.addColorStop(...s));q.fillStyle=g;q.fill(p);
     q.save();q.clip(p);const e=q.createLinearGradient(x,0,x+w,0);e.addColorStop(0,'rgba(40,16,4,.72)');e.addColorStop(.2,'rgba(40,16,4,.08)');e.addColorStop(.7,'rgba(40,16,4,.05)');e.addColorStop(1,'rgba(30,12,2,.8)');q.fillStyle=e;q.fillRect(x-2,-h*1.3,w+4,h*1.5);
-    q.fillStyle=`rgba(255,255,255,${or?.75:.6})`;q.beginPath();q.ellipse(x+w*.33,-h*.5,w*.055,h*.21,.05,0,6.29);q.fill();q.fillStyle='rgba(255,255,255,.35)';q.beginPath();q.ellipse(x+w*.45,-h*.2,w*.035,h*.05,0,0,6.29);q.fill();
+    q.fillStyle=`rgba(255,240,210,${or?.7:.32})`;q.beginPath();q.ellipse(x+w*.33,-h*.5,w*.055,h*.21,.05,0,6.29);q.fill();q.fillStyle='rgba(255,240,210,.2)';q.beginPath();q.ellipse(x+w*.45,-h*.2,w*.035,h*.05,0,0,6.29);q.fill();
     if(!or){q.strokeStyle='rgba(96,58,18,.35)';q.lineWidth=.8;for(let k=0;k<2;k++){const X=x+w*(.4+.3*hasard(t.i*3+k+(t.s>0?9:0)));q.beginPath();q.moveTo(X,-h);q.quadraticCurveTo(X+w*.05,-h*.6,X-w*.02,-h*(.3+.3*hasard(k+t.i)));q.stroke()}}q.restore();q.strokeStyle='rgba(12,2,0,.85)';q.lineWidth=1.4;q.stroke(p)});
   // la gencive passe devant le haut des dents
   D.sort((a,b)=>a.x-b.x);const G=new Path2D();G.moveTo(-W/2-u,-HM);G.lineTo(-W/2-u,-hT*.6);D.forEach(t=>{G.lineTo(t.x,-t.h*.62);G.bezierCurveTo(t.x+t.w*.14,-t.h*1.02,t.x+t.w*.86,-t.h*1.02,t.x+t.w,-t.h*.62)});G.lineTo(W/2+u*2,-hT*.6);G.lineTo(W/2+u*2,-HM);G.closePath();
-  const g=q.createLinearGradient(0,-hT*2.1,0,-hT*.6);[[0,'#050000'],[.4,'#2c0705'],[.75,'#6e1a13'],[1,'#a63a2a']].forEach(s=>g.addColorStop(...s));q.fillStyle=g;q.fill(G);q.strokeStyle='rgba(20,0,0,.8)';q.lineWidth=2;q.stroke(G);q.save();q.clip(G);D.forEach(t=>{q.fillStyle='rgba(255,190,170,.2)';q.beginPath();q.ellipse(t.x+t.w*.42,-t.h*1.1,t.w*.2,t.h*.05,-.12,0,6.29);q.fill();q.fillStyle='rgba(255,225,210,.38)';q.beginPath();q.ellipse(t.x+t.w*.36,-t.h*1.11,t.w*.06,t.h*.022,-.12,0,6.29);q.fill()});q.restore();
+  const g=q.createLinearGradient(0,-hT*2.1,0,-hT*.6);[[0,'#000'],[.5,'#070100'],[.8,'#1d0403'],[1,'#4a100a']].forEach(s=>g.addColorStop(...s));q.fillStyle=g;q.fill(G);q.strokeStyle='rgba(20,0,0,.8)';q.lineWidth=2;q.stroke(G);
   const v=q.createLinearGradient(-W/2,0,W/2,0);v.addColorStop(0,'rgba(0,0,0,.85)');v.addColorStop(.24,'rgba(0,0,0,.12)');v.addColorStop(.5,'rgba(0,0,0,0)');v.addColorStop(.76,'rgba(0,0,0,.12)');v.addColorStop(1,'rgba(0,0,0,.85)');q.globalCompositeOperation='source-atop';q.fillStyle=v;q.fillRect(-W/2,-HM,W,HM*1.1);return o}
 
 const PLANS={
@@ -102,8 +102,8 @@ const PLANS={
 ouverture(){
   const S={a:1,b:.3,c:.3,d:.3},K=W=>W<1000?['G:MESDEMOISELLES,','G:MESDAMES,','G:MESSIEURS,','G:MES CHERS CAMARADES,']:['B:MESDEMOISELLES,','B:MESDAMES,','B:MESSIEURS,','G:MES CHERS CAMARADES,'];
   const T=(W,H)=>H*(W<H?.46:.78);
-  return{S,c:['rose','rose'],zone:(W,H)=>[(H-T(W,H))/2,(H+T(W,H))/2],tl(t){const e='power3.inOut',o={duration:.19,ease:e};
-    t.to(S,{a:.3,b:1,...o},.1).to(S,{b:.3,c:1,...o},.34).to(S,{c:.3,d:1,...o},.58).to(S,{a:.5,b:.5,c:.5,d:.5,duration:.13,ease:e},.79)},
+  return{S,c:['rose','rose'],zone:(W,H)=>[(H-T(W,H))/2,(H+T(W,H))/2],temps:[.04,.315,.555,.79,.97],cran:1,tl(t){const e='power3.inOut',o={duration:.16,ease:e};
+    t.to(S,{a:.3,b:1,...o},.1).to(S,{b:.3,c:1,...o},.35).to(S,{c:.3,d:1,...o},.59).to(S,{a:.5,b:.5,c:.5,d:.5,duration:.13,ease:e},.82)},
   dessine(c,W,H){fond(c,W,H,ROSE);c.fillStyle='#000';const m=marge(W),k=K(W),L=[S.a,S.b,S.c,S.d],t=T(W,H),g=t*.028,d=k.map(q=>desc(q)*.9),u=(t-3*g)/L.reduce((a,p,i)=>a+p*(1+d[i]),0);let y=(H-t)/2;
     L.forEach((p,i)=>{const h=u*p;mot(c,k[i],m,y,W-2*m,h);y+=h*(1+d[i])+g})}}
 },
@@ -111,7 +111,7 @@ ouverture(){
 rembobine(){
   const S={v:1921,n:0};let avant=1921,flou=0;
   const boite=(W,H)=>{const m=marge(W),g=W*.018,l=(W-2*m-3*g)/4;return[m,g,l,Math.min(H*.62,l*(W<H?1.75:1.6))]};
-  return{S,c:['rose','nuit'],zone:(W,H)=>{const h=boite(W,H)[3];return[(H-h)/2,(H+h)/2]},tl(t){t.to(S,{v:1914,duration:.74,ease:'power2.inOut'},.08).to(S,{n:1,duration:.5,ease:'power1.inOut'},.36)},
+  return{S,c:['rose','nuit'],zone:(W,H)=>{const h=boite(W,H)[3];return[(H-h)/2,(H+h)/2]},temps:[.04,.95],tenue:.3,tl(t){t.to(S,{v:1914,duration:.8,ease:'power1.inOut'},.07).to(S,{n:1,duration:.5,ease:'power1.inOut'},.36)},
   dessine(c,W,H){fond(c,W,H,ROSE);const[m,g,l,h]=boite(W,H),y=(H-h)/2;
     flou=mele(flou,borne(Math.abs(S.v-avant)*3),.3);avant=S.v;
     const f=S.v-Math.floor(S.v),v=Math.floor(S.v)+lisse(.22,.78,f),u=v-1910,un=u%10,di=u>=9&&u<=10?1+(u-9):u>10?2:1;
@@ -124,22 +124,21 @@ rembobine(){
 },
 // 3. L'orage du 1er août : chaque phrase est éclairée par un éclair, puis l'affiche de mobilisation tombe
 orage(el){
-  const S={e0:0,e1:0,e2:0,e3:0,f:0,x:.5,a:0},P=$('.eclairs p',el),K=[.3,.7,.42,.62];let B=[],cle='';
+  const S={x0:0,x1:0,x2:0,x3:0,a:0},P=$('.eclairs p',el),K=[.3,.7,.42,.62];let B=[],cle='';
   const eclair=(n,W,H)=>{let p=[[K[n]*W,-10],[(K[n]+(hasard(n+9)-.5)*.3)*W,H*.5]];
     for(let d=0,a=H*.17;d<6;d++,a*=.55){const q=[p[0]];for(let i=1;i<p.length;i++){const A=p[i-1],Z=p[i];q.push([(A[0]+Z[0])/2+(hasard(n*99+d*31+i)-.5)*a*1.5,(A[1]+Z[1])/2+(hasard(n*57+d*17+i)-.5)*a*.4],Z)}p=q}return p};
   const affiche=(W,H)=>pile(['B:C’EST LA','B:MOBILISATION !'],marge(W),W-2*marge(W),W<H?[1.5,2]:[1,1.7],H*(W<H?.5:.8),H/2);
-  return{S,vivant:1,c:['nuit','blanc'],zone:(W,H)=>[0,affiche(W,H).bas],tl(t){P.forEach((p,i)=>{const d=.03+i*.19;
-      t.set(S,{x:K[i]},d).fromTo(S,{['e'+i]:0},{['e'+i]:1,duration:.03,ease:'power3.in'},d).fromTo(S,{f:0},{f:1,duration:.012,ease:'none',immediateRender:false},d+.022)
-       .fromTo(p,{autoAlpha:i?0:.3},{autoAlpha:1,duration:.01,ease:'none'},d+.014).to(S,{f:0,duration:.12,ease:'power2.out'},d+.036).to(S,{['e'+i]:2,duration:.1,ease:'power1.in'},d+.036)
-       .to(p,{autoAlpha:0,duration:.012,ease:'none'},d+.186)});
-      t.to(S,{a:1,duration:.1,ease:'power3.in'},.8)},
+  return{S,vivant:1,c:['nuit','blanc'],zone:(W,H)=>[0,affiche(W,H).bas],temps:[.13,.32,.51,.7,.96],cran:1,evts:[0,1,2,3].map(i=>[.035+.19*i,t=>t.fromTo(S,{['x'+i]:0},{['x'+i]:1,duration:1.5,ease:'none'})]),tl(t){t.to(S,{a:1,duration:.1,ease:'power2.in'},.8)},
   dessine(c,W,H,T){if(cle!==W+'x'+H){cle=W+'x'+H;B=[0,1,2,3].map(n=>eclair(n,W,H))}
     fond(c,W,H,NUIT);
-    if(S.f>.01){const r=c.createRadialGradient(S.x*W,H*.2,0,S.x*W,H*.2,Math.max(W,H)*.9);r.addColorStop(0,`rgba(168,190,255,${.62*S.f})`);r.addColorStop(1,'rgba(168,190,255,0)');c.fillStyle=r;c.fillRect(0,0,W,HT)}
+    // l'éclair frappe en vrai temps : deux coups rapprochés, puis la lueur traîne
+    const V=[S.x0,S.x1,S.x2,S.x3],coup=v=>v<=0||v>=1?0:v<.03?v/.03:v<.09?1-.7*(v-.03)/.06:v<.115?.3+.6*(v-.09)/.025:.9*Math.exp(-(v-.115)*5.5);let f=.13*Math.max(0,Math.sin(T*1.1)*Math.sin(T*.43+1))**7,fx=.5+.35*Math.sin(T*.3);V.forEach((v,i)=>{const q=coup(v);if(q>f){f=q;fx=K[i]}});
+    P.forEach((p,i)=>{const la=V[i]>.02,fini=i<3?V[i+1]>0:S.a>0;p.style.visibility=!fini&&(la||!i)?'visible':'hidden';p.style.opacity=la?1:.3});
+    if(f>.01){const r=c.createRadialGradient(fx*W,H*.2,0,fx*W,H*.2,Math.max(W,H)*.9);r.addColorStop(0,`rgba(168,190,255,${.66*f})`);r.addColorStop(1,'rgba(168,190,255,0)');c.fillStyle=r;c.fillRect(0,0,W,HT)}
     c.strokeStyle='rgba(190,205,240,.26)';c.lineWidth=1.2;c.beginPath();
     for(let i=0;i<W/9;i++){const y=(hasard(i)*HT+T*(900+500*hasard(i+7)))%(HT+60)-60,x=hasard(i+3)*W*1.1;c.moveTo(x,y);c.lineTo(x-5,y+34)}c.stroke();
     c.lineCap='round';c.lineJoin='round';
-    B.forEach((p,i)=>{const e=S['e'+i];if(e<=0||e>=2)return;const n=Math.ceil(p.length*Math.min(1,e)),al=e>1?2-e:1;
+    B.forEach((p,i)=>{const v=V[i],e=v<=0?0:v<.03?v/.03:1+lisse(.13,.55,v);if(e<=0||e>=2)return;const n=Math.ceil(p.length*Math.min(1,e)),al=e>1?2-e:1;
       for(const[l,s]of[[W*.022,`rgba(140,170,255,${.16*al})`],[Math.max(3,W*.006),`rgba(255,255,255,${al})`]]){c.lineWidth=l;c.strokeStyle=s;c.beginPath();p.slice(0,n).forEach((q,j)=>j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()}
       c.lineWidth=Math.max(1.5,W*.0025);for(const k of[14,27,40])if(k<n){let[x,y]=p[k];c.beginPath();c.moveTo(x,y);for(let j=1;j<7;j++){x+=(k%2?1:-1)*W*.022*hasard(k+j+i);y+=H*.028*(.4+hasard(k*j+i));c.lineTo(x,y)}c.stroke()}});
     if(S.a>0){c.save();c.translate(0,HT*(S.a-1));fond(c,W,H,'#fff');c.fillStyle='#000';for(const l of affiche(W,H).L)mot(c,...l);c.restore()}}}
@@ -157,7 +156,7 @@ tunnel(){
       const note=e-r/Math.min(W,H)*W*.02;if(note>best[2])best=[X,Y,note]}
     let clair=2;while(clair<W*.2&&[0,1,2,3,4,5,6,7,8,9,10,11].every(j=>dedans(best[0]+Math.cos(j*.5236)*clair,best[1]+Math.sin(j*.5236)*clair)))clair+=.5;
     return{L,o:best,max:Math.max(120,Math.hypot(W,HT)/clair*1.25)}};
-  return{S,c:['blanc','noir'],zone:(W,H)=>[lignes(G[0],W,H).haut,H*.42],tl(t){[0,1,2,3,4].forEach(i=>t.to(S,{['z'+i]:1,duration:.3,ease:'slow(0.38,0.86,false)'},i*.148))},
+  return{S,c:['blanc','noir'],zone:(W,H)=>[lignes(G[0],W,H).haut,H*.3],temps:[.06,.298,.446,.594,.742],cran:1,tenue:.6,sortie:.5,mord:.24,tl(t){t.to(S,{z0:.53,duration:.1,ease:'none'},0).to(S,{z0:1,duration:.19,ease:'power2.in'},.1);[1,2,3,4].forEach(i=>t.to(S,{['z'+i]:1,duration:.3,ease:'slow(0.38,0.86,false)'},i*.148))},
   dessine(c,W,H){if(cle!==W+'x'+H){cle=W+'x'+H;B=G.map(g=>bloc(c,g,W,H))}
     fond(c,W,H,'#fff');c.globalCompositeOperation='difference';c.fillStyle='#fff';
     B.forEach((b,i)=>{const z=S['z'+i];if(z<=0)return;const e=Math.exp(mele(-Math.log(b.max),Math.log(b.max),z));
@@ -169,8 +168,8 @@ tunnel(){
 front(el){
   const S={o:0,l:-.05,k:0},P=$('.eclairs p',el),K='B:LE FRONT.';
   const g=(W,H)=>{const m=marge(W),w=W-2*m,h=Math.min(H*(W<H?.16:.3),nat(K,w)*(W<H?2:1));return{m,w,h,y:H*.66}};
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.17,H*.76],tl(t){t.to(S,{o:1,duration:.12,ease:'sine.out'},.03).to(S,{l:1.32,duration:.68,ease:'none'},.06)
-    .fromTo(P[0],{autoAlpha:.35},{autoAlpha:1,duration:.06,ease:'none'},.03).to(P[0],{autoAlpha:0,duration:.025,ease:'none'},.37).fromTo(P[1],{autoAlpha:0},{autoAlpha:1,duration:.04,ease:'none'},.4).to(S,{k:1,duration:.3,ease:'none'},.64)},
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.17,H*.76],temps:[.12,.36,.56,.9],tenue:.45,tl(t){t.to(S,{o:1,duration:.12,ease:'sine.out'},.03).to(S,{l:1.32,duration:.76,ease:'none'},.06)
+    .fromTo(P[0],{autoAlpha:.35},{autoAlpha:1,duration:.06,ease:'none'},.03).to(P[0],{autoAlpha:0,duration:.03,ease:'none'},.42).fromTo(P[1],{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.46)},
   dessine(c,W,H,T){const{m,w,h,y}=g(W,H),L=[];
     for(let i=0;i<8;i++){const x=(i+.5)/8+(hasard(i+20)-.5)*.07,vu=lisse(x-.02,x+.1,S.l);if(vu<=0)continue;const ph=(T*(.2+.17*hasard(i+31))+hasard(i+5))%1,a=ph<.04?ph/.04:Math.exp(-(ph-.04)*5.5);L.push([x,y/HT-.004,vu*(.1+.62*a*(.45+.55*hasard(i+Math.floor(T*.2)))),.075+.05*hasard(i+2)])}
     AMB.ciel(c,'nuit',W,HT,T,[y/HT,1,.9,S.l,0,0,.18,S.o],L);
@@ -182,19 +181,19 @@ front(el){
 },
 // Les bombardements : chaque explosion éclaire une phrase, la terre monte et retombe devant
 obus(el){
-  const S={w:1,a0:0,a1:0,a2:0,a3:0},P=$('.eclairs p',el),B=[{K:['G:SOUS LES','B:BOMBARDEMENTS','G:CONTINUELS'],x:.3},{K:['B:DE TORPILLES'],x:.68},{K:['G:ET D’ENGINS','B:DE TOUS','B:CALIBRES,'],x:.42},{K:['G:VENANT DE','B:TOUTES','G:LES DIRECTIONS,'],x:.5}],D=[.055,.29,.48,.68];
+  const S={w:1,a0:0,a1:0,a2:0,a3:0},P=$('.eclairs p',el),B=[{K:['G:SOUS LES','B:BOMBARDEMENTS','G:CONTINUELS'],x:.3},{K:['B:DE TORPILLES'],x:.68},{K:['G:ET D’ENGINS','B:DE TOUS','B:CALIBRES,'],x:.42},{K:['G:VENANT DE','B:TOUTES','G:LES DIRECTIONS,'],x:.5}],D=[.065,.28,.48,.69];
   const texte=(i,W,H)=>{const w=(W-2*marge(W))*(W<H?.94:.72);return pile(B[i].K,(W-w)/2,w,B[i].K.map(k=>W<H?(k[0]==='B'?1.6:.78):(k[0]==='B'?1:.6)),H*(W<H?.42:.58),H*.4)};
   const lueur=a=>a<=0?0:a<.03?a/.03:Math.exp(-(a-.03)*3)*.82+.18;
-  return{S,vivant:1,c:['neige','noir'],zone:(W,H)=>[0,H*.78],tl(t){D.forEach((d,i)=>t.to(S,{['a'+i]:1,duration:i>2?.32:D[i+1]-d,ease:'none'},d));t.to(S,{w:0,duration:.06,ease:'power2.out'},.06).to(P[0],{autoAlpha:0,duration:.004},.055).fromTo(P[0],{autoAlpha:1},{autoAlpha:1,duration:.001,immediateRender:true},0)},
+  return{S,vivant:1,c:['neige','noir'],zone:(W,H)=>[0,H*.78],temps:[.02,.175,.385,.58,.88],cran:1,evts:D.map((d,i)=>[d,t=>{t.fromTo(S,{['a'+i]:0},{['a'+i]:1,duration:i>2?3:2.5,ease:'none'},0);if(!i)t.fromTo(S,{w:1},{w:0,duration:.4,ease:'power2.out'},0).fromTo(P[0],{autoAlpha:1},{autoAlpha:0,duration:.02},0)}]),tl(t){},
   dessine(c,W,H,T){
     if(S.a0<=0){fond(c,W,H,NEIGE);return}
     let i=3;while(i&&S['a'+i]<=0)i--;const a=S['a'+i],hz=H*.74/HT,b=B[i],s=W/HT;
     const F=[[b.x,hz-.015,lueur(a)*1.35,.2]],G=[a,-1,-1];if(i===3)[[.12,.09],[.88,.2]].forEach(([x,r],j)=>{const q=(a-r)*1.25;F.push([x,hz-.015,lueur(q)*1.2,.18]);G[j+1]=q>0?Math.min(q,.999):-1});
-    const I=Math.max(...F.map(f=>f[2])),am=H*.016*F.reduce((v,f)=>v+f[2]**2,0);c.save();c.translate(Math.sin(a*170+i)*am,Math.cos(a*143+i*2)*am);c.fillStyle='#000';c.fillRect(-60,-60,W+120,HT+120);
-    c.save();c.translate(W/2,HT/2);c.scale(1.13,1.13);c.translate(-W/2,-HT/2);AMB.ciel(c,'nuit',W,HT,T,[hz,1,1.9,-1,.05,.6,.7,1],F,G);
+    const I=Math.max(...F.map(f=>f[2])),am=H*.017*(1-a)*F.reduce((v,f)=>v+f[2]**2,0);c.save();c.translate(Math.sin(a*170+i)*am,Math.cos(a*143+i*2)*am);c.fillStyle='#000';c.fillRect(-60,-60,W+120,HT+120);
+    c.save();c.translate(W/2,HT/2);c.scale(1.13,1.13);c.translate(-W/2,-HT/2);AMB.ciel(c,'nuit',W,HT,T,[hz,1,1.9,-1,.05,.6,.7,1],F.concat([0,1,2].map(i=>{const q=(T*(.16+.09*i)+hasard(i+3))%1;return[.15+.35*i+.1*hasard(Math.floor(T*(.16+.09*i))+i),hz-.01,.3*(q<.05?q/.05:Math.exp(-(q-.05)*6)),.07]})),G);
     c.fillStyle='#000';crete(c,W,hz*HT+H*.015,H*.022,9+i,HT+5);piquets(c,W,hz*HT+H*.02,H*.06,4,30+i);c.restore();
     // la phrase, éclairée depuis l'explosion
-    const vu=lisse(0,.025,a)*(i===3?1:1-lisse(.93,1,a)),z=1+.07*Math.exp(-a*16);c.save();c.globalAlpha=vu;c.translate(W/2,H*.4);c.scale(z,z);c.translate(-W/2,-H*.4);
+    const vu=lisse(0,.015,a),z=1+.09*Math.exp(-a*20);c.save();c.globalAlpha=vu;c.translate(W/2,H*.4);c.scale(z,z);c.translate(-W/2,-H*.4);
     lumiere(c,W,HT,texte(i,W,H).L,q=>{const g=q.createRadialGradient(b.x*W,hz*HT,0,b.x*W,hz*HT,H*.95),f=Math.min(1,I);g.addColorStop(0,ton([228,190,150],[255,244,214],f));g.addColorStop(.45,ton([196,160,126],[255,206,132],f));g.addColorStop(1,ton([150,122,98],[246,150,70],f));return g});c.restore();
     // la terre qui vole : des mottes, dont quelques-unes viennent vers nous
     F.forEach((f,k)=>{const q=k?G[k]:a;if(q<=0||q>=1)return;const X0=f[0]*W,Y0=hz*HT;for(let j=0;j<62;j++){const r=hasard(j+i*70+k*13),u=hasard(j*3+i+k),v=(.45+r*1.15)*H,an=(u-.5)*2.1,X=X0+Math.sin(an)*v*q*1.05,Y=Y0-Math.cos(an)*v*q*1.9+H*1.75*q*q;if(Y>Y0+H*.1)continue;const t=(1.5+r*r*W*.012+r*3)*(j%3?1:1.5);c.save();c.translate(X,Y);c.rotate(q*(r-.5)*26+j);c.scale(t,t);c.fillStyle=ton([14,10,7],[70,40,18],f[2]*hasard(j+2));c.fill(MOTTES[j%6]);c.restore()}
@@ -217,8 +216,8 @@ gaz(el){
     q.globalCompositeOperation='destination-out';for(const X of x){q.beginPath();q.arc(X,y,R,0,6.29);q.fill()}
     q.globalCompositeOperation='source-over';for(const[i,X]of x.entries()){q.save();q.beginPath();q.arc(X,y,R,0,6.29);q.clip();q.beginPath();q.rect(0,0,W,HT);q.arc(x[1-i],y,R,0,6.29);q.clip('evenodd');const g=q.createRadialGradient(X,y,R*.8,X,y,R);g.addColorStop(0,'rgba(10,8,2,0)');g.addColorStop(1,'rgba(10,8,2,.5)');q.fillStyle=g;q.fillRect(0,0,W,HT);q.restore()}
     return o};
-  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.5],tl(t){t.to(S,{o:1,duration:.12,ease:'sine.out'},.07).to(S,{v:1,duration:.46,ease:'sine.inOut'},.12).to(S,{m:1,duration:.1,ease:'power3.in'},.27).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.4,ease:'none'},.38);
-      [0,1,2,3].forEach(i=>t.to(S,{['t'+i]:1,duration:.11,ease:'sine.out'},.38+i*.08));t.to(S,{f:1,duration:.16,ease:'sine.inOut'},.8)},
+  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,.75,.75,.8],cran:1,sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.45,ease:'power3.in'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.46,ease:'sine.inOut'},.1).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.4,ease:'none'},.38);
+      [0,1,2,3].forEach(i=>t.to(S,{['t'+i]:1,duration:.09,ease:'sine.out'},.36+i*.1));t.to(S,{f:1,duration:.16,ease:'sine.inOut'},.84)},
   dessine(c,W,H,T){const{R,x,y}=verres(W,H),d=Math.min(devicePixelRatio||1,1.5),re=.5-.5*Math.cos(T*1.75),ch=S.m>=1?1-lisse(0,.25,S.f)*0:0;
     if(S.o<=0){fond(c,W,H,'#000');return}if(S.f>=1){fond(c,W,H,GAZ);return}
     c.save();const k=1+.012*re*S.m;c.translate(W/2+Math.sin(T*.6)*W*.004*S.m,H*.47);c.scale(k,k);c.translate(-W/2,-H*.47);
@@ -240,7 +239,7 @@ gaz(el){
 fusee(el){
   const S={r:0,b:0,d:0,i:0,f:0},P=$('.eclairs p',el),K=['G:TOUJOURS LES MÊMES','B:POILUS.'];
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1,1.75]:[.62,.72],H*(W<H?.3:.4),H*(W<H?.66:.62));
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.2,texte(W,H).bas+H*.05],tl(t){t.fromTo(P[0],{autoAlpha:.35},{autoAlpha:.6,duration:.1,ease:'none'},0).to(S,{r:1,duration:.17,ease:'power2.out'},.05).to(S,{b:1,duration:.02,ease:'power2.in'},.21).to(P[0],{autoAlpha:1,duration:.015,ease:'none'},.215).to(S,{i:1,duration:.05,ease:'power2.out'},.21).to(S,{d:1,duration:.62,ease:'sine.inOut'},.24).to(P[0],{autoAlpha:0,duration:.08,ease:'none'},.42).to(S,{f:1,duration:.12,ease:'sine.in'},.84)},
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.2,texte(W,H).bas+H*.05],temps:[.16,.5,.8],tenue:.4,evts:[[.07,t=>t.fromTo(S,{r:0},{r:1,duration:1.15,ease:'power2.out'},0).fromTo(S,{b:0},{b:1,duration:.07,ease:'none'},1.12).fromTo(S,{i:0},{i:1.3,duration:.09,ease:'power2.in'},1.14).to(S,{i:1,duration:.7,ease:'power2.out'},1.23).fromTo(P[0],{opacity:.4},{opacity:1,duration:.08},1.14)]],tl(t){t.fromTo(P[0],{visibility:'visible'},{visibility:'visible',duration:.001,immediateRender:true},0).set(P[0],{visibility:'hidden'},.44).to(S,{d:1,duration:.62,ease:'none'},.22).to(S,{f:1,duration:.12,ease:'sine.in'},.86)},
   dessine(c,W,H,T){const P=W<H,hz=H*.5,bal=Math.sin(S.d*11+T*.9)*W*.018;
     const lx=S.b>0?W*mele(.8,.3,S.d)+bal:W*mele(.52,.8,S.r),ly=S.b>0?H*mele(.1,.4,S.d):mele(HT*.98,H*.1,S.r),vac=.86+.1*Math.sin(T*13)+.07*Math.sin(T*23.7),I=S.i*vac*(1-S.f*.93);
     AMB.ciel(c,'nuit',W,HT,T,[hz/HT,1,.7*(.25+I*1.4),-1,1,I*2.5,1.1,1],[[lx/W,ly/HT,I*.82+(1-S.b)*S.r*.06,.13]],undefined,['#05070d','#20262e']);
@@ -266,7 +265,7 @@ fusee(el){
 cote(){
   const S={y:0},K=['G:NOUS MONTIONS','B:NOTRE CALVAIRE','B:À LA CÔTE 304','G:OU À L’HARTMANNSWILLERKOPF,'],PAR=[1.22,1.1,1,.9],COUL=[[9,11,16],[17,21,30],[27,33,46],[38,46,62]];
   const bosse=(x,i,W)=>Math.sin(x/W*7+i*2.1)*.010+Math.sin(x/W*17+i*4.7)*.006+Math.sin(x/W*41+i)*.0028;
-  return{S,vivant:1,c:['nuit','nuit'],zone:(W,H)=>[0,H],tl(t){t.to(S,{y:1,duration:.9,ease:'none'},.04)},
+  return{S,vivant:1,c:['nuit','nuit'],zone:(W,H)=>[0,H],temps:[.04,.34,.64,.94],tenue:.35,tl(t){t.to(S,{y:1,duration:.9,ease:'none'},.04)},
   dessine(c,W,H,T){const P=W<H,an=P?-.2:-.115,pente=Math.tan(-an),D=H*1.34,m=marge(W),haut0=H*.37,L=[];
     const Y=(i,x)=>haut0-(i/3)*D*PAR[i]+S.y*D*PAR[i]-(x-W/2)*pente+bosse(x,i,W)*H*1.6;
     const cy=Y(3,W/2)/HT;for(let i=0;i<6;i++){const ph=(T*(.17+.12*hasard(i+3))+hasard(i+15))%1,a=ph<.05?ph/.05:Math.exp(-(ph-.05)*4.5);L.push([.08+.17*i,Math.max(-.2,cy+.05-(.17*i-.42)*pente*W/HT),(.12+.5*a*hasard(i+Math.floor(T*.17+i)))*(.35+.65*S.y),.13])}
@@ -287,7 +286,7 @@ cote(){
 jour(){
   const S={o:0,s:0,g:1,b:0,r:0},K=['G:ET MAINTENANT','B:QUE LA PAIX','G:A FAIT PLACE','B:À LA GUERRE,'],O=document.createElement('canvas'),q=O.getContext('2d');let cle='';
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1,1.55,1,1.55]:[.62,.8,.62,.8],H*(W<H?.5:.76),H/2);
-  return{S,vivant:1,c:['gris','bleu'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},tl(t){t.to(S,{g:0,duration:.14,ease:'none'},.07).to(S,{o:1,duration:.66,ease:'sine.inOut'},.14).to(S,{s:1,duration:.6,ease:'sine.out'},.2).to(S,{r:1,duration:.3,ease:'sine.inOut'},.24).to(S,{r:0,duration:.18,ease:'none'},.68).to(S,{b:1,duration:.2,ease:'sine.inOut'},.72)},
+  return{S,vivant:1,c:['gris','bleu'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},temps:[.1,.52,.97],tenue:.3,tl(t){t.to(S,{g:0,duration:.14,ease:'none'},.07).to(S,{o:1,duration:.62,ease:'sine.inOut'},.12).to(S,{s:1,duration:.56,ease:'sine.out'},.16).to(S,{r:1,duration:.26,ease:'sine.inOut'},.22).to(S,{r:0,duration:.2,ease:'none'},.7).to(S,{b:1,duration:.2,ease:'sine.inOut'},.76)},
   dessine(c,W,H,T){const sy=H*mele(.74,.36,S.s),L=texte(W,H).L;
     AMB.ciel(c,'jour',W,HT,T,[S.o,sy/HT,S.g,S.b],[],undefined,['#9fd0e8','#f1dfb5']);
     const n=W+'x'+H;if(cle!==n){cle=n;O.width=W;O.height=H;q.fillStyle='#10131a';for(const l of L)mot(q,...l)}
@@ -296,22 +295,23 @@ jour(){
 },
 // 5. Un sou par jour : les pièces tombent et font quinze piles, une par mois
 sous(el){
-  const S={n:0,q:0,e:0,f:0},N=456,leg=$('.legende',el)[0];
+  const S={n:0,q:0,e:0,f:0},N=456;let reel=0,der=-9;const leg=$('.legende',el)[0];
   const chute=t=>t<.74?(t/.74)**2:1-Math.sin((t-.74)/.26*Math.PI)*.03;
   const titre=(W,H)=>{const m=marge(W),w=W-2*m,P=W<H,h1=P?nat('B:UN SOU',w*.56)*1.7:Math.min(H*.17,nat('B:UN SOU',w*.56)),h=P?nat('G:PENDANT QUINZE MOIS,',w)*1.1:H*.085,y=P?H*.08:H*.06;return{m,w,P,h1,h,y,y2:y+h1+h*.42}};
   // quinze piles, une par mois, sur deux ou trois rangs
   const piles=(W,H)=>{const P=W<H,rg=P?[5,5,5]:[8,7],w=W-2*marge(W),L=[];rg.forEach((n,i)=>{const z=1-(rg.length-1-i)*(P?.1:.13),col=w/rg[0]*z,rx=col*(P?.43:.4),ry=rx*.3,ep=H*(P?.215:.29)*z/31,y=H*(P?.925:.93)-ry-(rg.length-1-i)*H*(P?.082:.13);for(let k=0;k<n;k++)L.push({i,z,x:W/2+(k-(n-1)/2)*col+(hasard(k+i*7)-.5)*col*.08,y,rx,ry,ep})});return L};
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[titre(W,H).y,H*(W<H?.94:.96)],tl(t){t.to(S,{e:1,duration:.1,ease:'power2.out'},.05).to(S,{n:N+34,duration:.72,ease:'sine.inOut'},.08).to(S,{q:1,duration:.09,ease:'power3.inOut'},.45).fromTo(leg,{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.84)},
-  dessine(c,W,H,T){const{m,w,P,h1,h,y,y2}=titre(W,H),L=piles(W,H),bal=Math.sin(T*.7)*W*.02,e=S.e*(.95+.03*Math.sin(T*7.3)+.02*Math.sin(T*17)),lx=W/2+bal;fond(c,W,H,'#000');
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[titre(W,H).y,H*(W<H?.94:.96)],temps:[.1,.34,.6,.92],tenue:.25,tl(t){t.to(S,{e:1,duration:.09,ease:'power2.out'},.03).to(S,{n:1,duration:.68,ease:'none'},.09).to(S,{q:1,duration:.07,ease:'power3.inOut'},.44).fromTo(leg,{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.84)},
+  dessine(c,W,H,T){const{m,w,P,h1,h,y,y2}=titre(W,H),L=piles(W,H),bal=Math.sin(T*.7)*W*.02,e=S.e*(.95+.03*Math.sin(T*7.3)+.02*Math.sin(T*17)),lx=W/2+bal;// le défilement lâche les pièces, mais elles tombent en vrai temps : aucune ne reste en l'air quand on s'arrête
+    const lachees=Math.round(S.n*N),but=lachees?lachees+30:0,dt=T-der;der=T;reel=dt>.4||but<reel?but:Math.min(but,reel+Math.max(75,(but-reel)*2.6)*dt);fond(c,W,H,'#000');
     // la table et le faisceau de la lampe
     const ty=L[0].y-L[0].ry*2.4,g=c.createRadialGradient(0,0,0,0,0,1);[[0,`rgba(122,70,30,${e})`],[.45,`rgba(72,38,15,${e})`],[1,'rgba(0,0,0,0)']].forEach(s=>g.addColorStop(...s));c.save();c.beginPath();c.rect(0,ty,W,HT);c.clip();c.translate(lx,H*.84);c.scale(W*(P?.78:.56),H*.3);c.fillStyle=g;c.fillRect(-3,-3,6,6);c.restore();
     c.strokeStyle=`rgba(0,0,0,${.5*e})`;c.lineWidth=1.4;for(let i=-7;i<8;i++){c.beginPath();c.moveTo(W/2+i*W*.085,ty);c.lineTo(W/2+i*W*.17,H*1.05);c.stroke()}
     c.globalCompositeOperation='lighter';const f=c.createLinearGradient(0,0,0,H*.9);f.addColorStop(0,`rgba(255,196,120,${.42*e})`);f.addColorStop(1,'rgba(255,170,90,0)');c.fillStyle=f;c.beginPath();c.moveTo(lx-W*.07,-5);c.lineTo(lx+W*.07,-5);c.lineTo(lx+W*(P?.62:.42)-bal*2,H*.92);c.lineTo(lx-W*(P?.62:.42)-bal*2,H*.92);c.fill();
     for(let i=0;i<34;i++){const Y=(hasard(i)*H+T*(5+9*hasard(i+4)))%H,X=lx+(hasard(i+7)-.5)*W*(.15+Y/H*.8)+Math.sin(T*.5+i)*9;c.fillStyle=`rgba(255,220,170,${e*(.12+.3*hasard(i+1))*(1-Y/H*.6)})`;c.beginPath();c.arc(X,Y,.8+hasard(i+2)*1.1,0,6.29);c.fill()}
     c.globalCompositeOperation='source-over';
-    L.forEach((p,k)=>{const a0=Math.ceil(k*N/15),a1=Math.ceil((k+1)*N/15);if(S.n<=a0)return;const X0=p.x;
-      c.fillStyle=`rgba(0,0,0,${.55*borne((S.n-a0-20)/12)})`;c.beginPath();c.ellipse(X0+(X0-lx)*.1,p.y+p.ry*.45+p.ep,p.rx*1.22,p.ry*1.3,0,0,6.29);c.fill();
-      for(let i=a0;i<a1;i++){const a=S.n-i;if(a<=0)break;const r=i-a0,t=borne(a/28),fy=chute(t),X=X0+(hasard(i)-.5)*p.rx*.13,Yb=p.y-r*p.ep;
+    L.forEach((p,k)=>{const a0=Math.ceil(k*N/15),a1=Math.ceil((k+1)*N/15);if(reel<=a0)return;const X0=p.x;
+      c.fillStyle=`rgba(0,0,0,${.55*borne((reel-a0-20)/12)})`;c.beginPath();c.ellipse(X0+(X0-lx)*.1,p.y+p.ry*.45+p.ep,p.rx*1.22,p.ry*1.3,0,0,6.29);c.fill();
+      for(let i=a0;i<a1;i++){const a=reel-i;if(a<=0||i>=lachees)break;const r=i-a0,t=borne(a/28),fy=chute(t),X=X0+(hasard(i)-.5)*p.rx*.13,Yb=p.y-r*p.ep;
         if(t<.74){const Y=mele(-H*.12,Yb,fy),k2=1-t/.74;vole(c,'bronze',X+Math.sin(i)*p.rx*.3*k2,Y,p.rx*(1+.12*k2),Math.acos(.3)+k2*(9+hasard(i)*6),(hasard(i+3)-.5)*k2*1.3)}
         else{const q=tranche('bronze',p.rx,p.ry,p.ep,i%4===1?1:i%7===3?3:i%2?2:0);c.drawImage(q.o,X-p.rx-2,mele(-H*.12,Yb,fy)-p.ry-2,q.w,q.h)}}});
     // la lumière tombe surtout au milieu
@@ -323,7 +323,7 @@ sous(el){
 hiver(){
   const S={s:0,y:0},K=['B:AH ! CES HIVERS,','G:CES LONGS HIVERS','G:PASSÉS EN LIGNE,','B:SANS ABRI,','B:SANS FEU,','B:SANS SOMMEIL','G:ET LES PIEDS GELÉS,'];
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),K.map(k=>W<H?(k[0]==='B'?1.45:1.1):1),W<H?H*.6:1e5,H/2);
-  return{S,vivant:1,c:['nuit','neige'],zone:(W,H)=>{const t=texte(W,H);return[0,t.t>H*.84?H*.92:t.bas]},tl(t){t.to(S,{y:1,duration:.8,ease:'sine.inOut'},.1).to(S,{s:1,duration:.72,ease:'sine.in'},.24)},
+  return{S,vivant:1,c:['nuit','neige'],zone:(W,H)=>{const t=texte(W,H);return[0,t.t>H*.84?H*.92:t.bas]},temps:[.08,.55,.98],tenue:.3,tl(t){t.to(S,{y:1,duration:.8,ease:'sine.inOut'},.1).to(S,{s:1,duration:.72,ease:'sine.in'},.24)},
   dessine(c,W,H,T){const t=texte(W,H),dy=t.t>H*.84?mele(H*.1,H*.92-t.t,S.y)-(H-t.t)/2:0,niv=mele(HT*1.1,-H*.16,S.s);
     const lignes=()=>{for(const[k,x,y,w,h]of t.L)if(y+dy<HT&&y+dy+h*1.3>0)mot(c,k,x,y+dy,w,h)};
     fond(c,W,H,'#1c2836');c.fillStyle='#fff';lignes();
@@ -334,7 +334,7 @@ hiver(){
 feu(){
   const S={b:0},o=document.createElement('canvas'),q=o.getContext('2d'),K=['G:MÉRITENT D’ÊTRE','B:GRILLÉS','B:À PETIT FEU'];
   const texte=(W,H)=>{const m=marge(W)+W*.012;return pile(K,m,W-2*m,W<H?[1.05,1.75,1.5]:[1,1.05,1],H*(W<H?.5:.8),H/2)};
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},tl(t){t.to(S,{b:1,duration:.84,ease:'power1.inOut'},.1)},
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},temps:[.08,.5,.97],tenue:.25,tl(t){t.to(S,{b:1,duration:.84,ease:'none'},.1)},
   dessine(c,W,H,T){const e=.8;if(o.width!==Math.round(W*e)||o.height!==Math.round(H*e)){o.width=Math.round(W*e);o.height=Math.round(H*e)}
     const f=mele(H*1.12,-H*.22,S.b);q.setTransform(e,0,0,e,0,0);q.clearRect(0,0,W,H);
     q.globalCompositeOperation='source-over';q.fillStyle='#fff';
@@ -351,7 +351,7 @@ memes(){
   const S={n:0,r:0,c:0},cle=P=>P?'G:TOUJOURS LES MÊMES':'B:TOUJOURS LES MÊMES';
   const fin=(W,H)=>pile(['G:QUI SE FONT','B:TUER »'],marge(W),W-2*marge(W),W<H?[1.1,1.75]:[.9,1.15],H*(W<H?.5:.8),H/2);
   const mur=(W,H)=>{const m=marge(W),w=W-2*m,P=W<H,w0=P?w*.5:w*.26,h0=nat('G:« CE SONT',w0)*1.05,h=nat(cle(P),w)*(P?1.1:1),pas=h*(1+acc(cle(P))*1.25),g=h*(P?.5:.42),N=Math.min(6,Math.floor((H*.88-h0-g-h)/pas));return{m,w,P,w0,h0,h,pas,N,y:(H-h0-g-h-pas*N)/2,y0:(H-h0-g-h-pas*N)/2+h0+g}};
-  return{S,vivant:1,c:['rose','noir'],zone:(W,H)=>[mur(W,H).y,fin(W,H).bas],tl(t){t.to(S,{n:1,duration:.36,ease:'power2.out'},.1).to(S,{r:1,duration:.24,ease:'none'},.46).to(S,{c:1,duration:.001},.74)},
+  return{S,vivant:1,c:['rose','noir'],zone:(W,H)=>[mur(W,H).y,fin(W,H).bas],temps:[.05,.46,.69,.88],pas:[1,.8,.9],cran:1,tl(t){t.to(S,{n:1,duration:.36,ease:'power2.out'},.09).to(S,{r:1,duration:.22,ease:'none'},.46).to(S,{c:1,duration:.001},.76)},
   dessine(c,W,H,T){
     if(S.c>.5){fond(c,W,H,'#000');c.fillStyle=ROSE;for(const l of fin(W,H).L)mot(c,...l);return}
     const{m,w,P,w0,h0,h,pas,N,y,y0}=mur(W,H),K=cle(P);fond(c,W,H,ROSE);c.fillStyle='#000';mot(c,'G:« CE SONT',m,y,w0,h0);
@@ -363,7 +363,7 @@ memes(){
 // 9. Sa bonne grosse voix : chaque lettre s'épaissit quand la voix passe dessus
 voix(el){
   const S={p:0},L=$('i',el),bloc=$('.ligne',el);
-  return{S,vivant:1,c:['jaune','jaune'],zone:(W,H)=>{const h=bloc.reduce((a,l)=>a+l.offsetHeight,0);return[(H-h)/2,(H+h)/2]},tl(t){t.to(S,{p:1,duration:.86,ease:'none'},.06)},
+  return{S,vivant:1,c:['jaune','jaune'],zone:(W,H)=>{const h=bloc.reduce((a,l)=>a+l.offsetHeight,0);return[(H-h)/2,(H+h)/2]},temps:[.08,.95],tenue:.2,tl(t){t.to(S,{p:1,duration:.86,ease:'none'},.06)},
   dessine(c,W,H,T){const n=L.length;L.forEach((l,i)=>{const d=S.p*(n+7)-i,v=lisse(0,6,d),o=v*(1-lisse(7,16,d))*Math.sin(T*9-i*.7)*60;l.style.fontWeight=Math.round(borne(400+v*470+o,400,900));l.style.opacity=(.16+.84*lisse(0,2,d)).toFixed(3);l.style.transform=`scaleY(${(1+.22*Math.sin(borne(d/8)*Math.PI)).toFixed(3)})`})}}
 },
 // 10. Ils ont tout donné : les mots partent en poussière, le vent les emporte
@@ -372,39 +372,59 @@ poussiere(el){
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.9,1.9,1.2,2]:[1.1,1.1,1,1.1],H*(W<H?.5:.82),H/2);
   const prepare=(W,H)=>{const o=document.createElement('canvas'),q=o.getContext('2d',{willReadFrequently:true});
     R=texte(W,H).L.map(([k,x0,y0,w,h])=>{const dy=h*.35,s=Math.max(2.4,Math.sqrt(W*h/9000));o.width=W;o.height=Math.ceil(h*1.7);mot(q,k,x0,dy,w,h);const d=q.getImageData(0,0,W,o.height).data,P=[];for(let y=s/2;y<o.height;y+=s)for(let x=s/2;x<W;x+=s)if(d[(Math.floor(y)*W+Math.floor(x))*4+3]>120)P.push(x,y-dy,Math.random(),Math.random());return{k,x:x0,y:y0,w,h,P,s}})};
-  return{S,vivant:1,c:['vert2','vert2'],zone:(W,H)=>[texte(W,H).haut,H/2+30],tl(t){[0,1,2,3].forEach(i=>t.to(S,{['p'+i]:1,duration:.23,ease:'power1.in'},.12+i*.165));t.fromTo(seul,{autoAlpha:0},{autoAlpha:1,duration:.06,ease:'none'},.83)},
+  return{S,vivant:1,c:['vert2','vert2'],zone:(W,H)=>[texte(W,H).haut,H/2+30],temps:[.05,.22,.42,.62,.9],pas:[1,.9,.9,1.2],cran:1,evts:[0,1,2,3].map(i=>[.13+.2*i,t=>{t.fromTo(S,{['p'+i]:0},{['p'+i]:1,duration:2.1,ease:'power1.in'},0);if(i>2)t.fromTo(seul,{autoAlpha:0},{autoAlpha:1,duration:.8,ease:'none'},1.7)}]),tl(t){},
   dessine(c,W,H,T){W=Math.round(W);if(cle!==W+'x'+H){cle=W+'x'+H;prepare(W,H)}
     fond(c,W,H,VERT);c.fillStyle='#000';R.forEach((r,i)=>{const p=S['p'+i];if(p>=1)return;if(p<=0){mot(c,r.k,r.x,r.y,r.w,r.h);return}
       const A=r.P,s=r.s+.6;for(let j=0;j<A.length;j+=4){const a=borne(p*1.7-(1-A[j]/W)*.6-A[j+3]*.1);if(a>=1)continue;const e=a*a,z=s*(1-a*.85);c.fillRect(A[j]+e*W*(.3+.75*A[j+2])-s/2,r.y+A[j+1]-e*H*(.04+.3*A[j+3])+Math.sin(A[j+2]*20+T*2+a*5)*e*26-s/2,z,z)}})}}
 },
+// Les 19 noms, sur la pierre du monument. La lumière s'arrête sur un seul à la fois, puis ils sont tous là, ensemble.
+noms(el){
+  const S={g:1,i:0,z:0},N=$('li',el).map(l=>{const[a,b]=l.textContent.split(' ');return[a.toUpperCase(),b]}),n=N.length;let pol=0,cle='',larg={},tN={},vu=-1,vuT=0;document.fonts.load('800 40px Besley').then(()=>{pol=1;cle=''});
+  const O=document.createElement('canvas'),q=O.getContext('2d');
+  const taille=(W,H)=>{const k=W+'x'+H+pol;if(k===cle)return;cle=k;q.font='800 100px Besley';let m=0;N.forEach(([a,b])=>{larg[a]=q.measureText(a).width/100;m=Math.max(m,larg[a])});q.font='600 100px Besley';N.forEach(([a,b])=>larg[b]=q.measureText(b).width/100);N.forEach(([a])=>tN[a]=Math.min((W-2*marge(W))/larg[a],W<H?H*.125:H*.24))};
+  const D=(W,H)=>W<H?H*.27:H*.36;
+  return{S,vivant:1,c:['gris','gris'],zone:(W,H)=>{taille(W,H);return[H*.36,H*.93]},temps:[...N.map((_,i)=>.07+.74*i/(n-1)),.93],pas:N.map((_,i)=>i===n-1?2.2:1),tenue:.93,cran:1,tl(t){t.to(S,{g:0,duration:.055,ease:'sine.inOut'},.008).to(S,{i:n-1,duration:.74,ease:'none'},.07).to(S,{z:1,duration:.09,ease:'power2.inOut'},.83).to(S,{g:1,duration:.05,ease:'sine.inOut'},.95)},
+  dessine(c,W,H,T){taille(W,H);const nuit=1-S.g,z=S.z,d=D(W,H),cur=Math.round(S.i);if(cur!==vu){vu=cur;vuT=T}
+    const fl=1+.05*Math.sin(T*5.1)+.035*Math.sin(T*11.7+1);AMB.ciel(c,'pierre',W,HT,T,[.5+.03*Math.sin(T*.5),(H*mele(.4,.35,z))/HT,mele(.8,.62,z)*fl,S.g,S.i*d/HT*(1-z*.12),mele(W<H?6:3.4,.9,z)],[],undefined,['#2a2925','#0c0b0a']);
+    const co=W>H?2:1,ra=Math.ceil(n/co),rg=H*.86/ra,tF=Math.min(rg*.66,(W-2*marge(W))/co/14),y0=H*.45;c.textAlign='center';c.textBaseline='alphabetic';
+    const grave=(t,x,y,px,poids,l,or)=>{c.font=`${poids} ${px}px Besley`;const e=Math.max(.7,px*.024);
+      if(nuit>0){c.fillStyle=`rgba(255,238,205,${(.05+.5*l)*nuit})`;c.fillText(t,x+e,y+e*1.2);c.fillStyle=`rgba(6,5,4,${.55+.4*l})`;c.fillText(t,x-e*.5,y-e*.5)}
+      if(or>0){const g=c.createLinearGradient(0,y-px*.74,0,y);g.addColorStop(0,`rgba(255,247,214,${or})`);g.addColorStop(.42,`rgba(247,206,104,${or})`);g.addColorStop(1,`rgba(178,118,30,${or})`);c.fillStyle=g;c.fillText(t,x,y)}
+      if(S.g>0){c.fillStyle=`rgba(0,0,0,${S.g})`;c.fillText(t,x,y)}};
+    N.forEach(([a,b],i)=>{const e=Math.abs(i-S.i),pres=1-lisse(.12,.75,e),yf=mele(y0+(i-S.i)*d,H*.05+(i%ra+.5)*rg+tF*.36,z);if(yf<-H*.2||yf>HT+H*.2)return;
+      const cx=W*(co>1?(i<ra?.27:.73):.5),l=Math.max(pres,z),or=Math.max(pres,z*.94)*nuit,pn=mele(tN[a],tF,z),pp=mele(Math.max(H*.048,tN[a]*.44),tF,z),wa=larg[a]*pn,wb=larg[b]*pp,tot=wa+pn*.32+wb;
+      grave(a,mele(W/2,cx-tot/2+wa/2,z),yf,pn,800,l*(1-z*.3),or);grave(b,mele(W/2,cx+tot/2-wb/2,z),yf+(tN[a]*.16+Math.max(H*.048,tN[a]*.44)*.95)*(1-z),pp,600,l*(1-z*.3),or*.95);
+      // un reflet passe une fois sur le nom qui vient de s'allumer
+      const r=(T-vuT)/1.3;if(i===cur&&r<1&&z<.1&&nuit>.5&&pres>.3){const w=wa,X=W/2-w/2+(r*1.5-.25)*w,g=c.createLinearGradient(X-w*.16,0,X+w*.16,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${.85*pres})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.font=`800 ${pn}px Besley`;c.fillText(a,W/2,yf)}});
+    if(z<1&&nuit>0){const g=c.createLinearGradient(0,0,0,H);const o=.8*nuit*(1-z);g.addColorStop(0,`rgba(0,0,0,${o})`);g.addColorStop(.26,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${o})`);c.fillStyle=g;c.fillRect(0,0,W,HT)}}}
+},
 // 11. Rendre gorge : la mâchoire serre, et les pièces ressortent
 gorge(){
-  const S={j:-.03,n:0,k:0,m:0,s:0,l:0};let U,D,cle='';
+  const S={j:-.03,n:0,k:0,m:0,s:0,l:0,mo:0,ou:0};let U,D,cle='';
   const texte=(k,W,H)=>pile(k?['B:AUX PROFITEURS','G:DE LA GUERRE']:['B:FAIRE RENDRE','B:GORGE'],marge(W),W-2*marge(W),W<H?(k?[1.9,1.35]:[1.9,1.9]):(k?[1.2,.8]:[1.05,.85]),H*(W<H?.42:.56),H/2);
-  return{S,vivant:1,c:['orange','orange'],zone:(W,H)=>[texte(0,W,H).haut,texte(1,W,H).bas],tl(t){t.to(S,{n:1,duration:.16,ease:'sine.inOut'},.12).to(S,{j:.17,duration:.17,ease:'power2.out'},.13).to(S,{j:.13,duration:.09,ease:'sine.inOut'},.31).to(S,{j:.5,duration:.07,ease:'power4.in'},.41).fromTo(S,{s:1},{s:0,duration:.1,ease:'power1.out',immediateRender:false},.48).to(S,{l:1,duration:.13,ease:'sine.in'},.5).set(S,{k:1},.55).to(S,{m:1,duration:.34,ease:'none'},.62).to(S,{j:.12,duration:.1,ease:'back.out(1.4)'},.62).to(S,{j:-.03,duration:.1,ease:'power2.in'},.84).to(S,{n:0,l:0,duration:.14,ease:'sine.inOut'},.82)},
-  dessine(c,W,H,T){const P=W<H,cl=W+'x'+H,HM=H*.62;if(cle!==cl){cle=cl;U=machoire(W,HM,0);D=machoire(W,HM,1)}
+  return{S,vivant:1,c:['orange','orange'],zone:(W,H)=>[texte(0,W,H).haut,texte(1,W,H).bas],temps:[.3,.58,.79,.99],pas:[1,.8,1.1],cran:1,evts:[[.46,t=>t.fromTo(S,{mo:0},{mo:1,duration:.14,ease:'power3.in'},0).fromTo(S,{s:0},{s:1,duration:.001},.13).to(S,{s:0,duration:.55,ease:'power1.out'},.14)],[.68,t=>t.fromTo(S,{ou:0},{ou:1,duration:.34,ease:'back.out(1.5)'},0).fromTo(S,{m:0},{m:1,duration:2.9,ease:'none'},.04)]],tl(t){t.to(S,{n:1,duration:.15,ease:'sine.inOut'},.14).to(S,{j:.17,duration:.14,ease:'power2.out'},.15).to(S,{j:.115,duration:.14,ease:'sine.inOut'},.3).to(S,{l:1,duration:.13,ease:'sine.in'},.5).set(S,{k:1},.56).to(S,{j:-.03,duration:.1,ease:'power2.in'},.85).to(S,{n:0,l:0,duration:.13,ease:'sine.inOut'},.85)},
+  dessine(c,W,H,T){const jj=mele(S.j,.5,S.mo*(1-S.ou)),P=W<H,cl=W+'x'+H,HM=H*.62;if(cle!==cl){cle=cl;U=machoire(W,HM,0);D=machoire(W,HM,1)}
     fond(c,W,H,ORANGE);c.save();if(S.s>0)c.translate(Math.sin(S.s*61)*S.s**2*W*.02,Math.cos(S.s*47)*S.s**2*H*.018);
     // la gorge : la lumière se resserre au fond
     if(S.n>0){const g=c.createRadialGradient(0,0,.06,0,0,1);g.addColorStop(0,'rgba(255,150,60,0)');g.addColorStop(.42,`rgba(214,72,14,${.5*S.n})`);g.addColorStop(.72,`rgba(84,14,4,${.94*S.n})`);g.addColorStop(1,`rgba(10,1,0,${S.n})`);c.save();c.translate(W/2,H/2);c.scale(Math.max(W*(P?.95:.66),H*.3),H*(P?.42:.56));c.fillStyle=g;c.fillRect(-4,-4,8,8);c.restore()}
-    const b=texte(S.k,W,H),J=H*Math.max(0,S.j),z=borne((H-2*J-H*.012)/b.t,.01,1),serre=1-z;c.fillStyle='#000';if(S.j<.495)for(const[k,x,y,w,h]of b.L)mot(c,k,x-w*.02*serre,H/2+(y-H/2)*z,w*(1+.04*serre),h*z);
+    const b=texte(S.k,W,H),J=H*Math.max(0,jj),z=borne((H-2*J-H*.012)/b.t,.01,1),serre=1-z;c.fillStyle='#000';if(jj<.495)for(const[k,x,y,w,h]of b.L)mot(c,k,x-w*.02*serre,H/2+(y-H/2)*z,w*(1+.04*serre),h*z);
     const or=(n0,n1)=>{for(let i=n0;i<n1;i++){const a=S.m*1.45-hasard(i)*.5;if(a<=0||a>1.15)continue;const v=hasard(i+7),an=(hasard(i+5)-.5)*2.5,pr=i%5===0,z=pr?.5+a*a*3.1:.55+a*.75,X=W/2+(hasard(i+3)-.5)*W*.62+Math.sin(an)*a*W*(P?.75:.6),Y=H/2-Math.cos(an)*a*H*(.55+.6*v)*(pr?.6:1)+a*a*H*(1.15+(pr?.2:.35));if(Y>HT+90)continue;vole(c,'or',X,Y,(P?W*.044:W*.019)*z*(.8+.4*v),a*(9+9*v)+i,(hasard(i+9)-.5)*a*5)}};
     if(S.m>0&&S.m<1)or(0,46);
     // la mâchoire
-    if(S.j>-.028){const e=H*.03;c.save();c.translate(0,H-H*S.j+HM*.97-H*0);c.scale(1,-1);c.drawImage(D,0,0,W,HM);c.restore();c.fillStyle='#000';const by=H-H*S.j+HM*.96;if(by<HT)c.fillRect(-60,by,W+120,HT-by+60);c.drawImage(U,0,H*S.j-HM*.97+e*.35*lisse(.3,.5,S.j),W,HM);const hy=H*S.j-HM*.97;if(hy>0)c.fillRect(-60,-60,W+120,hy+61)}
+    if(jj>-.028){const e=H*.03;c.save();c.translate(0,H-H*jj+HM*.97-H*0);c.scale(1,-1);c.drawImage(D,0,0,W,HM);c.restore();c.fillStyle='#000';const by=H-H*jj+HM*.96;if(by<HT)c.fillRect(-60,by,W+120,HT-by+60);c.drawImage(U,0,H*jj-HM*.97+e*.35*lisse(.3,.5,jj),W,HM);const hy=H*jj-HM*.97;if(hy>0)c.fillRect(-60,-60,W+120,hy+61)}
     // l'or brille derrière les dents avant de sortir
-    if(S.l>0){c.globalCompositeOperation='lighter';const o=S.l*(S.j>.3?1:.45)*(.85+.15*Math.sin(T*9)),g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(255,214,110,${.85*o})`);g.addColorStop(.35,`rgba(255,150,40,${.36*o})`);g.addColorStop(1,'rgba(255,110,10,0)');c.save();c.translate(W/2,H/2);c.scale(W*(P?.7:.5),H*mele(.05,.2,S.l)*(S.j>.3?1:1.7));c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+    if(S.l>0){c.globalCompositeOperation='lighter';const o=S.l*(jj>.3?1:.45)*(.85+.15*Math.sin(T*9)),g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(255,214,110,${.85*o})`);g.addColorStop(.35,`rgba(255,150,40,${.36*o})`);g.addColorStop(1,'rgba(255,110,10,0)');c.save();c.translate(W/2,H/2);c.scale(W*(P?.7:.5),H*mele(.05,.2,S.l)*(jj>.3?1:1.7));c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
       for(let i=0;i<30&&S.s>0;i++){const a=1-S.s,X=W*(.1+.8*hasard(i+4)),Y=H/2+(hasard(i)-.6)*a*H*.4+a*a*H*.22;c.fillStyle=`rgba(255,220,150,${S.s})`;c.fillRect(X,Y,2.4,2.4)}c.globalCompositeOperation='source-over'}
     if(S.m>0&&S.m<1)or(46,78);c.restore()}}
 },
 // 12. « À bas » tombe et écrase « la guerre »
 abas(){
   const S={f:0,q:0,s:0,e:0,k:0,a:0,b:0,c:0};
-  const fin=(W,H)=>pile(['B:À BAS','B:LA GUERRE !','G:VIVE LA FRANCE,','G:VIVE LA RÉPUBLIQUE','G:ET VIVE L’HUMANITÉ.'],marge(W),W-2*marge(W),W<H?[1.6,1.7,1.15,1.1,1.1]:[1,1,.9,.9,.9],H*(W<H?.56:.84),H/2);
+  const fin=(W,H)=>pile(['B:À BAS','B:LA GUERRE !','G:VIVE LA FRANCE,','G:VIVE LA RÉPUBLIQUE','G:ET VIVE L’HUMANITÉ.'],marge(W),W-2*marge(W),W<H?[1.6,1.7,1.15,1.1,1.1]:[1,1,.9,.9,.9],H*(W<H?.56:.76),H*(W<H?.5:.54));
   const debut=(W,H)=>H*(W<H?.21:.52);
-  return{S,c:['jaune','jaune'],zone:(W,H)=>{const b=fin(W,H).bas;return[b-debut(W,H),b]},tl(t){t.to(S,{f:1,duration:.17,ease:'power3.in'},.16).to(S,{q:1,duration:.025,ease:'power2.out'},.33).to(S,{q:0,duration:.13,ease:'elastic.out(1.1,.35)'},.355).fromTo(S,{s:1},{s:0,duration:.15,ease:'power1.out',immediateRender:false},.33).to(S,{e:1,duration:.26,ease:'power2.out'},.33)
-      .to(S,{k:1,duration:.13,ease:'power3.inOut'},.55);['a','b','c'].forEach((k,i)=>t.to(S,{[k]:1,duration:.1,ease:'back.out(1.6)'},.62+i*.07))},
+  return{S,c:['jaune','jaune'],zone:(W,H)=>{const b=fin(W,H).bas;return[b-debut(W,H),b]},temps:[.1,.4,.69,.78,.93],pas:[1,1.05,.55,.65],cran:1,evts:[[.2,t=>t.fromTo(S,{f:0},{f:1,duration:.44,ease:'power3.in'},0).fromTo(S,{q:0},{q:1,duration:.06,ease:'power2.out'},.44).to(S,{q:0,duration:.75,ease:'elastic.out(1.1,.35)'},.5).fromTo(S,{s:0},{s:1,duration:.001},.44).to(S,{s:0,duration:.6,ease:'power1.out'},.45).fromTo(S,{e:0},{e:1,duration:1.1,ease:'power2.out'},.44)]],tl(t){t.to(S,{k:1,duration:.12,ease:'power3.inOut'},.5);['a','b','c'].forEach((k,i)=>t.to(S,{[k]:1,duration:.08,ease:'back.out(1.6)'},.6+i*.09))},
   dessine(c,W,H){fond(c,W,H,JAUNE);c.save();if(S.f>=1&&S.s>0)c.translate(Math.sin(S.s*47)*S.s*W*.012,Math.cos(S.s*39)*S.s*H*.018);c.fillStyle='#000';
-    const F=fin(W,H),bas=F.bas,P=W<H,m=marge(W),w=W-2*m,g=H*.02,plat=H*(P?.032:.05),hA=P?nat('B:À BAS',w)*2:H*.52;
+    const F=fin(W,H),bas=F.bas,P=W<H,m=marge(W),w=W-2*m,g=H*(P?.02:.032),plat=H*(P?.032:.05),hA=P?nat('B:À BAS',w)*2:H*.52;
     const fA=mele(-H*.03,bas-plat-g,S.f),hq=hA*(1-S.q*.16),yG=Math.max(bas-debut(W,H),fA+g),t=S.k,large=1+.05*S.q,[A,G,...V]=F.L;
     mot(c,A[0],(W-w*large)/2,mele(fA-hq,A[2],t),w*large,mele(hq,A[4],t));
     mot(c,G[0],m,mele(yG,G[2],t),w,mele(bas-yG,G[4],t));
@@ -424,20 +444,37 @@ function placer(){
     else if(ap&&papier(ap)===A.P.c[1]){A.X=Math.max(0,A.HT-A.bas-(ap.classList.contains('reste')?0:e));ap.style.marginTop=-A.X+'px';ap.style.paddingTop=0}
     if(!A1.some(B=>B.el===av)&&papier(av)===A.P.c[0]){av.style.paddingBottom=0;A.el.style.marginTop=-Math.max(0,Math.min(A.haut-e,av.offsetHeight))+'px'}}
 }
-placer();ScrollTrigger.addEventListener('refreshInit',placer);
-A1.forEach(A=>{const{el,P,cv,c}=A;
+// Le rythme. Chaque scène a ses « temps » : les moments où la phrase est lisible. Le défilement ralentit sur chaque temps et accélère entre deux.
+// Il faut toujours à peu près la même distance pour passer d'une phrase à la suivante (le nombre donné dans source/discours-1921.txt, en % d'écran).
+function rythmer(){for(const A of A1){const P=A.P,tm=P.temps,u=+A.el.dataset.pas/100,av=borne(-parseFloat(A.el.style.marginTop||0)/A.H+.07,.24,.5),pas=i=>u*(Array.isArray(P.pas)?P.pas[i]:1),X=[0,av];for(let i=0;i<tm.length-1;i++)X.push(X[X.length-1]+pas(i));X.push(X[X.length-1]+(P.sortie||.26));
+  A.X0=X;A.Y0=[0,...tm,1];A.L=X[X.length-1];A.el.style.height=A.HT+A.X+(A.L-(P.mord||0))*A.H+'px' /* mord : le texte suivant commence à monter avant la fin de la scène, pour ne pas laisser d'écran vide */}}
+function lecture(A,p){const X=A.X0,Y=A.Y0,x=p*A.L,n=X.length-1;let i=0;while(i<n-1&&x>X[i+1])i++;const u=borne((x-X[i])/(X[i+1]-X[i])),t=A.P.tenue??.8,l=u*u*u*(u*(u*6-15)+10),v=i===0?1-(1-u)**2:i===n-1?u*u:l;return mele(Y[i],Y[i+1],mele(u,v,i===0||i===n-1?.7:t))}
+// Si on s'arrête pile entre deux phrases, la page glisse doucement jusqu'à la plus proche
+function cran(A,v,sens){const X=A.X0,x=v*A.L;for(let i=1;i<X.length-2;i++)if(x>X[i]&&x<X[i+1]){const u=(x-X[i])/(X[i+1]-X[i]);if(u<.22||u>.78)return v;return(u>(sens>0?.36:.64)?X[i+1]:X[i])/A.L}return v}
+const preparer=()=>{placer();rythmer()};preparer();ScrollTrigger.addEventListener('refreshInit',preparer);
+A1.forEach(A=>{const{el,P,cv,c}=A;A.p=0;A.t=0;A.neuf=1;
   A.mesure=()=>{A.dernier='';if(!cv)return;const d=Math.min(devicePixelRatio||1,A.W<700?2:1.75)*Q;cv.width=Math.round(A.W*d);cv.height=Math.round(A.HT*d);c.setTransform(d,0,0,d,0,0)};
-  const tl=gsap.timeline({scrollTrigger:{trigger:el,start:'top top',end:()=>'+='+Math.max(1,el.offsetHeight-A.HT-A.X),scrub:.55,invalidateOnRefresh:false}});P.tl(tl);tl.to({},{duration:.0001},.9999);
-  ScrollTrigger.create({trigger:el,start:'top bottom+=10%',end:'bottom top-=10%',onToggle:s=>s.isActive?actifs.add(A):actifs.delete(A),onRefresh:s=>{A.mesure();s.isActive?actifs.add(A):actifs.delete(A)}});
+  const tl=A.tl=gsap.timeline({paused:true});P.tl(tl);tl.to({},{duration:.0001},.9999);
+  A.evts=(P.evts||[]).map(([t,f])=>{const r=gsap.timeline({paused:true});f(r);r.progress(1).progress(0);return{t,r,la:0}});
+  ScrollTrigger.create({trigger:el,start:'top top',end:()=>'+='+Math.max(1,A.L*A.H),onUpdate:s=>A.p=s.progress,onRefresh:s=>A.p=s.progress,...(P.cran?{snap:{snapTo:(v,s)=>cran(A,v,s?.direction||1),duration:{min:.25,max:.5},delay:.12,ease:'power1.inOut',inertia:false}}:{})});
+  const actif=o=>{if(o&&!actifs.has(A)){A.neuf=1;actifs.add(A)}else if(!o)actifs.delete(A)};
+  ScrollTrigger.create({trigger:el,start:'top bottom+=10%',end:'bottom top-=10%',onToggle:s=>actif(s.isActive),onRefresh:s=>{A.mesure();actif(s.isActive)}});
   A.mesure();
 });
+// Avance la scène vers l'endroit où l'on est rendu, avec un peu d'inertie, et déclenche ce qui se joue en vrai temps
+function avancer(A,dt){const but=lecture(A,A.p);A.t=A.neuf||Math.abs(but-A.t)<.0002?but:A.t+(but-A.t)*(1-Math.exp(-dt/.13));A.tl.time(A.t);
+  const passes=A.evts.filter(e=>A.t>=e.t&&!e.la);passes.forEach((e,i)=>{e.la=1;if(A.neuf||i<passes.length-1)e.r.pause().progress(1);else e.r.timeScale(1).play(0)});
+  for(const e of A.evts)if(e.la&&A.t<e.t-.004){e.la=0;if(A.neuf)e.r.pause().progress(0);else e.r.timeScale(3.5).reverse()}A.neuf=0}
+// La couleur du navigateur (barre d'adresse, bords quand on tire la page) suit ce qu'on voit
+const COUL={nuit:NUIT,rose:ROSE,jaune:JAUNE,orange:ORANGE,vert2:VERT,neige:NEIGE,gaz:GAZ,noir:'#000000',blanc:'#ffffff',gris:coul('gris'),bleu:coul('bleu')},SOMBRE={noms:'#0b0a08',gorge:'#120200',obus:'#07070b',front:'#040307'};
+let blocs=[],couleur='';const meta=document.querySelector('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));
+ScrollTrigger.addEventListener('refresh',()=>{blocs=$('.an1921 .affiche>*').map(e=>({e,y:e.getBoundingClientRect().top+scrollY,A:A1.find(A=>A.el===e),n:(e.getAttribute('style')||'').match(/--p:\s*var\(--(\w+)/)?.[1]||'rose'}))});
+function teinter(){const y=scrollY+innerHeight*.5;let b=blocs[0];for(const q of blocs)if(q.y<=y)b=q;if(!b)return;const A=b.A,t=A&&A.t,n=!A?COUL[b.n]:SOMBRE[A.el.dataset.clip]&&t>.06&&t<.94?SOMBRE[A.el.dataset.clip]:COUL[A.P.c[t<.6?0:1]];if(n&&n!==couleur){couleur=n;meta.content=n;document.documentElement.style.background=document.body.style.background=n}}
 let lents=0,avant=0;const FIXE=/[?&]qualite/.test(location.search);
-gsap.ticker.lagSmoothing(0);gsap.ticker.add(T=>{
-  const dt=T-avant;avant=T;if(actifs.size&&dt<.25&&!FIXE){lents=borne(lents+(dt>.034?1:-.6),0,60);if(lents>45&&Q>.5){Q*=.72;lents=0;A1.forEach(A=>A.mesure())}}
-  for(const A of actifs){const S=A.P.S,k=A.P.vivant?0:A.W+'x'+A.H+Object.keys(S).map(q=>typeof S[q]==='number'?S[q].toFixed(4):'').join();if(k&&k===A.dernier)continue;A.dernier=k;HT=A.HT;if(A.c){A.c.globalAlpha=1;A.c.lineJoin='round'}A.P.dessine(A.c,A.W,A.H,T)}});
+gsap.ticker.add(T=>{
+  const dt=Math.min(.1,T-avant);avant=T;if(actifs.size&&dt<.1&&!FIXE){lents=borne(lents+(dt>.034?1:-.6),0,60);if(lents>45&&Q>.5){Q*=.72;lents=0;A1.forEach(A=>A.mesure())}}
+  teinter();for(const A of actifs){avancer(A,dt);const S=A.P.S,k=A.P.vivant?0:A.W+'x'+A.H+Object.keys(S).map(q=>typeof S[q]==='number'?S[q].toFixed(4):'').join();if(k&&k===A.dernier)continue;A.dernier=k;HT=A.HT;if(A.c){A.c.globalAlpha=1;A.c.lineJoin='round'}A.P.dessine(A.c,A.W,A.H,T)}});
 
-// Les 19 noms : celui qu'on lit est en noir
-const noms=$('.generique li');ScrollTrigger.create({trigger:'.generique',start:'top bottom',end:'bottom top',onUpdate(){const m=innerHeight*.48;noms.forEach(n=>{const r=n.getBoundingClientRect();n.classList.toggle('lu',Math.abs(r.top+r.height/2-m)<r.height*.52)})}});
 // L'encre remplit la phrase mot à mot
 gsap.to('.encre span',{opacity:1,stagger:.1,duration:.18,ease:'none',scrollTrigger:{trigger:'.encre p',start:'top 78%',end:'bottom 55%',scrub:.4}});
 // Les journaux tombent sur la table

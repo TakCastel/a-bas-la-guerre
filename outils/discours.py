@@ -64,11 +64,11 @@ def page(c):
                 for l in ('« Pars','tranquille,','quoi qu’il','arrive,'):
                     v.append('<span class="ligne">'+''.join(f'<i>{html.escape(x)}</i>' if x!='\u00a0' and x!=' ' else '&nbsp;' for x in c['esp'](l))+'</span>')
                 dom='<p class="grossevoix" aria-hidden="true">'+''.join(v)+'</p>'
-            o.append(f'<section class="clip c-{n}" data-clip="{n}" style="--h:{h}"><div class="cadre"><div class="dit">{dit}</div>'+('' if n=='voix' else '<canvas aria-hidden="true"></canvas>')+dom+'</div></section>')
+            o.append(f'<section class="clip c-{n}" data-clip="{n}" data-pas="{h}"><div class="cadre"><div class="dit">{dit}</div>'+('' if n=='voix' else '<canvas aria-hidden="true"></canvas>')+dom+'</div></section>')
         elif k=='reste':
             o.append(f'<div class="lire reste" style="--p:var(--{a[0]})"><div class="ancre"><p>{c["e"](P[0])}</p></div><div class="texte">'+''.join(par(q) for q in P[1:])+'</div></div>')
         elif k=='noms':
-            o.append(f'<div class="lire generique{" suite" if a[0]==avant else ""}" style="--p:var(--{a[0]})">{par(P[0])}<ul>'+''.join(f'<li>{c["e"](n)}</li>' for n in c['NOMS'])+'</ul></div>')
+            o.append(f'<div class="lire" style="--p:var(--{a[0]})"><div class="texte">{par(P[0])}</div></div><section class="clip c-noms" data-clip="noms" data-pas="{a[1]}"><div class="cadre"><div class="dit"><ul>'+''.join(f'<li>{c["e"](n)}</li>' for n in c['NOMS'])+'</ul></div><canvas aria-hidden="true"></canvas></div></section>');a=['']
         elif k=='encre':
             o.append(f'<div class="lire encre{" suite" if a[0]==avant else ""}" style="--p:var(--{a[0]})"><p>'+' '.join(f'<span>{x}</span>' for x in c['e'](P[0]).split(' '))+'</p></div>')
         avant=a[0]

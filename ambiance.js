@@ -24,7 +24,7 @@ void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y,hz=p[0];vec2 q=v
  vec3 c=mix(vec3(.012,.016,.032),vec3(.06,.075,.12),smoothstep(.3,.8,nu)*p[1])*p[2]*(.55+.9*m.y/hz),nuit=c;
  c+=lu*mix(1.,ec,.75);
  if(p[3]>-.5){float a=smoothstep(p[3],p[3]-.3,g.x),e=abs(m.y-hz),k=.62+.38*n(vec2(q.x*8.-t*.5,t*1.3)),v=a*k;
-  c+=(vec3(1.,.36,.08)*(exp(-e*9.)*.62+exp(-e*3.2)*.2)*ec+vec3(1.,.78,.45)*exp(-e*42.)*.8)*v;}
+  c+=(vec3(1.,.36,.08)*(exp(-e*9.)*.8+exp(-e*3.2)*.27)*ec+vec3(1.,.78,.45)*exp(-e*42.)*.8)*v;}
  for(int i=0;i<3;i++){float a=i==0?pl.x:i==1?pl.y:pl.z,b;vec4 F=f[i];F.x*=s;float D=sol?0.:gerbe(q,F,a,hz,b);if(D>0.){vec3 T=mix(vec3(.05,.036,.026),vec3(.2,.15,.11),fbm(q*9.+a))*(1.+I2*2.);T+=vec3(1.,.44,.12)*exp(-max(b,0.)*2.9)*F.z*1.5;c=mix(c,T,D*.96);}}
  if(sol){float bo=fbm(vec2(q.x*(5.+6.*(1.-pr)),pr*17.));float fl=smoothstep(.5,.62,n(vec2(q.x*(4.+7.*(1.-pr))+3.,pr*pr*20.+pr*9.)));
   vec3 ref=max(c-nuit,0.)*fl*.6*smoothstep(.9,.0,pr);float P=0.;for(int i=0;i<8;i++){vec4 F=f[i];if(F.z>0.){vec2 d=vec2(q.x-F.x*s,(g.y-hz-.17)*2.1);P+=F.z*exp(-dot(d,d)*5.);}}
@@ -38,6 +38,14 @@ gaz:`void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2
   float ht=hz+.2-p[1]*(.62+.16*k)+(b-.5)*.34;float d=smoothstep(ht-.05,ht+.26,g.y+(b-.5)*.3)*smoothstep(.16,.62,b+p[0]*.42-.05);
   vec3 G=mix(vec3(.4,.34,.1),vec3(.9,.79,.42),b*.95+.12*(1.-g.y));c=mix(c,G,clamp(d*(.5+.32*p[0]+.1*k),0.,.96));}
  c*=p[2];c=mix(c,vec3(.796,.757,.486),p[3]);gl_FragColor=vec4(fin(c,.04*(1.-p[3])),1.);}`,
+// p : lumière (x, y), force, papier gris, défilement de la pierre, resserrement de la lumière
+pierre:`float R(vec2 u){return fbm(u*5.)*.1+fbm(u*70.)*.34+n(u*210.)*.56;}
+void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y),u=q+vec2(3.,p[4]);float e=.0022,a=R(u);
+ vec3 N=normalize(vec3((a-R(u+vec2(e,0.)))*.5,(a-R(u+vec2(0.,e)))*.5,.06));vec2 v=vec2(p[0]*s,p[1])-q;vec3 L=normalize(vec3(v*1.2,.2));
+ float d=dot(v*vec2(.8,1.25),v*vec2(.8,1.25)),li=p[2]*(exp(-d*p[5])+.12*exp(-d*p[5]*.25));
+ vec3 c=mix(vec3(.17,.168,.165),vec3(.33,.32,.3),smoothstep(.3,.7,a));c*=.72+.5*fbm(u*vec2(1.6,2.3)+4.);
+ c*=vec3(.055,.058,.07)+li*vec3(1.25,1.02,.72)*(.25+1.15*max(dot(N,L),0.));
+ c=mix(c,vec3(.769,.776,.769),p[3]);gl_FragColor=vec4(fin(c,.03*(1.-p[3])),1.);}`,
 // p : ouverture des nuages, hauteur du soleil, papier gris au début, papier bleu à la fin
 jour:`float N(vec2 u){vec2 w=vec2(fbm(u*.9+vec2(t*.02,0.)),fbm(u*.9+vec2(4.3,-t*.015)));return fbm(u+w*1.25);}
 void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y),S=vec2(.5*s,p[1]);vec2 d=S-q;float l=length(d),o=p[0];

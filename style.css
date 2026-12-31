@@ -140,7 +140,6 @@ h1.cri{margin-top:0}
 .clip canvas,.clip .eclairs,.clip .legende,.clip .seul,.clip .grossevoix{display:none}
 .clip .dit{font:400 clamp(40px,8vw,120px)/1.05 var(--gothique);text-align:center}
 /* le cadre a la hauteur du plus grand écran (barre du navigateur repliée), les lettres se placent dans le plus petit */
-.anime .clip{height:calc(var(--hs)*var(--h)/100)}
 .anime .clip .cadre{position:sticky;top:0;height:var(--hl);padding:0;overflow:hidden}
 .anime .clip canvas{display:block;position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:normal}
 .anime .clip .dit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -158,12 +157,9 @@ h1.cri{margin-top:0}
 .reste .ancre{position:sticky;top:0;background:var(--p);z-index:1;padding:.5em 0 .3em;margin-bottom:calc(var(--E)*.5)}
 .reste .ancre::after{content:"";position:absolute;inset:100% 0 auto;height:26px;background:linear-gradient(var(--p),transparent);pointer-events:none}
 .reste .ancre p{font:900 var(--voix)/1.14 var(--texte);text-align:center;white-space:nowrap}
-/* les noms, comme un générique */
-.generique .mot{margin-bottom:0}
-.generique ul{padding-top:var(--E);text-align:center}
-.generique li{font:400 clamp(36px,6.6vw,120px)/1.2 var(--gothique);color:#0002;transition:color .35s}
-.generique li.lu{color:#000}
-:root:not(:has(.anime)) .generique li{color:#000}
+/* les noms : sans animation, une simple liste */
+.c-noms .cadre{background:var(--gris);color:#000}
+.c-noms li{padding:.12em 0}
 /* l'encre remplit les mots */
 .encre p{max-width:17em;margin:auto;font:700 clamp(28px,5vw,84px)/1.22 var(--texte);text-wrap:pretty}
 .anime .encre span{opacity:.14}
