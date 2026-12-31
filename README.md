@@ -9,3 +9,5 @@ C'est la suite du [Carnet de poilu](https://takcastel.github.io/carnet-de-poilu/
 - `python3 outils/partage.py` : image de partage.
 
 Textes et documents réunis par Philippe Déglisière. Polices : Bowlby One, League Gothic, Besley, Old Standard TT (licence SIL OFL).
+
+`source/discours-1921.txt` : une scène par bloc `# couleur / animation / grandes lettres / explication`. Les lignes qui commencent par `~` se lisent normalement, sans animation.
