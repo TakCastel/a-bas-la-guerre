@@ -118,49 +118,54 @@ h1.cri{margin-top:0}
 .chose.parti{opacity:.13}
 .manque{font:400 clamp(38px,6.4cqw,96px)/1.04 var(--gothique)}
 .manque h2{font:400 clamp(24px,3.4cqw,50px)/1.05 var(--bois);margin:1.5em 0 .35em}
-.manque span{margin-right:.22em}
 
 /* 1921 : le discours, comme un clip. Des plans animés (clip1921.js) entre des passages à lire */
 .an1921 .affiche{overflow-x:clip;padding-bottom:0}
 .an1921 .feuille:last-child{padding-bottom:clamp(56px,9vw,150px)}
+.an1921{--E:clamp(52px,7.5vw,92px);--cote:clamp(20px,5.5vw,72px);--hs:100vh;--hl:100vh;--voix:min(11.2vw,16vh)}
+@supports(height:100svh){.an1921{--hs:100svh;--hl:100lvh}}
+@media(min-width:1000px){.an1921{--voix:min(8vw,16vh)}}
 .lire,.clip{margin-inline:calc(clamp(16px,4vw,72px)*-1)}
-.lire{background:var(--p);padding:clamp(56px,13vh,150px) clamp(20px,4vw,72px)}
+.an1921 .affiche>.feuille,.lire{position:relative;z-index:1}
+.lire{background:var(--p);padding:var(--E) var(--cote)}
+.lire.suite{padding-top:0}
 .lire .texte{margin:0 auto;max-width:31em;font-size:clamp(20px,1.75vw,27px);line-height:1.55}
+@media(min-width:1000px){.lire .texte{text-wrap:pretty}}
 .lire .texte p + p{margin-top:1em}
 .lire .mot{margin:0 auto 1.6em;max-width:31em}
 .lire[style*="noir"]{color:#fff}
-.lire + .lire{padding-top:0}.lire[style*="rose"] + .lire,.lire[style*="noir"] + .lire,.lire[style*="gris"] + .lire,.lire[style*="bleu"] + .lire[style*="orange"],.lire[style*="orange"] + .lire,.lire[style*="jaune"] + .lire{padding-top:clamp(56px,13vh,150px)}
-.photo{margin:clamp(40px,9vh,90px) calc(clamp(20px,4vw,72px)*-1) calc(clamp(56px,13vh,150px)*-1)}
+.photo{margin:var(--E) calc(var(--cote)*-1) calc(var(--E)*-1)}
 .photo img{width:100%;mix-blend-mode:normal;max-height:92vh;object-fit:cover}
 .clip .cadre{background:#000;color:#fff;padding:60px 20px}
 .clip canvas,.clip .eclairs,.clip .legende,.clip .seul,.clip .grossevoix{display:none}
-.clip .dit{font:400 clamp(44px,8vw,120px)/1 var(--gothique);text-align:center}
-.c-rembobine:not(.anime *){display:none}
-.anime .clip{height:calc(var(--h)*1vh);height:calc(var(--h)*1svh)}
-.anime .clip .cadre{position:sticky;top:0;height:100vh;height:100svh;padding:0;overflow:hidden}
+.clip .dit{font:400 clamp(40px,8vw,120px)/1.05 var(--gothique);text-align:center}
+/* le cadre a la hauteur du plus grand écran (barre du navigateur repliée), les lettres se placent dans le plus petit */
+.anime .clip{height:calc(var(--hs)*var(--h)/100)}
+.anime .clip .cadre{position:sticky;top:0;height:var(--hl);padding:0;overflow:hidden}
 .anime .clip canvas{display:block;position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:normal}
 .anime .clip .dit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .anime .eclairs{display:block}
-.eclairs p{position:absolute;inset:auto 0 clamp(24px,7vh,70px);margin:auto;padding:0 6vw;text-align:center;font:400 clamp(72px,13vw,240px)/.92 var(--gothique);color:#fff;visibility:hidden;text-wrap:balance}
-.anime .legende{display:block;position:absolute;left:0;right:0;top:44%;margin:auto;width:fit-content;max-width:86%;background:#000;color:#fff;font:600 clamp(19px,2.1vw,31px)/1.35 var(--texte);padding:.8em 1.1em;visibility:hidden}
-.anime .seul{display:grid;place-content:center;position:absolute;inset:0;margin:0;color:#000;font:400 clamp(34px,4vw,64px)/1.2 var(--texte);visibility:hidden}
+.eclairs p{position:absolute;left:0;right:0;top:calc(var(--hs)*.57);margin:auto;padding:0 var(--cote);text-align:center;font:400 clamp(44px,min(10.5vw,21vh),190px)/.98 var(--gothique);color:#fff;visibility:hidden;text-wrap:balance}
+.anime .legende{display:block;position:absolute;left:0;right:0;top:calc(var(--hs)*.36);margin:auto;width:fit-content;max-width:calc(100% - var(--cote)*2);background:#000;color:#fff;font:600 clamp(18px,2.1vw,31px)/1.4 var(--texte);padding:.8em 1.1em;visibility:hidden}
+@media(min-width:1000px){.anime .legende{top:calc(var(--hs)*.52)}}
+.anime .seul{display:grid;place-content:center;position:absolute;inset:0 0 auto;height:var(--hs);margin:0;color:#000;font:400 clamp(30px,4vw,64px)/1.2 var(--texte);visibility:hidden}
 .c-voix .cadre{background:var(--jaune);color:#000}
-.anime .grossevoix{display:grid;align-content:center;height:100%;margin:0;padding:0 5vw}
-.ligne{display:block;white-space:nowrap;font-family:var(--texte);font-size:min(14vw,20vh);line-height:1.12;text-align:center}
+.anime .grossevoix{display:grid;align-content:center;height:var(--hs);margin:0}
+.ligne{display:block;white-space:nowrap;font-family:var(--texte);font-size:var(--voix);line-height:1.14;text-align:center}
 .ligne i{font-style:normal;display:inline-block;font-weight:400}
 /* « je resterai là » : la phrase ne bouge plus tant que le passage n'est pas fini */
-.reste{padding-top:0!important}
-.reste .ancre{position:sticky;top:0;background:var(--p);z-index:1;padding:.5em 0 .45em;margin-bottom:6vh}
-.reste .ancre p{font:900 min(11.2vw,20vh)/1.05 var(--texte);text-align:center;white-space:nowrap}
+.reste .ancre{position:sticky;top:0;background:var(--p);z-index:1;padding:.5em 0 .3em;margin-bottom:calc(var(--E)*.5)}
+.reste .ancre::after{content:"";position:absolute;inset:100% 0 auto;height:26px;background:linear-gradient(var(--p),transparent);pointer-events:none}
+.reste .ancre p{font:900 var(--voix)/1.14 var(--texte);text-align:center;white-space:nowrap}
 /* les noms, comme un générique */
-.generique ul{padding:18vh 0;text-align:center}
-.generique li{font:400 clamp(46px,8.4vw,150px)/1.12 var(--gothique);color:#0002;transition:color .35s}
+.generique .mot{margin-bottom:0}
+.generique ul{padding-top:var(--E);text-align:center}
+.generique li{font:400 clamp(36px,6.6vw,120px)/1.2 var(--gothique);color:#0002;transition:color .35s}
 .generique li.lu{color:#000}
 :root:not(:has(.anime)) .generique li{color:#000}
 /* l'encre remplit les mots */
-.encre p{max-width:15em;margin:auto;font:700 clamp(36px,6vw,104px)/1.1 var(--texte);text-wrap:pretty}
+.encre p{max-width:17em;margin:auto;font:700 clamp(28px,5vw,84px)/1.22 var(--texte);text-wrap:pretty}
 .anime .encre span{opacity:.14}
-@media(min-width:1000px){.reste .ancre p{font-size:min(8vw,20vh)}}
 /* les coupures tombent sur la table, une par une */
 .an1921 .face .presse:nth-child(1){rotate:-1.2deg}.an1921 .face .presse:nth-child(2){rotate:.9deg}.an1921 .face .presse:nth-child(3){rotate:-.6deg}
 
@@ -201,6 +206,7 @@ h1.cri{margin-top:0}
 .pas{min-height:74vh;min-height:74svh;display:grid;align-content:center}
 .pas .texte{font-size:clamp(21px,2.3cqw,32px);line-height:1.55;max-width:29em}
 .pas .cri{margin:0}
+@media(max-width:700px){.pas{min-height:0;padding-block:34px}.pas .mot{margin-block:0}}
 
 /* 1937 : l'éphéméride, chaque mois recouvre le précédent */
 .ephemeride{padding:0!important;margin-bottom:0!important}
@@ -244,3 +250,5 @@ h1.cri{margin-top:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.affiche{break-inside:auto}}
 .images figure:last-child img{filter:brightness(1.35)}
+/* sur téléphone, les coupures ne sont plus justifiées : la colonne est trop étroite, ça ferait des trous entre les mots */
+@media(max-width:700px){.presse,.presse p{text-align:left;hyphens:manual;-webkit-hyphens:manual}.presse h3{text-wrap:balance;hyphens:manual;-webkit-hyphens:manual}}

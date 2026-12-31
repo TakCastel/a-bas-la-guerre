@@ -8,7 +8,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 POL={'B':'fonts/bowlby-one-latin-400-normal.woff2','G':'fonts/league-gothic-latin-400-normal.woff2'}
-MOTS='''B:MESDEMOISELLES,|B:MESDAMES,|B:MESSIEURS,|G:MES CHERS CAMARADES,|B:MES CHERS CAMARADES,
+MOTS='''B:MESDEMOISELLES,|B:MESDAMES,|B:MESSIEURS,|G:MES CHERS CAMARADES,|B:MES CHERS CAMARADES,|G:MESDEMOISELLES,|G:MESDAMES,|G:MESSIEURS,
 B:0|B:1|B:2|B:4|B:5|B:6|B:7|B:8|B:9
 B:C’EST LA|B:MOBILISATION !
 B:C’EST LA|B:GUERRE,|B:FOLIE,|B:BARBARIE|G:QUI REPREND|B:SES DROITS.
@@ -20,9 +20,10 @@ B:LEUR JEUNESSE,|B:LEUR AMOUR,|G:LEURS ESPÉRANCES,|B:LEUR VIE…
 B:FAIRE RENDRE|B:GORGE|B:AUX PROFITEURS|G:DE LA GUERRE
 B:À BAS|B:LA GUERRE !|G:VIVE LA FRANCE,|G:VIVE LA RÉPUBLIQUE|G:ET VIVE L’HUMANITÉ.'''
 def lettres():
-    G={};M={}
+    G={};M={};C={}
     for k,p in POL.items():
         f=TTFont(p);gs=f.getGlyphSet();ordre=f.getGlyphOrder();f.flavor=None
+        bp=BoundsPen(gs);gs[f.getBestCmap()[ord('H')]].draw(bp);C[k]=round(bp.bounds[3])
         from io import BytesIO
         b=BytesIO();f.save(b);h=hb.Font(hb.Face(b.getvalue()))
         for t in sorted({m[2:] for l in MOTS.split('\n') for m in l.split('|') if m[0]==k}):
@@ -36,17 +37,17 @@ def lettres():
                     a=bp.bounds;L.append([k+n,x,round(a[0]),round(-a[3]),round(a[2]),round(-a[1])]);B.append((x+a[0],-a[3],x+a[2],-a[1]))
                 x+=q.x_advance
             M[k+':'+t]=dict(b=[round(min(v[0] for v in B)),round(min(v[1] for v in B)),round(max(v[2] for v in B)),round(max(v[3] for v in B))],l=L)
-    open('lettres.js','w').write('window.LETTRES='+json.dumps(dict(g=G,m=M),ensure_ascii=False,separators=(',',':'))+';\n')
+    open('lettres.js','w').write('window.LETTRES='+json.dumps(dict(g=G,m=M,c=C),ensure_ascii=False,separators=(',',':'))+';\n')
 def page(c):
     """c : les fonctions de construire.py (riche, e, esp, mot, NOMS, cri, largeur)."""
-    lettres();o=[]
+    lettres();o=[];avant=''
     for b in re.split(r'(?m)^# ',open('source/discours-1921.txt').read())[1:]:
         t,*P=[x for x in b.strip().split('\n')];P=[x for x in P if x.strip()];k,*a=t.split()
         par=lambda q:c['mot'](q[1:]) if q[0]=='=' else f'<figure class="photo"><img src="img/{q[1:]}.jpg" width="1120" height="664" loading="lazy" alt="Des soldats français installent un réseau de fils barbelés dans un champ."></figure>' if q[0]=='@' else f'<p>{c["riche"](q)}</p>'
         if k=='lire':
-            o.append(f'<div class="lire" style="--p:var(--{a[0]})"><div class="texte">'+''.join(par(q) for q in P if q[0]!='@')+'</div>'+''.join(par(q) for q in P if q[0]=='@')+'</div>')
+            o.append(f'<div class="lire{" suite" if a[0]==avant else ""}" style="--p:var(--{a[0]})"><div class="texte">'+''.join(par(q) for q in P if q[0]!='@')+'</div>'+''.join(par(q) for q in P if q[0]=='@')+'</div>')
         elif k=='clip':
-            n,h=a;dom=''
+            n,h=a;a=[''];dom=''
             dit=''.join(f'<p>{c["riche"](q)}</p>' for q in P)
             if n=='orage':dom='<div class="eclairs" aria-hidden="true">'+''.join(f'<p>{c["riche"](q)}</p>' for q in P[:4])+'</div>'
             if n=='sous':dom='<p class="legende">Quinze mois à un sou par jour, ça fait environ 456 sous, soit 22 francs 80.</p>'
@@ -60,7 +61,8 @@ def page(c):
         elif k=='reste':
             o.append(f'<div class="lire reste" style="--p:var(--{a[0]})"><div class="ancre"><p>{c["e"](P[0])}</p></div><div class="texte">'+''.join(par(q) for q in P[1:])+'</div></div>')
         elif k=='noms':
-            o.append(f'<div class="lire generique" style="--p:var(--{a[0]})">{par(P[0])}<ul>'+''.join(f'<li>{c["e"](n)}</li>' for n in c['NOMS'])+'</ul></div>')
+            o.append(f'<div class="lire generique{" suite" if a[0]==avant else ""}" style="--p:var(--{a[0]})">{par(P[0])}<ul>'+''.join(f'<li>{c["e"](n)}</li>' for n in c['NOMS'])+'</ul></div>')
         elif k=='encre':
-            o.append(f'<div class="lire encre" style="--p:var(--{a[0]})"><p>'+' '.join(f'<span>{x}</span>' for x in c['e'](P[0]).split(' '))+'</p></div>')
+            o.append(f'<div class="lire encre{" suite" if a[0]==avant else ""}" style="--p:var(--{a[0]})"><p>'+' '.join(f'<span>{x}</span>' for x in c['e'](P[0]).split(' '))+'</p></div>')
+        avant=a[0]
     return '\n'.join(o)

@@ -6,7 +6,7 @@ Au nom des Poilus de la grande guerre, au nom du Conseil municipal et de la popu
 Et maintenant, si vous voulez, et cette fois je parle en mon nom personnel, reportons-nous sept ans en arrière.
 # clip rembobine 230
 
-# clip orage 430
+# clip orage 560
 1er août 1914.
 Jour néfaste !…
 Ciel d’orage, tout chargé d’électricité !
@@ -15,7 +15,7 @@ C’est la mobilisation !
 # lire blanc
 Et quoi qu’en dise à cette époque le président Poincaré, la mobilisation, c’est la guerre…
 Oui, c’est la guerre ! nous le savons, c’est la guerre !!!
-# clip tunnel 420
+# clip tunnel 460
 C’est la guerre, c’est la folie, c’est la barbarie qui reprend ses droits.
 # lire noir
 Le cœur bien gros, nous attendons l’ordre de partir, c’est déjà fait pour quelques-uns et pour les autres, ça ne tarde pas.
@@ -83,7 +83,7 @@ Et maintenant que la paix a fait place à la guerre, que la Victoire est venue d
 Travaillons donc et faisons en sorte qu’il n’y ait plus de guerres, car la guerre est un crime. Elle ne profite qu’à une poignée d’individus, elle tue ou ruine tous les autres. Travaillons tous pour une Humanité meilleure et nous aurons bien mérité de la Patrie.
 # lire orange
 Camarades combattants, quelques mots avant de finir. N’oubliez pas que si vous avez eu des devoirs pendant la guerre (et des devoirs terribles) aujourd’hui vous avez des droits. Clemenceau a dit, du haut de la tribune de la Chambre que vous aviez des droits sur la Nation, vous en avez sur tout. Vous étiez les premiers là-bas, il est juste, il est de toute logique que vous soyez les premiers ici.
-Soyons unis dans nos sociétés d’anciens combattants, soyons unis comme au front. « L’union fait la force ». Soyons unis et nos réclamations seront accueillies par nos représentants. Mutilés de la guerre, veuves, orphelins, anciens combattants, nous avons droit à autre chose que des discours et de belles paroles. Les pensions doivent être augmentées, la rente du combattant doit sortir des cartons de la Chambre et si pour aboutir il manque quelques millions, c’est bien simple : il n’y a qu’à
+Soyons unis dans nos sociétés d’anciens combattants, soyons unis comme au front. « L’union fait la force ». Soyons unis et nos réclamations seront accueillies par nos représentants. Mutilés de la guerre, veuves, orphelins, anciens combattants, nous avons droit à autre chose que des discours et de belles paroles. Les pensions doivent être augmentées, la rente du combattant doit sortir des cartons de la Chambre et si pour aboutir il manque quelques millions, c’est bien simple : il n’y a qu’à
 # clip gorge 330
 faire rendre gorge aux profiteurs de la guerre
 # lire orange
