@@ -88,7 +88,7 @@ const TRANCHES={};function tranche(t,rx,ry,ep,v){const d=Math.min(devicePixelRat
 function vole(c,t,x,y,rr,a,tour){const k=Math.cos(a),q=Math.max(.05,Math.abs(k)),e=rr*.13*(1-q);c.save();c.translate(x,y);c.rotate(tour);c.fillStyle=METAL[t][k>0?2:4];c.beginPath();c.ellipse(0,e,rr*.97,rr*q*.97,0,0,6.29);c.fill();c.scale(1,q);c.drawImage(piece(t),-rr*1.06,-rr*1.06,rr*2.12,rr*2.12);c.restore();
   const b=borne((Math.abs(k)-.9)*10)*.8;if(b>0){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x-rr*.3,y-rr*.3*q,0,x-rr*.3,y-rr*.3*q,rr*.9);g.addColorStop(0,`rgba(255,246,214,${b})`);g.addColorStop(1,'rgba(255,220,140,0)');c.fillStyle=g;c.fillRect(x-rr*1.5,y-rr*1.5,rr*3,rr*3);c.restore()}}
 // Des crocs. Une seule ligne brisée sert pour le haut et pour le bas : quand la gueule se ferme, tout s'emboîte.
-function crocs(W,H){const n=W<700?5:11,p=W/n,L=[];for(let i=-1;i<=n;i++){const x=(i+.5)*p+(hasard(i+3)-.5)*p*.22;L.push([x,H*(W<700?.135:.17)*(.72+.42*hasard(i+11))],[x+p*(.5+(hasard(i+7)-.5)*.16),-H*.035*(.4+hasard(i+5))])}
+function crocs(W,H){const n=W<700?5:11,p=W/n,L=[];for(let i=-1;i<=n;i++){const x=(i+.5)*p+(hasard(i+3)-.5)*p*.22;L.push([x,H*(W<700?.135:.115)*(.72+.42*hasard(i+11))],[x+p*(.5+(hasard(i+7)-.5)*.16),-H*.035*(.4+hasard(i+5))])}
   const trait=(c,y,m)=>{L.forEach(([x,h],i)=>{if(!i){c[m](x,y+h);return}const[u,v]=L[i-1];c.quadraticCurveTo(mele(u,x,i%2?.42:.58),y+mele(v,h,i%2?.72:.28),x,y+h)})};return trait}
 
 const PLANS={
