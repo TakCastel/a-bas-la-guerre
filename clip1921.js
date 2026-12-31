@@ -56,13 +56,18 @@ function queue(c,x,y,h){c.lineWidth=Math.max(1.3,h*.045);c.lineCap='round';c.beg
 function barbele(c,x0,y0,x1,y1,a,e,s,n){const l=x1-x0,Y=x=>mele(y0,y1,(x-x0)/l)+Math.abs(Math.sin((x-x0)/l*Math.PI*n/2+s))*-a*1.6+Math.sin(x*.031+s)*a*.5;c.lineCap='round';c.lineWidth=e*.62;for(const d of[0,Math.PI]){c.beginPath();for(let x=x0;x<=x1;x+=3)c[x===x0?'moveTo':'lineTo'](x,Y(x)+Math.sin(x*(1.1/e)+d)*e*.42);c.stroke()}
   c.beginPath();for(let x=x0+e*4+hasard(s)*e*9;x<x1;x+=e*(12+5*hasard(x))){const y=Y(x),k=e*2.5;c.moveTo(x-k*.7,y-k);c.lineTo(x+k*.5,y+k*.9);c.moveTo(x+k*.75,y-k*.85);c.lineTo(x-k*.35,y+k)}c.stroke()}
 function piquets(c,W,y,h,n,s){c.strokeStyle=c.fillStyle;for(let i=0;i<n;i++){const x=W*((i+.5)/n+(hasard(i+s)-.5)*.12);queue(c,x,y+h*.1,h*(.8+.4*hasard(i+s+5)))}for(let k=0;k<2;k++)barbele(c,-20,y-h*(.35+.35*k),W+20,y-h*(.32+.36*k),h*.12,Math.max(.8,h*.022),s+k,n)}
-// Un poilu de profil : casque Adrian, capote, sac et fusil. ph fait avancer les jambes.
-function soldat(c,x,y,h,ph,an=0){const u=h/118,A=Math.sin(ph),B=-A;c.save();c.translate(x,y-Math.abs(Math.cos(ph))*h*.018);c.rotate(an*.35+.1);c.scale(u,u);c.strokeStyle=c.fillStyle;c.lineCap=c.lineJoin='round';c.lineWidth=10;
-  for(const[v,q]of[[A,Math.cos(ph)],[B,-Math.cos(ph)]]){c.beginPath();c.moveTo(1,-46);c.lineTo(7+v*13,-25);c.lineTo(2+v*24,-3-Math.max(0,q)*7);c.lineTo(9+v*24,-2-Math.max(0,q)*6);c.stroke()}
-  c.beginPath();c.moveTo(-9,-84);c.quadraticCurveTo(6,-90,14,-82);c.lineTo(20+A*3,-34);c.lineTo(-15+B*3,-32);c.closePath();c.fill();
-  c.fillRect(-27,-86,19,30);c.beginPath();c.ellipse(-18,-88,13,5.5,0,0,6.29);c.fill();c.beginPath();c.arc(-6,-48,8,0,6.29);c.fill();
-  c.beginPath();c.arc(10,-94,8.5,0,6.29);c.fill();c.beginPath();c.ellipse(9.5,-98,12.5,10,0,Math.PI,0);c.fill();c.fillRect(-6,-99.5,32,3.4);c.fillRect(4,-110.5,10,3);
-  c.lineWidth=6;c.beginPath();c.moveTo(13,-76);c.lineTo(21,-60);c.lineTo(15,-52);c.stroke();c.lineWidth=4;c.beginPath();c.moveTo(20,-50);c.lineTo(-13,-122);c.stroke();c.lineWidth=1.8;c.beginPath();c.moveTo(-13,-122);c.lineTo(-22,-141);c.stroke();c.restore()}
+// Un poilu de profil, courbé sous le sac : casque Adrian, capote, musette, fusil à l'épaule. ph fait avancer les jambes.
+function soldat(c,x,y,h,ph,an=0){const u=h/124,A=Math.sin(ph),C=Math.cos(ph);c.save();c.translate(x,y-Math.abs(C)*h*.014);c.rotate(an*.3+.05);c.scale(u,u);c.strokeStyle=c.fillStyle;c.lineCap=c.lineJoin='round';
+  // jambes : cuisse, mollet dans les bandes, godillot
+  for(const[v,q]of[[A,C],[-A,-C]]){const gx=5+v*12,gy=-29,px=v*21-(q<0?q*5:0),py=-4-Math.max(0,q)*8;c.lineWidth=9;c.beginPath();c.moveTo(0,-54);c.lineTo(gx,gy);c.stroke();c.lineWidth=6.6;c.beginPath();c.moveTo(gx,gy);c.lineTo(px,py);c.stroke();c.lineWidth=5.4;c.beginPath();c.moveTo(px-1,py+1.6);c.lineTo(px+8,py+2.2+v*.8);c.stroke()}
+  // capote relevée, qui bat un peu
+  c.beginPath();c.moveTo(-7,-92);c.quadraticCurveTo(3,-97,10,-91);c.quadraticCurveTo(14,-76,11,-64);c.quadraticCurveTo(15,-48,17+A*3,-37);c.lineTo(4,-41);c.lineTo(-13-A*4,-35);c.quadraticCurveTo(-11,-52,-8,-64);c.closePath();c.fill();
+  // sac, couverture roulée, gamelle, musette, bidon
+  c.beginPath();c.moveTo(-8,-93);c.lineTo(-24,-90);c.quadraticCurveTo(-27,-76,-24,-65);c.lineTo(-7,-66);c.closePath();c.fill();c.lineWidth=6.5;c.beginPath();c.moveTo(-9,-96.5);c.lineTo(-24,-93.5);c.stroke();c.beginPath();c.arc(-23,-99,3.6,0,6.29);c.fill();c.beginPath();c.ellipse(-8,-52,6,7.5,.1,0,6.29);c.fill();
+  // cou, tête penchée, casque
+  c.lineWidth=6;c.beginPath();c.moveTo(4,-92);c.lineTo(9,-100);c.stroke();c.beginPath();c.ellipse(11,-103,5.4,6.6,.15,0,6.29);c.fill();c.beginPath();c.ellipse(10.5,-106.5,8.2,7,.12,Math.PI,0);c.fill();c.lineWidth=1.9;c.beginPath();c.moveTo(.5,-107.4);c.quadraticCurveTo(10,-105.4,21,-104.6);c.stroke();c.lineWidth=2.4;c.beginPath();c.moveTo(6,-114);c.lineTo(14,-113.2);c.stroke();
+  // bras qui tient la bretelle, fusil
+  c.lineWidth=5.4;c.beginPath();c.moveTo(7,-87);c.lineTo(15,-73);c.lineTo(9,-80+A);c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(11,-58);c.lineTo(-7,-118);c.stroke();c.lineWidth=4.6;c.beginPath();c.moveTo(12.5,-53);c.lineTo(9.5,-63);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(-7,-118);c.lineTo(-13,-138);c.stroke();c.restore()}
 // Un arbre déchiqueté par les obus
 function arbre(c,x,y,h,s){c.save();c.translate(x,y);c.rotate((hasard(s+3)-.5)*.22);c.beginPath();c.moveTo(-h*.055,0);c.lineTo(-h*.03,-h*.86);c.lineTo(-h*.012,-h*.8);c.lineTo(h*.004,-h);c.lineTo(h*.018,-h*.84);c.lineTo(h*.05,0);c.closePath();c.fill();c.lineCap='round';for(let i=0;i<3;i++){const q=.42+.16*i,d=i%2?1:-1,l=h*(.12+.12*hasard(s*7+i));c.lineWidth=h*.022;c.beginPath();c.moveTo(0,-h*q);c.lineTo(d*l,-h*q-l*.75);c.stroke();c.lineWidth=h*.01;c.beginPath();c.moveTo(d*l*.6,-h*q-l*.45);c.lineTo(d*l*1.15,-h*q-l*.5);c.stroke()}c.restore()}
 
@@ -96,6 +101,10 @@ function machoire(W,HM,bas){const d=Math.min(devicePixelRatio||1,2),o=document.c
   D.sort((a,b)=>a.x-b.x);const G=new Path2D();G.moveTo(-W/2-u,-HM);G.lineTo(-W/2-u,-hT*.6);D.forEach(t=>{G.lineTo(t.x,-t.h*.62);G.bezierCurveTo(t.x+t.w*.14,-t.h*1.02,t.x+t.w*.86,-t.h*1.02,t.x+t.w,-t.h*.62)});G.lineTo(W/2+u*2,-hT*.6);G.lineTo(W/2+u*2,-HM);G.closePath();
   const g=q.createLinearGradient(0,-hT*2.1,0,-hT*.6);[[0,'#000'],[.5,'#070100'],[.8,'#1d0403'],[1,'#4a100a']].forEach(s=>g.addColorStop(...s));q.fillStyle=g;q.fill(G);q.strokeStyle='rgba(20,0,0,.8)';q.lineWidth=2;q.stroke(G);
   const v=q.createLinearGradient(-W/2,0,W/2,0);v.addColorStop(0,'rgba(0,0,0,.85)');v.addColorStop(.24,'rgba(0,0,0,.12)');v.addColorStop(.5,'rgba(0,0,0,0)');v.addColorStop(.76,'rgba(0,0,0,.12)');v.addColorStop(1,'rgba(0,0,0,.85)');q.globalCompositeOperation='source-atop';q.fillStyle=v;q.fillRect(-W/2,-HM,W,HM*1.1);return o}
+
+// Le grain du granit, à la finesse de l'écran
+let GRAIN=null;function grain(c,W,H,dy,force){if(!GRAIN){const o=document.createElement('canvas'),q=o.getContext('2d'),n=256;o.width=o.height=n;const d=q.createImageData(n,n);for(let i=0;i<n*n;i++){const v=Math.random(),b=v>.5?255:0,k=Math.abs(v-.5)*2;d.data[i*4]=d.data[i*4+1]=b;d.data[i*4+2]=b*.94;d.data[i*4+3]=(k>.93?120:k*k*52)}q.putImageData(d,0,0);GRAIN=o}
+  const e=1/Math.min(devicePixelRatio||1,2),t=256*e;c.save();c.globalAlpha=force;for(let y=-((dy%t)+t)%t;y<H;y+=t)for(let x=0;x<W;x+=t)c.drawImage(GRAIN,x,y,t,t);c.restore()}
 
 const PLANS={
 // 1. Il s'adresse à chacun : le mot qu'on lit prend toute la place et comprime les autres
@@ -201,39 +210,21 @@ obus(el){
     c.restore();
     if(S.w>0){c.globalAlpha=S.w;fond(c,W,H,NEIGE);c.globalAlpha=1}}}
 },
-// Le gaz : on enfile le masque, le nuage arrive, la buée monte à chaque respiration
+// Le gaz : des soldats sortent du nuage, on enfile le masque, et tout se passe derrière les verres. La buée monte à chaque respiration.
 gaz(el){
-  const S={o:0,g:0,v:0,m:0,t0:0,t1:0,t2:0,t3:0,b:0,f:0},K=['G:CES HEURES ENTIÈRES','B:PASSÉES AVEC','B:LE MASQUE','G:SUR LE NEZ,'];let O=null,cle='';
-  const verres=(W,H)=>{const P=W<H,R=P?W*.44:Math.min(W*.27,H*.44),d=P?W*.19:R*.6;return{R,x:[W/2-d,W/2+d],y:H*.47}};
-  const texte=(W,H)=>{const{R}=verres(W,H),w=W<H?W*.8:R*2.3;return pile(K,(W-w)/2,w,W<H?[1,1.35,1.5,.75]:[.8,.9,1,.55],R*1.42,H*.47)};
-  const masque=(W,H,d)=>{const{R,x,y}=verres(W,H),o=document.createElement('canvas'),q=o.getContext('2d'),Z=1.0;o.width=Math.round(W*d);o.height=Math.round(HT*d);q.setTransform(d,0,0,d,0,0);
-    const f=q.createRadialGradient(W/2,y,R*.6,W/2,y,Math.max(W,HT)*.75);f.addColorStop(0,'#3a3224');f.addColorStop(.45,'#1d1810');f.addColorStop(1,'#060503');q.fillStyle=f;q.fillRect(0,0,W,HT);
-    // toile cirée : trame et plis
-    q.globalAlpha=.07;for(let i=0;i<W;i+=3){q.fillStyle=i%2?'#fff':'#000';q.fillRect(i,0,1,HT)}for(let j=0;j<HT;j+=3){q.fillStyle=j%2?'#fff':'#000';q.fillRect(0,j,W,1)}q.globalAlpha=1;
-    // plis de la toile, qui partent du nez
-    for(let i=0;i<7;i++)for(const s of[-1,1])for(const h of[1,-1]){const a=.5+i*.17,X0=W/2,Y0=y+h*R*(.98+i*.03);for(const[l,k]of[[R*.12,'rgba(0,0,0,.13)'],[R*.05,'rgba(0,0,0,.2)'],[R*.018,'rgba(255,232,190,.05)']]){q.strokeStyle=k;q.lineWidth=l;q.lineCap='round';q.beginPath();q.moveTo(X0+s*R*.05*i,Y0);q.quadraticCurveTo(X0+s*R*(.25+i*.16),Y0+h*R*(.55-i*.03),X0+s*R*Math.sin(a)*3,Y0+h*R*(2.2*Math.cos(a)));q.stroke()}}
-    for(const X of x){q.fillStyle='rgba(0,0,0,.5)';q.beginPath();q.arc(X,y+R*.04,R*1.14,0,6.29);q.fill();const g=q.createLinearGradient(X-R,y-R,X+R,y+R);g.addColorStop(0,'#b9b19a');g.addColorStop(.3,'#5f5a4c');g.addColorStop(.55,'#2b2820');g.addColorStop(.8,'#7d7663');g.addColorStop(1,'#37332a');q.fillStyle=g;q.beginPath();q.arc(X,y,R*1.085,0,6.29);q.fill();q.lineWidth=R*.02;q.strokeStyle='#15130e';q.beginPath();q.arc(X,y,R*1.02,0,6.29);q.stroke()}
-    q.globalCompositeOperation='destination-out';for(const X of x){q.beginPath();q.arc(X,y,R,0,6.29);q.fill()}
-    q.globalCompositeOperation='source-over';for(const[i,X]of x.entries()){q.save();q.beginPath();q.arc(X,y,R,0,6.29);q.clip();q.beginPath();q.rect(0,0,W,HT);q.arc(x[1-i],y,R,0,6.29);q.clip('evenodd');const g=q.createRadialGradient(X,y,R*.8,X,y,R);g.addColorStop(0,'rgba(10,8,2,0)');g.addColorStop(1,'rgba(10,8,2,.5)');q.fillStyle=g;q.fillRect(0,0,W,HT);q.restore()}
-    return o};
-  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,.75,.75,.8],cran:1,sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.45,ease:'power3.in'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.46,ease:'sine.inOut'},.1).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.4,ease:'none'},.38);
+  const S={o:0,g:0,v:0,m:0,h:0,t0:0,t1:0,t2:0,t3:0,b:0,f:0},K=['G:CES HEURES ENTIÈRES','B:PASSÉES AVEC','B:LE MASQUE','G:SUR LE NEZ,'];
+  const verres=(W,H)=>W<H?{R:W*.365,d:W*.165,z:1.17,y:H*.47}:{R:H*.41,d:H*.33,z:1,y:H*.48};
+  const texte=(W,H)=>{const{R,d,z,y}=verres(W,H),w=W<H?W*.74:R*2.35;return pile(K,(W-w)/2,w,W<H?[.98,1.5,1.7,.78]:[.8,.95,1.05,.58],R*z*1.3,y)};
+  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,.75,.75,.8],cran:1,sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.62,ease:'power3.inOut'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.5,ease:'sine.inOut'},.08).to(S,{h:1,duration:.72,ease:'none'},.08).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.34,ease:'sine.out'},.36);
       [0,1,2,3].forEach(i=>t.to(S,{['t'+i]:1,duration:.09,ease:'sine.out'},.36+i*.1));t.to(S,{f:1,duration:.16,ease:'sine.inOut'},.84)},
-  dessine(c,W,H,T){const{R,x,y}=verres(W,H),d=Math.min(devicePixelRatio||1,1.5),re=.5-.5*Math.cos(T*1.75),ch=S.m>=1?1-lisse(0,.25,S.f)*0:0;
+  dessine(c,W,H,T){const{R,d,z,y}=verres(W,H),re=(.5-.5*Math.cos(T*1.9))**1.4;
     if(S.o<=0){fond(c,W,H,'#000');return}if(S.f>=1){fond(c,W,H,GAZ);return}
-    c.save();const k=1+.012*re*S.m;c.translate(W/2+Math.sin(T*.6)*W*.004*S.m,H*.47);c.scale(k,k);c.translate(-W/2,-H*.47);
-    c.fillStyle='#000';c.fillRect(-20,-20,W+40,HT+40);AMB.ciel(c,'gaz',W,HT,T,[S.g,S.v,S.o*.96,0],[],undefined,['#7d7a50','#2a2715']);
-    // piquets et soldats qui se perdent dans le nuage
-    c.globalAlpha=S.o*(1-.86*S.v)*.95;c.fillStyle='#1a190c';c.strokeStyle='#1a190c';piquets(c,W,HT*.59,H*.12,W<H?4:7,52);for(let i=0;i<4;i++)soldat(c,W*(.2+i*.17)+S.v*W*.12+T*1.5%(W*.05),HT*.585+hasard(i)*5,H*.1,T*2.2+i*1.7+S.v*22);c.globalAlpha=1;
-    // les mots sortent du gaz, puis il les reprend
-    const L=texte(W,H).L;L.forEach((l,i)=>{const v=S['t'+i];if(v<=0)return;c.globalAlpha=v*(1-lisse(.1,.75,S.f));c.fillStyle='#17150a';const e=(1-v)*.16;mot(c,l[0],l[1]-l[3]*e/2,l[2]-l[4]*e/2,l[3]*(1+e),l[4]*(1+e))});c.globalAlpha=1;
-    // la buée
-    if(S.m>=1){const f=S.b*(.45+.55*re);c.save();c.beginPath();for(const X of x){c.moveTo(X+R,y);c.arc(X,y,R,0,6.29)}c.clip();for(const X of x){const g=c.createRadialGradient(X,y+R*.95,R*.1,X,y+R*.95,R*(1.05+.5*f));g.addColorStop(0,`rgba(240,238,214,${.62*f})`);g.addColorStop(.6,`rgba(238,236,205,${.3*f})`);g.addColorStop(1,'rgba(238,236,205,0)');c.fillStyle=g;c.fillRect(0,y-R,W,2*R)}
-      for(let i=0;i<34;i++){const X=x[i%2]+(hasard(i+3)-.5)*R*1.7,Y0=y+R*(.95-1.2*hasard(i+9)**1.5),q=lisse(hasard(i+40)*.8,hasard(i+40)*.8+.2,S.b);if(q<=0)continue;const r=(1+2.6*hasard(i+17))*(1+W*.0006),Y=Y0+(i%5?0:((T*.05+hasard(i))%1)*R*.35);c.fillStyle=`rgba(40,38,14,${.34*q})`;c.beginPath();c.arc(X,Y,r,0,6.29);c.fill();c.fillStyle=`rgba(255,255,238,${.8*q})`;c.beginPath();c.arc(X-r*.3,Y-r*.35,r*.36,0,6.29);c.fill()}c.restore()}
-    c.restore();
-    if(S.m>0){const n=W+'x'+HT+d;if(cle!==n){cle=n;O=masque(W,H,d)}const z=mele(3.4,1,S.m)*k+lisse(.15,1,S.f)*3.2;c.save();c.translate(W/2+Math.sin(T*.6)*W*.004,y);c.scale(z,z);c.translate(-W/2,-y);c.globalAlpha=lisse(0,.12,S.m);c.drawImage(O,0,0,W,HT);
-      // sous le masque quand l'écran est plus haut
-      c.restore()}
-    if(S.f>0){c.globalAlpha=lisse(.1,1,S.f);fond(c,W,H,GAZ);c.globalAlpha=1}}}
+    const bx=Math.sin(T*.7)*W*.006*S.m,by=(Math.sin(T*1.9+.6)*H*.0035)*S.m,ferme=S.m*(1-lisse(0,.8,S.f));
+    AMB.ciel(c,'masque',W,HT,T,[S.g,S.v,S.o,lisse(.15,1,S.f),ferme,S.b,re,S.h],[[y/HT,R/HT,d/HT,z],[bx/HT,by/HT,0,0]],undefined,['#8a8556','#2a2715']);
+    // les mots sortent du gaz : d'abord flous, puis nets
+    texte(W,H).L.forEach((l,i)=>{const v=S['t'+i],a=v*(1-lisse(.05,.6,S.f));if(a<=0)return;c.save();c.translate(bx,by);c.globalAlpha=a*(1-.1*re*(i>1));c.fillStyle='#14120a';
+      if(v<.97){const D=W*4,q=Math.min(devicePixelRatio||1,W<700?2:1.75)*Q;c.shadowColor=`rgba(20,18,10,${.35+.65*v})`;c.shadowBlur=(1-v)*W*(W<H?.075:.03)*q;c.shadowOffsetX=D*q;c.translate(-D,0)}
+      mot(c,...l);c.restore()})}}
 },
 // La fusée éclairante : elle monte, éclate, et redescend en balançant. Les lettres et les piquets jettent leur ombre vers l'horizon.
 fusee(el){
@@ -392,6 +383,7 @@ noms(el){
   return{S,vivant:1,c:['gris','gris'],zone:(W,H)=>{taille(W,H);return[H*.36,H*.93]},temps:[...N.map((_,i)=>.07+.74*i/(n-1)),.93],pas:N.map((_,i)=>i===n-1?2.2:1),tenue:.93,cran:1,tl(t){t.to(S,{g:0,duration:.055,ease:'sine.inOut'},.008).to(S,{i:n-1,duration:.74,ease:'none'},.07).to(S,{z:1,duration:.09,ease:'power2.inOut'},.83).to(S,{g:1,duration:.05,ease:'sine.inOut'},.95)},
   dessine(c,W,H,T){taille(W,H);const nuit=1-S.g,z=S.z,d=D(W,H),cur=Math.round(S.i);if(cur!==vu){vu=cur;vuT=T}
     const fl=1+.05*Math.sin(T*5.1)+.035*Math.sin(T*11.7+1);AMB.ciel(c,'pierre',W,HT,T,[.5+.03*Math.sin(T*.5),(H*mele(.4,.35,z))/HT,mele(.8,.62,z)*fl,S.g,S.i*d/HT*(1-z*.12),mele(W<H?6:3.4,.9,z)],[],undefined,['#2a2925','#0c0b0a']);
+    if(nuit>0)grain(c,W,HT,S.i*d*(1-z*.12),.5*nuit);
     const co=W>H?2:1,ra=Math.ceil(n/co),rg=H*.86/ra,tF=Math.min(rg*.66,(W-2*marge(W))/co/14),y0=H*.45;c.textAlign='center';c.textBaseline='alphabetic';
     const grave=(t,x,y,px,poids,l,or)=>{c.font=`${poids} ${px}px Besley`;const e=Math.max(.7,px*.024);
       if(nuit>0){c.fillStyle=`rgba(255,238,205,${(.05+.5*l)*nuit})`;c.fillText(t,x+e,y+e*1.2);c.fillStyle=`rgba(6,5,4,${.55+.4*l})`;c.fillText(t,x-e*.5,y-e*.5)}
@@ -478,7 +470,7 @@ ScrollTrigger.addEventListener('refresh',()=>{blocs=$('.an1921 .affiche>*').map(
 function teinter(){const y=scrollY+innerHeight*.5;let b=blocs[0];for(const q of blocs)if(q.y<=y)b=q;if(!b)return;const A=b.A,t=A&&A.t,n=!A?COUL[b.n]:SOMBRE[A.el.dataset.clip]&&t>.06&&t<.94?SOMBRE[A.el.dataset.clip]:COUL[A.P.c[t<.6?0:1]];if(n&&n!==couleur){couleur=n;meta.content=n;document.documentElement.style.background=document.body.style.background=n}}
 let lents=0,avant=0;const FIXE=/[?&]qualite/.test(location.search);
 gsap.ticker.add(T=>{
-  const dt=Math.min(.1,T-avant);avant=T;if(actifs.size&&dt<.1&&!FIXE){lents=borne(lents+(dt>.034?1:-.6),0,60);if(lents>45&&Q>.5){Q*=.72;lents=0;A1.forEach(A=>A.mesure())}}
+  const dt=Math.min(.1,T-avant);avant=T;if(actifs.size&&dt<.1&&!FIXE){lents=borne(lents+(dt>.034?1:-.6),0,60);if(lents>45&&Q>.5){Q*=.8;AMB.ciel.q=Q;lents=0;A1.forEach(A=>A.mesure())}}
   teinter();for(const A of actifs){avancer(A,dt);const S=A.P.S,k=A.P.vivant?0:A.W+'x'+A.H+Object.keys(S).map(q=>typeof S[q]==='number'?S[q].toFixed(4):'').join();if(k&&k===A.dernier)continue;A.dernier=k;HT=A.HT;if(A.c){A.c.globalAlpha=1;A.c.lineJoin='round'}A.P.dessine(A.c,A.W,A.H,T)}});
 
 // L'encre remplit la phrase mot à mot

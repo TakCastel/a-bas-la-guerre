@@ -27,25 +27,64 @@ void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y,hz=p[0];vec2 q=v
   c+=(vec3(1.,.36,.08)*(exp(-e*9.)*.8+exp(-e*3.2)*.27)*ec+vec3(1.,.78,.45)*exp(-e*42.)*.8)*v;}
  for(int i=0;i<3;i++){float a=i==0?pl.x:i==1?pl.y:pl.z,b;vec4 F=f[i];F.x*=s;float D=sol?0.:gerbe(q,F,a,hz,b);if(D>0.){vec3 T=mix(vec3(.05,.036,.026),vec3(.2,.15,.11),fbm(q*9.+a))*(1.+I2*2.);T+=vec3(1.,.44,.12)*exp(-max(b,0.)*2.9)*F.z*1.5;c=mix(c,T,D*.96);}}
  if(sol){float bo=fbm(vec2(q.x*(5.+6.*(1.-pr)),pr*17.));float fl=smoothstep(.5,.62,n(vec2(q.x*(4.+7.*(1.-pr))+3.,pr*pr*20.+pr*9.)));
-  vec3 ref=max(c-nuit,0.)*fl*.6*smoothstep(.9,.0,pr);float P=0.;for(int i=0;i<8;i++){vec4 F=f[i];if(F.z>0.){vec2 d=vec2(q.x-F.x*s,(g.y-hz-.17)*2.1);P+=F.z*exp(-dot(d,d)*5.);}}
+  vec3 ref=max(c-nuit,0.)*(fl*.35+smoothstep(.5,.85,n(vec2(q.x*(6.+9.*(1.-pr))+7.,pr*52.)))*.75)*.6*smoothstep(.55,.0,pr);float P=0.;for(int i=0;i<8;i++){vec4 F=f[i];if(F.z>0.){vec2 d=vec2(q.x-F.x*s,(g.y-hz-.17)*2.1);P+=F.z*exp(-dot(d,d)*5.);}}
   c=ref+p[5]*P*mix(vec3(.5,.33,.2),vec3(.62,.72,.86),p[4])*(.16+1.05*bo*bo*1.5)*(1.-fl*.35);}
  float br=p[6]*smoothstep(.35,.0,abs(g.y-hz-.03))*fbm(q*vec2(2.6,6.)+vec2(t*.09,0.));c=mix(c,mix(vec3(.17,.13,.12),vec3(.36,.38,.42),p[4])*(.25+I2*1.6),clamp(br*1.3,0.,.9));
- gl_FragColor=vec4(fin(c*p[7],.035),1.);}`,
-// p : épaisseur du gaz, avancée du nuage, jour, papier plat
-gaz:`void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y);float hz=.56;
- vec3 c=mix(vec3(.36,.36,.27),vec3(.72,.69,.47),smoothstep(0.,hz,g.y));if(g.y>hz)c=mix(vec3(.25,.23,.14),vec3(.05,.045,.025),smoothstep(hz,1.,g.y))*(.7+.6*fbm(vec2(q.x*8.,(g.y-hz)*30.)));
- for(int i=0;i<3;i++){float k=float(i),z=1.+k*.75;vec2 u=q*vec2(1.5,2.5)/z*2.3+vec2(-t*(.05+.035*k)+k*3.7,k*9.+t*.018);vec2 w=vec2(fbm(u+t*.03),fbm(u+4.7-t*.025));float b=fbm(u+w*1.7);
-  float ht=hz+.2-p[1]*(.62+.16*k)+(b-.5)*.34;float d=smoothstep(ht-.05,ht+.26,g.y+(b-.5)*.3)*smoothstep(.16,.62,b+p[0]*.42-.05);
-  vec3 G=mix(vec3(.4,.34,.1),vec3(.9,.79,.42),b*.95+.12*(1.-g.y));c=mix(c,G,clamp(d*(.5+.32*p[0]+.1*k),0.,.96));}
- c*=p[2];c=mix(c,vec3(.796,.757,.486),p[3]);gl_FragColor=vec4(fin(c,.04*(1.-p[3])),1.);}`,
+ gl_FragColor=vec4(fin(c*p[7],.016),1.);}`,
+// Vu à travers le masque. p : épaisseur du gaz, avancée du nuage, jour, papier plat, masque refermé, buée, respiration, avancée des soldats
+// f[0] : centre y, rayon, écart des verres, étirement en hauteur ; f[1] : balancement de la tête
+masque:`float f3(vec2 q){float v=0.,a=.55;for(int i=0;i<3;i++){v+=a*n(q);q=mat2(1.6,1.2,-1.2,1.6)*q+7.3;a*=.5;}return v;}
+float cap(vec2 u,vec2 a,vec2 b,float e){vec2 k=u-a,d=b-a;return length(k-d*clamp(dot(k,d)/dot(d,d),0.,1.))-e;}
+float sm(float a,float b,float k){float x=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,x)-k*x*(1.-x);}
+// un soldat de face : casque, masque, capote, fusil. Les pieds sont en 0, le casque en 1.
+float homme(vec2 u,float w,float c){u.x+=sin(w)*.012;u.y-=abs(cos(w))*.012;float k=sin(w)*.05;
+ float d=length((u-vec2(0.,.86))/vec2(1.,1.3))-.056;d=sm(d,length(u-vec2(.0,.795))-.036,.02);
+ float h=length((u-vec2(0.,.895))/vec2(.94,1.))-.09;h=max(h,.893-u.y);d=min(d,h);d=min(d,cap(u,vec2(-.092,.888),vec2(.092,.888),.0085));d=min(d,cap(u,vec2(0.,.97),vec2(0.,.996),.011));
+ d=sm(d,cap(u,vec2(-.115,.68),vec2(.115,.68),.062),.05);d=sm(d,cap(u,vec2(0.,.62),vec2(0.,.42),.135),.05);
+ float y=clamp((.46-u.y)/.3,0.,1.);d=sm(d,max(abs(u.x)-.125-.055*y,max(u.y-.46,.16-u.y)),.03);
+ d=sm(d,cap(u,vec2(-.165,.66),vec2(-.2,.42),.046),.03);d=sm(d,cap(u,vec2(.165,.66),vec2(.19,.45),.046),.03);
+ d=min(d,cap(u,vec2(-.075,.2),vec2(-.08,max(0.,k)),.046));d=min(d,cap(u,vec2(.075,.2),vec2(.08,max(0.,-k)),.046));
+ vec2 a=vec2(.17,.36),b=vec2(.225+.03*c,1.06);d=min(d,cap(u,a,b,.014));d=min(d,cap(u,b,b+(b-a)*.24,.0055));return d;}
+vec4 nappe(vec2 q,float k,float hz){float z=1.+k*.7;vec2 u=q*vec2(1.6,2.7)/z*2.2+vec2(-t*(.045+.03*k)+k*3.7,k*9.+t*.015);vec2 w=vec2(f3(u+t*.03),f3(u+4.7-t*.025));float b=fbm(u+w*1.8);
+ float ht=hz+.17-p[1]*(.5+.16*k)+(b-.5)*.36;float d=smoothstep(ht-.06,ht+.3,q.y+(b-.5)*.32)*smoothstep(.2,.68,b+p[0]*.4-.04);
+ vec3 G=mix(vec3(.27,.24,.07),vec3(.93,.83,.44),smoothstep(.2,.85,b+.16*(.7-q.y)));return vec4(G,clamp(d*(.62+.3*p[0]),0.,.97));}
+vec3 dehors(vec2 q,float s){float hz=.55;
+ vec3 c=mix(vec3(.24,.25,.2),vec3(.8,.74,.5),pow(smoothstep(-.05,hz,q.y),1.5));c*=.82+.36*f3(q*vec2(1.7,5.)+vec2(t*.02,0.));
+ float cr=hz+.012*sin(q.x*9.+1.)+.008*n(q*30.);c=mix(c,mix(vec3(.23,.21,.13),vec3(.05,.045,.03),smoothstep(cr,1.,q.y)),smoothstep(cr-.003,cr+.003,q.y));
+ vec4 g=nappe(q,0.,hz);c=mix(c,g.rgb,g.a*.85);
+ for(int i=0;i<5;i++){float k=float(i),pr=i<3?0.:1.,av=p[7]*(.75+.25*h(vec2(k,2.)));
+  float H=(i<3?.17:.25)+av*(i<3?.07:.15),x=s*(i==0?.3:i==1?.52:i==2?.73:i==3?.36:.66)+(h(vec2(k,5.))-.5)*.02,y=hz+.035+pr*.05+av*(i<3?.03:.1);
+  if(i==3){vec4 m=nappe(q+vec2(.4,0.),1.,hz);c=mix(c,m.rgb,m.a*.8);}
+  vec2 u=vec2(q.x-x,y-q.y)/H;if(abs(u.x)<.42&&u.y>-.1&&u.y<1.45){float fl=.055-.03*pr,d=homme(u,t*2.1+k*1.9+p[7]*16.,h(vec2(k,8.))-.5);
+   float al=smoothstep(fl,-fl*.35,d)*smoothstep(-.06,.42,u.y)*(.6+.38*pr)*(1.-.5*smoothstep(.12,.6,p[0])*pr);c=mix(c,mix(vec3(.4,.36,.17),vec3(.075,.068,.035),pr*.72+.12),al);}}
+ vec4 a=nappe(q+vec2(1.3,0.),2.,hz);c=mix(c,a.rgb,a.a*.72);return c;}
+void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y);
+ float Z=mix(3.6,1.,p[4]);vec2 C=vec2(.5*s,f[0].x)+f[1].xy,m=(q-C)/Z;m.y/=f[0].w;
+ float D=sm(length(m-vec2(-f[0].z,0.))-f[0].y,length(m-vec2(f[0].z,0.))-f[0].y,f[0].y*.34),R=f[0].y;
+ float nez=exp(-abs(m.x)/(R*.16))*R*.1;D+=nez*step(0.,m.y);
+ vec2 dv=vec2(0.);float gt=0.,ecl=0.;
+ // gouttes sur le verre : elles déforment ce qu'on voit derrière
+ for(int i=0;i<2;i++){float e=i==0?.052:.03;vec2 u=m/e+float(i)*17.3;u.y-=i==0?floor(t*0.)*1.:0.;vec2 ce=floor(u),fr=fract(u)-.5;float a=h(ce+3.1);if(a<p[5]*(i==0?.3:.42)){vec2 o=(vec2(h(ce+7.),h(ce+9.))-.5)*.5;float rr=.1+.2*h(ce+5.);vec2 v=(fr-o)/rr;v.y*=.86;float l=length(v);if(l<1.){dv=v*sqrt(1.-l*l)*-e*2.4;gt=smoothstep(1.,.75,l);ecl=smoothstep(.34,.1,length(v-vec2(-.36,-.42)))*.85;dv*=gt;gt*=smoothstep(.45,1.,l)*.45;}}}
+ vec3 c=dehors(q+dv+vec2(0.,p[6]*.004),s)*p[2]*(1.+.22*p[4]);
+ // la buée monte d'en bas, au rythme de la respiration
+ float bu=p[5]*(.42+.58*p[6])*smoothstep(-.75,1.05,m.y/R+(f3(m*13.)-.5)*.9);bu*=1.-smoothstep(.0,.02,length(dv));
+ c=mix(c,vec3(.88,.86,.7)*p[2],clamp(bu*.78,0.,.8));c=c*(1.-gt)+vec3(1.,.98,.86)*ecl*p[2];
+ // reflet du verre
+ float re=smoothstep(.0,.012,.02-abs(length(m-vec2(m.x<0.?-f[0].z:f[0].z,0.))-R*.86))*smoothstep(-.35,-.95,m.y/R)*.22;c+=re*vec3(1.,.96,.8)*p[2]*p[4];
+ // le bord : flou, parce qu'il touche presque l'œil
+ float on=smoothstep(0.,.18,p[4]);c*=mix(1.,.28+.72*smoothstep(-.002,-R*.3,D),on);
+ vec3 k=vec3(.012,.011,.008)+vec3(.21,.18,.095)*exp(-max(D,0.)*34.)*p[2]*(.55+.45*smoothstep(R,-R,m.y))+vec3(.05,.043,.024)*exp(-max(D,0.)*8.)*p[2];
+ float an=smoothstep(.0,.007,D)*smoothstep(.03,.016,D);k+=an*vec3(.36,.32,.22)*p[2]*pow(clamp(.5-.5*m.y/R*.9+.12*sin(m.x*40.),0.,1.),1.6);
+ k*=.8+.4*f3(m*22.);c=mix(c,k,on*smoothstep(-.012,.008,D));
+ c=mix(c,vec3(.796,.757,.486),p[3]);gl_FragColor=vec4(fin(c,.014*(1.-p[3])),1.);}`,
 // p : lumière (x, y), force, papier gris, défilement de la pierre, resserrement de la lumière
-pierre:`float R(vec2 u){return fbm(u*5.)*.1+fbm(u*70.)*.34+n(u*210.)*.56;}
-void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y),u=q+vec2(3.,p[4]);float e=.0022,a=R(u);
- vec3 N=normalize(vec3((a-R(u+vec2(e,0.)))*.5,(a-R(u+vec2(0.,e)))*.5,.06));vec2 v=vec2(p[0]*s,p[1])-q;vec3 L=normalize(vec3(v*1.2,.2));
+pierre:`float R(vec2 u){return fbm(u*3.1)*.55+fbm(u*vec2(9.,13.)+3.)*.45;}
+void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y),u=q+vec2(3.,p[4]);float e=.006,a=R(u);
+ vec3 N=normalize(vec3((a-R(u+vec2(e,0.)))*.55,(a-R(u+vec2(0.,e)))*.55,.05));vec2 v=vec2(p[0]*s,p[1])-q;vec3 L=normalize(vec3(v*1.2,.2));
  float d=dot(v*vec2(.8,1.25),v*vec2(.8,1.25)),li=p[2]*(exp(-d*p[5])+.12*exp(-d*p[5]*.25));
- vec3 c=mix(vec3(.17,.168,.165),vec3(.33,.32,.3),smoothstep(.3,.7,a));c*=.72+.5*fbm(u*vec2(1.6,2.3)+4.);
+ vec3 c=mix(vec3(.17,.168,.165),vec3(.33,.32,.3),smoothstep(.3,.7,a));c*=.72+.5*fbm(u*vec2(1.6,2.3)+4.);float ve=abs(fbm(u*vec2(1.5,2.6)+11.)-.5);c*=.84+.16*smoothstep(.0,.03,ve);
  c*=vec3(.055,.058,.07)+li*vec3(1.25,1.02,.72)*(.25+1.15*max(dot(N,L),0.));
- c=mix(c,vec3(.769,.776,.769),p[3]);gl_FragColor=vec4(fin(c,.03*(1.-p[3])),1.);}`,
+ c=mix(c,vec3(.769,.776,.769),p[3]);gl_FragColor=vec4(fin(c,.014*(1.-p[3])),1.);}`,
 // p : ouverture des nuages, hauteur du soleil, papier gris au début, papier bleu à la fin
 jour:`float N(vec2 u){vec2 w=vec2(fbm(u*.9+vec2(t*.02,0.)),fbm(u*.9+vec2(4.3,-t*.015)));return fbm(u+w*1.25);}
 void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y),S=vec2(.5*s,p[1]);vec2 d=S-q;float l=length(d),o=p[0];
@@ -57,7 +96,7 @@ void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*
  vec3 gr=mix(vec3(.35,.36,.38),vec3(.74,.75,.75),b*1.15-.05);vec3 nb=mix(mix(gr*.7,vec3(.78,.5,.42),o*.55*exp(-l*1.2)),vec3(1.,.87,.68),bord*o*(1.2-l*.6));nb=mix(gr,nb,smoothstep(0.,.35,o));
  vec3 c=mix(ciel,nb,D);
  vec2 a=normalize(d+.0001);float ra=pow(fbm(a*2.6+vec2(t*.04,9.))*.62+n(a*8.+vec2(3.,t*.1))*.5,2.2);c+=vec3(1.,.74,.36)*ra*.8*exp(-l*1.1)*smoothstep(.12,.55,o)*(1.-p[3]);c/=max(1.,max(c.r,max(c.g,c.b)));
- c=mix(c,vec3(.769,.776,.769),p[2]);c=mix(c,vec3(.624,.816,.91),p[3]);gl_FragColor=vec4(fin(c,.03*(1.-p[2])*(1.-p[3])),1.);}`};
+ c=mix(c,vec3(.769,.776,.769),p[2]);c=mix(c,vec3(.624,.816,.91),p[3]);gl_FragColor=vec4(fin(c,.014*(1.-p[2])*(1.-p[3])),1.);}`};
 const progs={};
 function programme(nom){
   if(progs[nom]!==undefined)return progs[nom];const P=gl.createProgram();
@@ -70,10 +109,11 @@ if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_B
 // Peint une ambiance dans tout le cadre. Sans carte graphique, un simple dégradé la remplace.
 function ciel(c,nom,W,H,T,p,lum=[],pl=[-1,-1,-1],secours=['#05070d','#1a2030']){
   const g=gl&&programme(nom);if(!g){const d=c.createLinearGradient(0,0,0,H);d.addColorStop(0,secours[0]);d.addColorStop(1,secours[1]);c.fillStyle=d;c.fillRect(0,0,W,H);return}
-  const e=W<700?.62:Math.min(.5,560/W),w=Math.round(W*e),h=Math.round(H*e);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const e=(W<700?(nom==='masque'?1.05:.9):Math.min(.62,760/W))*ciel.q,w=Math.round(W*e),h=Math.round(H*e);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const P=new Float32Array(8),F=new Float32Array(32);p.forEach((v,i)=>P[i]=v);lum.slice(0,8).forEach((l,i)=>F.set(l,i*4));
   gl.viewport(0,0,w,h);gl.useProgram(g.P);gl.uniform2f(g.r,w,h);gl.uniform1f(g.t,T%600);gl.uniform1fv(g.p,P);gl.uniform4fv(g.f,F);gl.uniform3f(g.pl,...pl);gl.drawArrays(gl.TRIANGLES,0,3);
   c.drawImage(cv,0,0,W,H);
 }
+ciel.q=1; // baisse avec la qualité générale si l'appareil n'arrive pas à suivre
 return{ciel};
 })();
