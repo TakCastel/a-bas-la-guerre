@@ -293,15 +293,17 @@ jour(){
     if(S.r>.01)for(let i=26;i>0;i--){const z=1+i*.013;c.globalAlpha=S.r*.03*(1-i/28);c.drawImage(O,W/2*(1-z),sy*(1-z),W*z,H*z)}
     c.globalAlpha=1;c.fillStyle='#000';for(const l of L)mot(c,...l)}}
 },
-// 5. Un sou par jour : les pièces tombent et font quinze piles, une par mois
+// 5. Les sous, comptés après la phrase : les pièces tombent, le compteur suit, et ça fait quinze piles, une par mois
 sous(el){
   const S={n:0,q:0,e:0,f:0},N=456;let reel=0,der=-9;const leg=$('.legende',el)[0];
   const chute=t=>t<.74?(t/.74)**2:1-Math.sin((t-.74)/.26*Math.PI)*.03;
-  const titre=(W,H)=>{const m=marge(W),w=W-2*m,P=W<H,h1=P?nat('B:UN SOU',w*.56)*1.7:Math.min(H*.17,nat('B:UN SOU',w*.56)),h=P?nat('G:PENDANT QUINZE MOIS,',w)*1.1:H*.085,y=P?H*.08:H*.06;return{m,w,P,h1,h,y,y2:y+h1+h*.42}};
+  // « 456 SOUS » : trois cases de même largeur pour les chiffres, pour que rien ne bouge quand ça compte
+  const lg=k=>(MOTS[k].b[2]-MOTS[k].b[0])/CAP.B,cs=Math.max(...[0,1,2,3,4,5,6,7,8,9].map(d=>lg('B:'+d)))*1.05,tout=cs*3+.34+lg('B:SOUS');
+  const titre=(W,H)=>{const m=marge(W),P=W<H,w=(W-2*m)*(P?1:.62),et=P?1.45:1.05,hb=w/tout,h1=hb*et,h=nat('G:SOIT 22 FRANCS 80.',w)*(P?1.05:.8),y=P?H*.155:H*.13;return{m:(W-w)/2,w,P,hb,h1,h,y,y2:y+h1+h*.5}};
   // quinze piles, une par mois, sur deux ou trois rangs
   const piles=(W,H)=>{const P=W<H,rg=P?[5,5,5]:[8,7],w=W-2*marge(W),L=[];rg.forEach((n,i)=>{const z=1-(rg.length-1-i)*(P?.1:.13),col=w/rg[0]*z,rx=col*(P?.43:.4),ry=rx*.3,ep=H*(P?.215:.29)*z/31,y=H*(P?.925:.93)-ry-(rg.length-1-i)*H*(P?.082:.13);for(let k=0;k<n;k++)L.push({i,z,x:W/2+(k-(n-1)/2)*col+(hasard(k+i*7)-.5)*col*.08,y,rx,ry,ep})});return L};
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[titre(W,H).y,H*(W<H?.94:.96)],temps:[.1,.34,.6,.92],tenue:.25,tl(t){t.to(S,{e:1,duration:.09,ease:'power2.out'},.03).to(S,{n:1,duration:.68,ease:'none'},.09).to(S,{q:1,duration:.07,ease:'power3.inOut'},.44).fromTo(leg,{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.84)},
-  dessine(c,W,H,T){const{m,w,P,h1,h,y,y2}=titre(W,H),L=piles(W,H),bal=Math.sin(T*.7)*W*.02,e=S.e*(.95+.03*Math.sin(T*7.3)+.02*Math.sin(T*17)),lx=W/2+bal;// le défilement lâche les pièces, mais elles tombent en vrai temps : aucune ne reste en l'air quand on s'arrête
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[leg.offsetTop||H*.06,H*(W<H?.94:.96)],temps:[.1,.36,.62,.92],tenue:.25,tl(t){t.fromTo(leg,{autoAlpha:.35},{autoAlpha:1,duration:.06,ease:'none'},.02).to(S,{e:1,duration:.09,ease:'power2.out'},.03).to(S,{n:1,duration:.68,ease:'none'},.09).to(S,{q:1,duration:.05,ease:'power2.out'},.83)},
+  dessine(c,W,H,T){const{m,w,P,hb,h1,h,y,y2}=titre(W,H),L=piles(W,H),bal=Math.sin(T*.7)*W*.02,e=S.e*(.95+.03*Math.sin(T*7.3)+.02*Math.sin(T*17)),lx=W/2+bal;// le défilement lâche les pièces, mais elles tombent en vrai temps : aucune ne reste en l'air quand on s'arrête
     const lachees=Math.round(S.n*N),but=lachees?lachees+30:0,dt=T-der;der=T;reel=dt>.4||but<reel?but:Math.min(but,reel+Math.max(75,(but-reel)*2.6)*dt);fond(c,W,H,'#000');
     // la table et le faisceau de la lampe
     const ty=L[0].y-L[0].ry*2.4,g=c.createRadialGradient(0,0,0,0,0,1);[[0,`rgba(122,70,30,${e})`],[.45,`rgba(72,38,15,${e})`],[1,'rgba(0,0,0,0)']].forEach(s=>g.addColorStop(...s));c.save();c.beginPath();c.rect(0,ty,W,HT);c.clip();c.translate(lx,H*.84);c.scale(W*(P?.78:.56),H*.3);c.fillStyle=g;c.fillRect(-3,-3,6,6);c.restore();
@@ -309,7 +311,7 @@ sous(el){
     c.globalCompositeOperation='lighter';const f=c.createLinearGradient(0,0,0,H*.9);f.addColorStop(0,`rgba(255,196,120,${.42*e})`);f.addColorStop(1,'rgba(255,170,90,0)');c.fillStyle=f;c.beginPath();c.moveTo(lx-W*.07,-5);c.lineTo(lx+W*.07,-5);c.lineTo(lx+W*(P?.62:.42)-bal*2,H*.92);c.lineTo(lx-W*(P?.62:.42)-bal*2,H*.92);c.fill();
     for(let i=0;i<34;i++){const Y=(hasard(i)*H+T*(5+9*hasard(i+4)))%H,X=lx+(hasard(i+7)-.5)*W*(.15+Y/H*.8)+Math.sin(T*.5+i)*9;c.fillStyle=`rgba(255,220,170,${e*(.12+.3*hasard(i+1))*(1-Y/H*.6)})`;c.beginPath();c.arc(X,Y,.8+hasard(i+2)*1.1,0,6.29);c.fill()}
     c.globalCompositeOperation='source-over';
-    L.forEach((p,k)=>{const a0=Math.ceil(k*N/15),a1=Math.ceil((k+1)*N/15);if(reel<=a0)return;const X0=p.x;
+    L.forEach((p,k)=>{const a0=Math.ceil(k*N/15),a1=Math.ceil((k+1)*N/15);if(reel<=a0||a0>=lachees)return;const X0=p.x;
       c.fillStyle=`rgba(0,0,0,${.55*borne((reel-a0-20)/12)})`;c.beginPath();c.ellipse(X0+(X0-lx)*.1,p.y+p.ry*.45+p.ep,p.rx*1.22,p.ry*1.3,0,0,6.29);c.fill();
       for(let i=a0;i<a1;i++){const a=reel-i;if(a<=0||i>=lachees)break;const r=i-a0,t=borne(a/28),fy=chute(t),X=X0+(hasard(i)-.5)*p.rx*.13,Yb=p.y-r*p.ep;
         if(t<.74){const Y=mele(-H*.12,Yb,fy),k2=1-t/.74;vole(c,'bronze',X+Math.sin(i)*p.rx*.3*k2,Y,p.rx*(1+.12*k2),Math.acos(.3)+k2*(9+hasard(i)*6),(hasard(i+3)-.5)*k2*1.3)}
@@ -317,7 +319,10 @@ sous(el){
     // la lumière tombe surtout au milieu
     const v=c.createRadialGradient(0,0,.35,0,0,1);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.6,'rgba(0,0,0,.4)');v.addColorStop(1,'rgba(0,0,0,.93)');c.save();c.translate(lx,H*.74);c.scale(W*(P?.82:.66),H*.62);c.fillStyle=v;c.fillRect(-9,-9,18,18);c.restore();c.fillStyle=`rgba(0,0,0,${1-e})`;c.fillRect(0,0,W,HT);
     const l=q=>{const o=q.createRadialGradient(lx,y+h1*.4,0,lx,y+h1*.4,W*(P?.72:.62));o.addColorStop(0,ton([60,52,42],[255,240,210],e));o.addColorStop(1,ton([60,52,42],[226,158,92],e));return o};
-    lumiere(c,W,H,[['B:UN SOU',m,y,w*.56,h1],['G:PAR JOUR',m+w*.595,y,w*.405,h1]],l);c.save();c.beginPath();c.rect(0,y2-h*.3,W,h*1.55);c.clip();lumiere(c,W,H,[['G:PENDANT QUINZE MOIS,',m,y2-S.q*h*1.6,w,h],['G:POUR FAIRE CE MÉTIER LÀ)',m,y2+(1-S.q)*h*1.6,w,h]],l);c.restore()}}
+    const v2=Math.round(borne(reel-29,0,lachees)),X1=m+cs*3*hb+.34*hb,ch=String(v2).split('').map((d,i,t)=>{const q=lg('B:'+d)*hb;return['B:'+d,m+(3-t.length+i+.5)*cs*hb-q/2,y,q,h1]});
+    if(v2>0)lumiere(c,W,H,[...ch,[v2<2?'B:SOU':'B:SOUS',X1,y,lg(v2<2?'B:SOU':'B:SOUS')*hb,h1]],l);
+    // le total en francs n'arrive que quand la dernière pièce est posée
+    const fr=S.q*borne((reel-N-28)/2);if(fr>0){c.globalAlpha=fr;lumiere(c,W,H,[['G:SOIT 22 FRANCS 80.',m,y2+(1-fr)*h*.3,w,h]],l);c.globalAlpha=1}}}
 },
 // 6. Les hivers : la neige monte et avale les mots
 hiver(){

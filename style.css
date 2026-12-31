@@ -146,8 +146,7 @@ h1.cri{margin-top:0}
 .anime .eclairs{display:block}
 .eclairs p{position:absolute;left:0;right:0;top:calc(var(--hs)*.57);margin:auto;padding:0 var(--cote);text-align:center;font:400 clamp(44px,min(10.5vw,21vh),190px)/.98 var(--gothique);color:#fff;visibility:hidden;text-wrap:balance}
 .c-front .eclairs p{top:calc(var(--hs)*.17)}.c-fusee .eclairs p{top:calc(var(--hs)*.2)}.c-obus .eclairs p{top:calc(var(--hs)*.1);color:#000}
-.anime .legende{display:block;position:absolute;left:0;right:0;top:calc(var(--hs)*.36);margin:auto;width:fit-content;max-width:calc(100% - var(--cote)*2);color:#ffe9c4;text-align:center;text-wrap:balance;font:600 clamp(18px,2vw,29px)/1.4 var(--texte);visibility:hidden}
-@media(min-width:1000px){.anime .legende{top:calc(var(--hs)*.385)}}
+.anime .legende{display:block;position:absolute;left:0;right:0;top:calc(var(--hs)*.055);margin:auto;width:fit-content;max-width:calc(100% - var(--cote)*2);color:#ffe9c4;text-align:center;text-wrap:balance;font:600 clamp(18px,2vw,29px)/1.4 var(--texte);visibility:hidden}
 .anime .seul{display:grid;place-content:center;position:absolute;inset:0 0 auto;height:var(--hs);margin:0;color:#000;font:400 clamp(30px,4vw,64px)/1.2 var(--texte);visibility:hidden}
 .c-voix .cadre{background:var(--jaune);color:#000}
 .anime .grossevoix{display:grid;align-content:center;height:var(--hs);margin:0}
