@@ -195,7 +195,7 @@ obus(el){
     c.restore();
     if(S.w>0){c.globalAlpha=S.w;fond(c,W,H,NEIGE);c.globalAlpha=1}}}
 },
-// Le gaz : des soldats sortent du nuage, on enfile le masque, et tout se passe derrière les verres. La buée monte à chaque respiration.
+// Le gaz : des soldats s'éloignent et se perdent dans le nuage, on enfile le masque, et tout se passe derrière les verres. La buée monte à chaque respiration.
 gaz(el){
   const S={o:0,g:0,v:0,m:0,h:0,t0:0,t1:0,t2:0,t3:0,b:0,f:0},K=['G:CES HEURES ENTIÈRES','B:PASSÉES AVEC','B:LE MASQUE','G:SUR LE NEZ,'];
   const verres=(W,H)=>W<H?{R:W*.365,d:W*.165,z:1.17,y:H*.47}:{R:H*.41,d:H*.33,z:1,y:H*.48};
@@ -261,8 +261,8 @@ cote(){
 },
 // Le lever du jour : les nuages gris du papier s'ouvrent, le soleil passe entre les lettres
 jour(){
-  const S={o:0,s:0,g:1,b:0,r:0},K=['G:ET MAINTENANT','B:QUE LA PAIX','G:A FAIT PLACE','B:À LA GUERRE,'],O=document.createElement('canvas'),q=O.getContext('2d');let cle='';
-  const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1,1.55,1,1.55]:[.62,.8,.62,.8],H*(W<H?.5:.76),H/2);
+  const S={o:0,s:0,g:1,b:0,r:0},K=['G:QUE LA VICTOIRE','B:EST VENUE','G:DÉLIVRER NOS','B:CHAUMIÈRES,'],O=document.createElement('canvas'),q=O.getContext('2d');let cle='';
+  const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.05,1.25,.95,1.5]:[.62,.7,.55,.8],H*(W<H?.5:.76),H/2);
   return{S,vivant:1,c:['gris','bleu'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},temps:[.1,.52,.97],tenue:.3,tl(t){t.to(S,{g:0,duration:.14,ease:'none'},.07).to(S,{o:1,duration:.62,ease:'sine.inOut'},.12).to(S,{s:1,duration:.56,ease:'sine.out'},.16).to(S,{r:1,duration:.26,ease:'sine.inOut'},.22).to(S,{r:0,duration:.2,ease:'none'},.7).to(S,{b:1,duration:.2,ease:'sine.inOut'},.76)},
   dessine(c,W,H,T){const sy=H*mele(.74,.36,S.s),L=texte(W,H).L;
     AMB.ciel(c,'jour',W,HT,T,[S.o,sy/HT,S.g,S.b],[],undefined,['#9fd0e8','#f1dfb5']);
@@ -359,22 +359,21 @@ poussiere(el){
     fond(c,W,H,VERT);c.fillStyle='#000';R.forEach((r,i)=>{const p=S['p'+i];if(p>=1)return;if(p<=0){mot(c,r.k,r.x,r.y,r.w,r.h);return}
       const A=r.P,s=r.s+.6;for(let j=0;j<A.length;j+=4){const a=borne(p*1.7-(1-A[j]/W)*.6-A[j+3]*.1);if(a>=1)continue;const e=a*a,z=s*(1-a*.85);c.fillRect(A[j]+e*W*(.3+.75*A[j+2])-s/2,r.y+A[j+1]-e*H*(.04+.3*A[j+3])+Math.sin(A[j+2]*20+T*2+a*5)*e*26-s/2,z,z)}})}}
 },
-// Les 19 noms, gravés et dorés dans le marbre. La lumière s'arrête sur un seul à la fois, puis ils sont tous là, ensemble.
+// Les 19 noms, gravés dans le marbre. La lumière s'arrête sur un seul à la fois, puis ils sont tous là, ensemble.
 noms(el){
-  const S={g:1,i:0,z:0},POLI='Cinzel',N=$('li',el).map(l=>l.textContent.toUpperCase().split(' ')),n=N.length;let pol=0,cle='',vu=-1,vuT=0,G=[],M=null;
+  const S={g:1,i:0,z:0},POLI='Cinzel',N=$('li',el).map(l=>l.textContent.toUpperCase().split(' ')),n=N.length;let pol=0,cle='',G=[],M=null;
   const police=(w,t)=>`${w} ${t}px ${POLI},Besley,serif`;Promise.all([700,600].map(w=>document.fonts.load(police(w,40),'É'))).then(()=>{pol=1;cle=''});
   const me=document.createElement('canvas').getContext('2d'),D=(W,H)=>W<H?H*.27:H*.36;
-  // Un mot gravé, en trois états : dans l'ombre, doré, et noir sur le papier gris de la fin
+  // Un mot gravé, en trois états : dans l'ombre, éclairé, et noir sur le papier gris de la fin
   const graver=(t,w,px,d)=>{me.font=police(w,px);const l=me.measureText(t).width,m=px*.3,W=Math.ceil((l+2*m)*d),H=Math.ceil(px*1.75*d),by=px*1.25;
     const neuf=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;const q=o.getContext('2d');q.scale(d,d);q.font=police(w,px);q.textBaseline='alphabetic';return[o,q]};
     const[creux,qc]=neuf();qc.fillStyle='#000';qc.fillRect(0,0,W,H);qc.globalCompositeOperation='destination-out';qc.fillText(t,m,by);
     const etat=or=>{const[o,q]=neuf();
-      if(or){const g=q.createLinearGradient(0,by-px*.72,0,by);[[0,'#ffe9a8'],[.18,'#f3c75c'],[.42,'#c98d27'],[.56,'#e9bb52'],[.74,'#fbe19a'],[1,'#a86f1a']].forEach(s=>g.addColorStop(...s));q.fillStyle=g}else q.fillStyle='#1b1a19';
+      q.fillStyle=or?'#dcd8ce':'#1b1a19';
       q.fillText(t,m,by);q.globalCompositeOperation='source-atop';
-      if(or)for(let k=0;k<l*px*.05;k++){q.fillStyle=k%2?'rgba(255,250,215,.13)':'rgba(96,56,8,.13)';q.fillRect(m+Math.random()*l,by-Math.random()*px*.9,.5+Math.random()*1.4,.5+Math.random())}
       // l'ombre dans le creux de la lettre, puis l'arête du marbre qui prend la lumière
-      q.shadowColor=or?'rgba(48,22,0,.95)':'rgba(0,0,0,1)';q.shadowBlur=px*.035*d;q.shadowOffsetX=px*.02*d;q.shadowOffsetY=px*.034*d;q.setTransform(1,0,0,1,0,0);q.drawImage(creux,0,0);q.scale(d,d);q.shadowColor='transparent';
-      q.globalCompositeOperation='destination-over';q.fillStyle=or?'rgba(255,246,226,.5)':'rgba(255,246,226,.15)';q.fillText(t,m+px*.009,by+px*.017);q.fillStyle='rgba(0,0,0,.75)';q.fillText(t,m-px*.007,by-px*.012);return o};
+      q.shadowColor=or?'rgba(12,11,10,.9)':'rgba(0,0,0,1)';q.shadowBlur=px*.035*d;q.shadowOffsetX=px*.02*d;q.shadowOffsetY=px*.034*d;q.setTransform(1,0,0,1,0,0);q.drawImage(creux,0,0);q.scale(d,d);q.shadowColor='transparent';
+      q.globalCompositeOperation='destination-over';q.fillStyle=or?'rgba(255,250,240,.28)':'rgba(255,246,226,.15)';q.fillText(t,m+px*.009,by+px*.017);q.fillStyle='rgba(0,0,0,.75)';q.fillText(t,m-px*.007,by-px*.012);return o};
     const[noir,qn]=neuf();qn.fillText(t,m,by);return{l,m,px,by,w:W/d,h:H/d,ombre:etat(0),or:etat(1),noir}};
   const taille=(W,H)=>{const k=W+'x'+H+pol+Q;if(k===cle)return;cle=k;const d=Math.min(devicePixelRatio||1,W<700?2.5:1.75)*Q;
     G=N.map(([a,b])=>{me.font=police(700,100);const t=Math.min((W-2*marge(W))/me.measureText(a).width*100,W<H?H*.115:H*.21);return[graver(a,700,t,d),graver(b,600,Math.max(H*.043,t*.42),d)]});
@@ -383,20 +382,18 @@ noms(el){
   // Pose un mot gravé : cx son milieu, y sa ligne, e l'échelle
   const pose=(c,g,etat,cx,y,e,a)=>{if(a<=.003)return;c.globalAlpha=a;c.drawImage(g[etat],cx-(g.l/2+g.m)*e,y-g.by*e,g.w*e,g.h*e);c.globalAlpha=1};
   return{S,vivant:1,c:['gris','gris'],zone:(W,H)=>[H*.36,H*.93],temps:[...N.map((_,i)=>.07+.74*i/(n-1)),.93],pas:N.map((_,i)=>i===n-1?2.2:1),tenue:.93,cran:1,tl(t){t.to(S,{g:0,duration:.055,ease:'sine.inOut'},.008).to(S,{i:n-1,duration:.74,ease:'none'},.07).to(S,{z:1,duration:.09,ease:'power2.inOut'},.83).to(S,{g:1,duration:.05,ease:'sine.inOut'},.95)},
-  dessine(c,W,H,T){taille(W,H);const nuit=1-S.g,z=S.z,d=D(W,H),cur=Math.round(S.i);if(cur!==vu){vu=cur;vuT=T}c.imageSmoothingQuality='high';
+  dessine(c,W,H,T){taille(W,H);const nuit=1-S.g,z=S.z,d=D(W,H);c.imageSmoothingQuality='high';
     const fl=.96+.03*Math.sin(T*5.1)+.02*Math.sin(T*11.7+1),y0=H*.45,dy=S.i*d*(1-z*.1);
     if(nuit>0){M.L.forEach((o,i)=>{const y=i*M.h-dy;if(y<HT&&y+M.h>0)c.drawImage(o,0,y,W,M.h+.6)});
       // la lampe : un halo chaud, le reste dans le noir
-      const lx=W*(.5+.025*Math.sin(T*.5)),ly=H*mele(.42,.45,z),rx=Math.max(W*mele(W<H?.95:.5,W<H?1.5:.95,z),1),ry=H*mele(.44,.95,z),b=Math.round(255*fl);c.save();c.globalCompositeOperation='multiply';const g=c.createRadialGradient(0,0,0,0,0,1);[[0,[b,b*.95,b*.86]],[.4,[b*.84,b*.78,b*.68]],[.74,[92,82,70]],[1,[9,8,8]]].forEach(([p,v])=>g.addColorStop(p,`rgb(${v.map(Math.round).join()})`));c.fillStyle='rgb(9,8,8)';c.beginPath();c.rect(0,0,W,HT);c.ellipse(lx,ly,rx,ry,0,0,6.2832,true);c.fill('evenodd');c.beginPath();c.rect(0,0,W,HT);c.clip();c.translate(lx,ly);c.scale(rx,ry);c.fillStyle=g;c.beginPath();c.arc(0,0,1.002,0,6.2832);c.fill();c.restore();
+      const lx=W*(.5+.025*Math.sin(T*.5)),ly=H*mele(.42,.45,z),rx=Math.max(W*mele(W<H?.95:.5,W<H?1.5:.95,z),1),ry=H*mele(.44,.95,z),b=Math.round(255*fl*(1-.3*z));c.save();c.globalCompositeOperation='multiply';const g=c.createRadialGradient(0,0,0,0,0,1);[[0,[b,b*.95,b*.86]],[.4,[b*.84,b*.78,b*.68]],[.74,[92,82,70]],[1,[9,8,8]]].forEach(([p,v])=>g.addColorStop(p,`rgb(${v.map(Math.round).join()})`));c.fillStyle='rgb(9,8,8)';c.beginPath();c.rect(0,0,W,HT);c.ellipse(lx,ly,rx,ry,0,0,6.2832,true);c.fill('evenodd');c.beginPath();c.rect(0,0,W,HT);c.clip();c.translate(lx,ly);c.scale(rx,ry);c.fillStyle=g;c.beginPath();c.arc(0,0,1.002,0,6.2832);c.fill();c.restore();
       // le poli du marbre renvoie un peu de lumière
       c.save();c.globalCompositeOperation='screen';c.translate(W*(.5+.05*Math.sin(T*.35)),H*(.24+.03*Math.sin(S.i*2.1)));c.rotate(-.35);c.scale(W*.75,H*.12);const s=c.createRadialGradient(0,0,0,0,0,1);s.addColorStop(0,`rgba(255,238,212,${.13*(1-z*.5)})`);s.addColorStop(1,'rgba(255,238,212,0)');c.fillStyle=s;c.fillRect(-1,-1,2,2);c.restore()}
     if(S.g>0){c.globalAlpha=S.g;fond(c,W,H,COUL.gris);c.globalAlpha=1}
     const co=W>H?2:1,ra=Math.ceil(n/co),rg=H*.86/ra,tF=Math.min(rg*.68,(W-2*marge(W))/co/13.5);
     G.forEach(([a,b],i)=>{const e=Math.abs(i-S.i),pres=1-lisse(.12,.75,e),cx=W*(co>1?(i<ra?.27:.73):.5),ea=mele(1,tF/a.px,z),eb=mele(1,tF*.86/b.px,z),yf=mele(y0+(i-S.i)*d,H*.05+(i%ra+.5)*rg+tF*.36,z);if(yf<-H*.2||yf>HT+H*.2)return;
       const la=a.l*ea,lb=b.l*eb,tot=la+tF*.4+lb,xa=mele(W/2,cx-tot/2+la/2,z),xb=mele(W/2,cx+tot/2-lb/2,z),yb=yf+(a.px*.2+b.px*.95)*(1-z),or=Math.max(pres,z)*nuit,om=(1-or)*nuit*(1-lisse(.8,2,e));
-      pose(c,a,'ombre',xa,yf,ea,om);pose(c,b,'ombre',xb,yb,eb,om);pose(c,a,'or',xa,yf,ea,or);pose(c,b,'or',xb,yb,eb,or);pose(c,a,'noir',xa,yf,ea,S.g);pose(c,b,'noir',xb,yb,eb,S.g);
-      // un reflet passe une fois sur le nom qui vient de s'allumer
-      const r=(T-vuT)/1.4;if(i===cur&&r<1&&z<.1&&nuit>.5&&pres>.3){const X=W/2-a.l/2+(r*1.5-.25)*a.l,g=c.createLinearGradient(X-a.l*.14,0,X+a.l*.14,a.px*.3);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,252,240,${.8*pres})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.font=police(700,a.px);c.textAlign='center';c.textBaseline='alphabetic';c.fillText(N[i][0],W/2,yf)}})}}
+      pose(c,a,'ombre',xa,yf,ea,om);pose(c,b,'ombre',xb,yb,eb,om);pose(c,a,'or',xa,yf,ea,or);pose(c,b,'or',xb,yb,eb,or);pose(c,a,'noir',xa,yf,ea,S.g);pose(c,b,'noir',xb,yb,eb,S.g);})}}
 },
 // 11. Rendre gorge : des crocs noirs se referment, l'or luit dans la fente, puis tout ressort
 gorge(){

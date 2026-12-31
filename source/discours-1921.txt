@@ -102,10 +102,11 @@ Ils ont donné tout.
 # lire gris
 Saluons bien bas leur dépouille mortelle qui comme celle d’Auguste Jadon viendra reposer sous peu au pied de ce monument, saluons également les restes glorieux et épars de ceux qui dormiront toujours sur les champs de carnage n’ayant pu être retrouvés, Gaston Chopin et Fernand Vincent à Fleury, Jules Cheneaux au Chemin des Dames, Lucien Jadon en Argonne.
 Saluons bien bas toutes ces nobles victimes de la plus criminelle des guerres. Morts de la grande guerre, dormez en paix ! Nous ne vous oublierons pas et nous viendrons chaque année rendre visite au monument qui commémore votre sublime sacrifice.
-# clip jour 74
 Et maintenant que la paix a fait place à la guerre,
+# clip jour 74
+que la Victoire est venue délivrer nos chaumières,
 # lire bleu
-que la Victoire est venue délivrer nos chaumières, je m’adresse à tous ceux qui m’écoutent, aux jeunes en particulier et je leur dis : nous avons fait la guerre, la guerre de libération et ceux qui sont tombés ont droit qu’à leur cercueil la foule vienne et dise :
+je m’adresse à tous ceux qui m’écoutent, aux jeunes en particulier et je leur dis : nous avons fait la guerre, la guerre de libération et ceux qui sont tombés ont droit qu’à leur cercueil la foule vienne et dise :
 # encre bleu
 « ils sont morts pour que ce soit la dernière des guerres, ils sont morts pour que dans vingt ans pareille boucherie ne se renouvelle plus »
 # lire bleu

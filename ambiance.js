@@ -36,14 +36,15 @@ void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y,hz=p[0];vec2 q=v
 masque:`float f3(vec2 q){float v=0.,a=.55;for(int i=0;i<3;i++){v+=a*n(q);q=mat2(1.6,1.2,-1.2,1.6)*q+7.3;a*=.5;}return v;}
 float cap(vec2 u,vec2 a,vec2 b,float e){vec2 k=u-a,d=b-a;return length(k-d*clamp(dot(k,d)/dot(d,d),0.,1.))-e;}
 float sm(float a,float b,float k){float x=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,x)-k*x*(1.-x);}
-// un soldat de face : casque, masque, capote, fusil. Les pieds sont en 0, le casque en 1.
+// un soldat de dos : casque, sac et couverture roulée, capote, fusil. Les pieds sont en 0, le casque en 1.
 float homme(vec2 u,float w,float c){u.x+=sin(w)*.012;u.y-=abs(cos(w))*.012;float k=sin(w)*.05;
- float d=length((u-vec2(0.,.86))/vec2(1.,1.3))-.056;d=sm(d,length(u-vec2(.0,.795))-.036,.02);
+ float d=length((u-vec2(0.,.86))/vec2(1.,1.3))-.056;d=sm(d,cap(u,vec2(0.,.84),vec2(0.,.74),.034),.02);
  float h=length((u-vec2(0.,.895))/vec2(.94,1.))-.09;h=max(h,.893-u.y);d=min(d,h);d=min(d,cap(u,vec2(-.092,.888),vec2(.092,.888),.0085));d=min(d,cap(u,vec2(0.,.97),vec2(0.,.996),.011));
  d=sm(d,cap(u,vec2(-.115,.68),vec2(.115,.68),.062),.05);d=sm(d,cap(u,vec2(0.,.62),vec2(0.,.42),.135),.05);
  float y=clamp((.46-u.y)/.3,0.,1.);d=sm(d,max(abs(u.x)-.125-.055*y,max(u.y-.46,.16-u.y)),.03);
  d=sm(d,cap(u,vec2(-.165,.66),vec2(-.2,.42),.046),.03);d=sm(d,cap(u,vec2(.165,.66),vec2(.19,.45),.046),.03);
  d=min(d,cap(u,vec2(-.075,.2),vec2(-.08,max(0.,k)),.046));d=min(d,cap(u,vec2(.075,.2),vec2(.08,max(0.,-k)),.046));
+ vec2 sa=abs(u-vec2(0.,.59))-vec2(.128,.125);d=min(d,length(max(sa,0.))+min(max(sa.x,sa.y),0.)-.018);d=min(d,cap(u,vec2(-.15,.752),vec2(.15,.752),.034));
  vec2 a=vec2(.17,.36),b=vec2(.225+.03*c,1.06);d=min(d,cap(u,a,b,.014));d=min(d,cap(u,b,b+(b-a)*.24,.0055));return d;}
 vec4 nappe(vec2 q,float k,float hz){float z=1.+k*.7;vec2 u=q*vec2(1.6,2.7)/z*2.2+vec2(-t*(.045+.03*k)+k*3.7,k*9.+t*.015);vec2 w=vec2(f3(u+t*.03),f3(u+4.7-t*.025));float b=fbm(u+w*1.8);
  float ht=hz+.17-p[1]*(.5+.16*k)+(b-.5)*.36;float d=smoothstep(ht-.06,ht+.3,q.y+(b-.5)*.32)*smoothstep(.2,.68,b+p[0]*.4-.04);
@@ -52,11 +53,11 @@ vec3 dehors(vec2 q,float s){float hz=.55;
  vec3 c=mix(vec3(.24,.25,.2),vec3(.8,.74,.5),pow(smoothstep(-.05,hz,q.y),1.5));c*=.82+.36*f3(q*vec2(1.7,5.)+vec2(t*.02,0.));
  float cr=hz+.012*sin(q.x*9.+1.)+.008*n(q*30.);c=mix(c,mix(vec3(.23,.21,.13),vec3(.05,.045,.03),smoothstep(cr,1.,q.y)),smoothstep(cr-.003,cr+.003,q.y));
  vec4 g=nappe(q,0.,hz);c=mix(c,g.rgb,g.a*.85);
- for(int i=0;i<5;i++){float k=float(i),pr=i<3?0.:1.,av=p[7]*(.75+.25*h(vec2(k,2.)));
-  float H=(i<3?.17:.25)+av*(i<3?.07:.15),x=s*(i==0?.3:i==1?.52:i==2?.73:i==3?.36:.66)+(h(vec2(k,5.))-.5)*.02,y=hz+.035+pr*.05+av*(i<3?.03:.1);
+ for(int i=0;i<5;i++){float k=float(i),pr=i<3?0.:1.,av=1.-p[7]*(.86+.14*h(vec2(k,2.)));
+  float H=(i<3?.085:.105)+av*(i<3?.12:.3),x=s*(.5+((i==0?.27:i==1?.53:i==2?.77:i==3?.33:.69)-.5)*(.62+.38*av))+(h(vec2(k,5.))-.5)*.02,y=hz+.022+av*(i<3?.045:.17);
   if(i==3){vec4 m=nappe(q+vec2(.4,0.),1.,hz);c=mix(c,m.rgb,m.a*.8);}
-  vec2 u=vec2(q.x-x,y-q.y)/H;if(abs(u.x)<.42&&u.y>-.1&&u.y<1.45){float fl=.055-.03*pr,d=homme(u,t*2.1+k*1.9+p[7]*16.,h(vec2(k,8.))-.5);
-   float al=smoothstep(fl,-fl*.35,d)*smoothstep(-.06,.42,u.y)*(.6+.38*pr)*(1.-.5*smoothstep(.12,.6,p[0])*pr);c=mix(c,mix(vec3(.4,.36,.17),vec3(.075,.068,.035),pr*.72+.12),al);}}
+  vec2 u=vec2(q.x-x,y-q.y)/H;if(abs(u.x)<.42&&u.y>-.1&&u.y<1.45){float fl=.055-.03*pr,d=homme(u,t*2.1+k*1.9+p[7]*26.,h(vec2(k,8.))-.5);
+   float al=smoothstep(fl,-fl*.35,d)*smoothstep(-.06,.42,u.y)*(.6+.38*pr)*(.18+.82*smoothstep(.05,.75,av));c=mix(c,mix(vec3(.4,.36,.17),vec3(.075,.068,.035),pr*.72+.12),al);}}
  vec4 a=nappe(q+vec2(1.3,0.),2.,hz);c=mix(c,a.rgb,a.a*.72);return c;}
 void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y);
  float Z=mix(3.6,1.,p[4]);vec2 C=vec2(.5*s,f[0].x)+f[1].xy,m=(q-C)/Z;m.y/=f[0].w;
