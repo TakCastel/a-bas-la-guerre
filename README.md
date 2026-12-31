@@ -17,4 +17,6 @@ Textes et documents réunis par Philippe Déglisière. Polices : Bowlby One, Lea
 - `# reste couleur`, `# noms`, `# encre` : la phrase qui reste à l'écran, la liste des noms, la phrase qui se remplit d'encre.
 - Une ligne qui commence par `=` est une explication ajoutée, `@` place une photo.
 
+`ambiance.js` calcule les ciels, la fumée, le gaz et les nuages avec la carte graphique (WebGL). Si l'appareil n'en a pas, un dégradé les remplace. S'il a du mal à suivre, la finesse du dessin baisse toute seule.
+
 Les animations de cette page utilisent GSAP et ScrollTrigger (copies dans `vendor/`, licence gratuite de GSAP). `outils/discours.py` fabrique `lettres.js`, le dessin des lettres utilisé par les animations. Sans JavaScript, ou si le visiteur a demandé moins d'animations, le discours s'affiche en entier, sans bouger.

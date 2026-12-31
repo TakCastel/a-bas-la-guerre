@@ -149,5 +149,5 @@ for k,a in enumerate(ANS):
     suite=f'<a class="apres" href="{s}.html" style="--p:var(--{P[s][0]})"><span class="n">{s}</span>{cri(P[s][1],"div")}<p class="res">{e(RES[s])}</p></a>' if s else f'<a class="apres" href="{CARNET}" style="--p:var(--jaune)"><span class="n">1914-1919</span>{cri("B:CARNET|B:DE POILU","div")}</a>'
     page(f'{a}.html',f'{a}. Alcide Déglisière, À bas la guerre !',f'''<header class="barre"><a href="index.html">Alcide Déglisière</a>{nav(a)}</header>
 <main class="affiche a{a}" style="--p:var(--{c})"><div class="feuille">{corps}</div></main>
-{suite}''',C[c],f'an{a}','<script src="vendor/gsap.min.js"></script><script src="vendor/EasePack.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="lettres.js"></script><script src="clip1921.js"></script>' if a==1921 else '')
+{suite}''',C[c],f'an{a}','<script src="vendor/gsap.min.js"></script><script src="vendor/EasePack.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="lettres.js"></script><script src="ambiance.js"></script><script src="clip1921.js"></script>' if a==1921 else '')
 print([ (a,len(open(f'{a}.html').read())) for a in ANS])

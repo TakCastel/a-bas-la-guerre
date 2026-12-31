@@ -1,4 +1,4 @@
-"""La page du discours de 1921 : un clip en douze plans, entre des passages à lire.
+"""La page du discours de 1921 : un clip en dix-huit plans, entre des passages à lire.
 source/discours-1921.txt : « # lire couleur » = texte normal, « # clip nom hauteur » = plan animé (clip1921.js).
 Les lettres des plans animés sont exportées en tracés dans lettres.js, pour être dessinées et déformées sur un canvas."""
 import html,json,re
@@ -18,7 +18,14 @@ G:MÉRITENT D’ÊTRE|B:GRILLÉS|B:À PETIT FEU
 G:« CE SONT|B:TOUJOURS LES MÊMES|G:TOUJOURS LES MÊMES|G:QUI SE FONT|B:TUER »
 B:LEUR JEUNESSE,|B:LEUR AMOUR,|G:LEURS ESPÉRANCES,|B:LEUR VIE…
 B:FAIRE RENDRE|B:GORGE|B:AUX PROFITEURS|G:DE LA GUERRE
-B:À BAS|B:LA GUERRE !|G:VIVE LA FRANCE,|G:VIVE LA RÉPUBLIQUE|G:ET VIVE L’HUMANITÉ.'''
+B:À BAS|B:LA GUERRE !|G:VIVE LA FRANCE,|G:VIVE LA RÉPUBLIQUE|G:ET VIVE L’HUMANITÉ.
+B:LE FRONT.
+G:SOUS LES|B:BOMBARDEMENTS|G:CONTINUELS|B:DE TORPILLES|G:ET D’ENGINS|B:DE TOUS|B:CALIBRES,|G:VENANT DE|B:TOUTES|G:LES DIRECTIONS,
+G:CES HEURES ENTIÈRES|B:PASSÉES AVEC|B:LE MASQUE|G:SUR LE NEZ,
+B:POILUS.|G:NOUS MONTIONS|B:NOTRE CALVAIRE|B:À LA CÔTE 304|G:OU À L’HARTMANNSWILLERKOPF,
+G:ET MAINTENANT|B:QUE LA PAIX|G:A FAIT PLACE|B:À LA GUERRE,
+G:CENTIMES|G:FRANCS'''
+PHRASES=dict(orage=4,front=2,obus=1,fusee=1)
 def lettres():
     G={};M={};C={}
     for k,p in POL.items():
@@ -49,8 +56,8 @@ def page(c):
         elif k=='clip':
             n,h=a;a=[''];dom=''
             dit=''.join(f'<p>{c["riche"](q)}</p>' for q in P)
-            if n=='orage':dom='<div class="eclairs" aria-hidden="true">'+''.join(f'<p>{c["riche"](q)}</p>' for q in P[:4])+'</div>'
-            if n=='sous':dom='<p class="legende">Quinze mois à un sou par jour, ça fait environ 456 sous, soit 22 francs 80.</p>'
+            if n in PHRASES:dom='<div class="eclairs" aria-hidden="true">'+''.join(f'<p>{c["riche"](q)}</p>' for q in P[:PHRASES[n]])+'</div>'
+            if n=='sous':dom='<p class="legende">Quinze mois à un sou par jour, ça fait environ 456 sous, soit 22 francs 80.</p>'
             if n=='poussiere':dom='<p class="seul" aria-hidden="true">Ils ont donné tout.</p>'
             if n=='voix':
                 v=[]

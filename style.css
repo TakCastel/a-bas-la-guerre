@@ -4,7 +4,7 @@
 @font-face{font-family:"Besley";font-style:italic;font-weight:400 900;src:url(fonts/besley-latin-wght-italic.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Old Standard";src:url(fonts/old-standard-tt-latin-400-normal.woff2) format("woff2");font-display:swap}
 /* Les papiers d'affiche. Le blanc est réservé à l'État : il ne sert que pour la mobilisation. */
-:root{color-scheme:light;--jaune:#ffc91f;--bleu:#9fd0e8;--rose:#f9a8a4;--orange:#ff8b3d;--vert:#a5d38a;--lilas:#c9b3e6;--gris:#c4c6c4;--jaune2:#f3e85c;--rouge:#ff6f59;--vert2:#63c08a;--blanc:#fff;--noir:#000;--neige:#f3f6f7;
+:root{color-scheme:light;--jaune:#ffc91f;--bleu:#9fd0e8;--rose:#f9a8a4;--orange:#ff8b3d;--vert:#a5d38a;--lilas:#c9b3e6;--gris:#c4c6c4;--jaune2:#f3e85c;--rouge:#ff6f59;--vert2:#63c08a;--blanc:#fff;--noir:#000;--neige:#f3f6f7;--gaz:#cbc17c;
   --bois:"Bowlby One",Impact,sans-serif;--gothique:"League Gothic","Oswald","Arial Narrow",sans-serif;--texte:Besley,Georgia,serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -146,8 +146,9 @@ h1.cri{margin-top:0}
 .anime .clip .dit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .anime .eclairs{display:block}
 .eclairs p{position:absolute;left:0;right:0;top:calc(var(--hs)*.57);margin:auto;padding:0 var(--cote);text-align:center;font:400 clamp(44px,min(10.5vw,21vh),190px)/.98 var(--gothique);color:#fff;visibility:hidden;text-wrap:balance}
-.anime .legende{display:block;position:absolute;left:0;right:0;top:calc(var(--hs)*.36);margin:auto;width:fit-content;max-width:calc(100% - var(--cote)*2);background:#000;color:#fff;font:600 clamp(18px,2.1vw,31px)/1.4 var(--texte);padding:.8em 1.1em;visibility:hidden}
-@media(min-width:1000px){.anime .legende{top:calc(var(--hs)*.52)}}
+.c-front .eclairs p{top:calc(var(--hs)*.17)}.c-fusee .eclairs p{top:calc(var(--hs)*.2)}.c-obus .eclairs p{top:calc(var(--hs)*.1);color:#000}
+.anime .legende{display:block;position:absolute;left:0;right:0;top:calc(var(--hs)*.36);margin:auto;width:fit-content;max-width:calc(100% - var(--cote)*2);color:#ffe9c4;text-align:center;text-wrap:balance;font:600 clamp(18px,2vw,29px)/1.4 var(--texte);visibility:hidden}
+@media(min-width:1000px){.anime .legende{top:calc(var(--hs)*.385)}}
 .anime .seul{display:grid;place-content:center;position:absolute;inset:0 0 auto;height:var(--hs);margin:0;color:#000;font:400 clamp(30px,4vw,64px)/1.2 var(--texte);visibility:hidden}
 .c-voix .cadre{background:var(--jaune);color:#000}
 .anime .grossevoix{display:grid;align-content:center;height:var(--hs);margin:0}
