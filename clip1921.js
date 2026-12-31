@@ -360,40 +360,53 @@ poussiere(el){
       const A=r.P,s=r.s+.6;for(let j=0;j<A.length;j+=4){const a=borne(p*1.7-(1-A[j]/W)*.6-A[j+3]*.1);if(a>=1)continue;const e=a*a,z=s*(1-a*.85);c.fillRect(A[j]+e*W*(.3+.75*A[j+2])-s/2,r.y+A[j+1]-e*H*(.04+.3*A[j+3])+Math.sin(A[j+2]*20+T*2+a*5)*e*26-s/2,z,z)}})}}
 },
 // Les 19 noms, gravés dans le marbre. La lumière s'arrête sur un seul à la fois, puis ils sont tous là, ensemble.
+// Tout ce qui est long à dessiner (marbre, noms, liste) est préparé un morceau à la fois, avant d'arriver à la scène.
 noms(el){
-  const S={g:1,i:0,z:0},POLI='Cinzel',N=$('li',el).map(l=>l.textContent.toUpperCase().split(' ')),n=N.length;let pol=0,cle='',G=[],M=null;
-  const police=(w,t)=>`${w} ${t}px ${POLI},Besley,serif`;Promise.all([700,600].map(w=>document.fonts.load(police(w,40),'É'))).then(()=>{pol=1;cle=''});
+  const S={g:1,i:0,z:0},N=$('li',el).map(l=>l.textContent.toUpperCase().split(' ')),n=N.length;let pol=0,cle='',TA=[],noms=new Map(),M=null,LI=null,taches=[];
+  const police=(w,t)=>`${w} ${t}px Cinzel,Besley,serif`;Promise.all([700,600].map(w=>document.fonts.load(police(w,40),'É'))).then(()=>{pol=1});
   const me=document.createElement('canvas').getContext('2d'),D=(W,H)=>W<H?H*.27:H*.36;
-  // Un mot gravé, en trois états : dans l'ombre, éclairé, et noir sur le papier gris de la fin
-  const graver=(t,w,px,d)=>{me.font=police(w,px);const l=me.measureText(t).width,m=px*.3,W=Math.ceil((l+2*m)*d),H=Math.ceil(px*1.75*d),by=px*1.25;
+  // Un mot gravé, dans les états demandés : dans l'ombre, éclairé, ou noir sur le papier gris de la fin
+  const graver=(t,w,px,d,etats)=>{me.font=police(w,px);const l=me.measureText(t).width,m=px*.12,W=Math.ceil((l+2*m)*d),H=Math.ceil(px*1.42*d),by=px*1.14,G={l,m,px,by,w:W/d,h:H/d};
     const neuf=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;const q=o.getContext('2d');q.scale(d,d);q.font=police(w,px);q.textBaseline='alphabetic';return[o,q]};
-    const[creux,qc]=neuf();qc.fillStyle='#000';qc.fillRect(0,0,W,H);qc.globalCompositeOperation='destination-out';qc.fillText(t,m,by);
-    const etat=or=>{const[o,q]=neuf();
-      q.fillStyle=or?'#dcd8ce':'#1b1a19';
-      q.fillText(t,m,by);q.globalCompositeOperation='source-atop';
-      // l'ombre dans le creux de la lettre, puis l'arête du marbre qui prend la lumière
-      q.shadowColor=or?'rgba(12,11,10,.9)':'rgba(0,0,0,1)';q.shadowBlur=px*.035*d;q.shadowOffsetX=px*.02*d;q.shadowOffsetY=px*.034*d;q.setTransform(1,0,0,1,0,0);q.drawImage(creux,0,0);q.scale(d,d);q.shadowColor='transparent';
-      q.globalCompositeOperation='destination-over';q.fillStyle=or?'rgba(255,250,240,.28)':'rgba(255,246,226,.15)';q.fillText(t,m+px*.009,by+px*.017);q.fillStyle='rgba(0,0,0,.75)';q.fillText(t,m-px*.007,by-px*.012);return o};
-    const[noir,qn]=neuf();qn.fillText(t,m,by);return{l,m,px,by,w:W/d,h:H/d,ombre:etat(0),or:etat(1),noir}};
-  const taille=(W,H)=>{const k=W+'x'+H+pol+Q;if(k===cle)return;cle=k;const d=Math.min(devicePixelRatio||1,W<700?2.5:1.75)*Q;
-    G=N.map(([a,b])=>{me.font=police(700,100);const t=Math.min((W-2*marge(W))/me.measureText(a).width*100,W<H?H*.115:H*.21);return[graver(a,700,t,d),graver(b,600,Math.max(H*.043,t*.42),d)]});
-    // la plaque, en plusieurs morceaux pour rester légère
-    const dm=Math.min(2,d),hT=Math.round(HT*1.5),nb=Math.ceil(((n-1)*D(W,H)+HT*1.1)/hT),u=Math.max(300,Math.min(W,820))*dm;M={h:hT,L:[]};for(let i=0;i<nb;i++){const o=document.createElement('canvas');o.width=Math.round(W*dm);o.height=Math.round(hT*dm);if(!AMB.matiere('marbre',o.width,o.height,[u,i*o.height],o.getContext('2d'))){const q=o.getContext('2d');q.fillStyle='#17171a';q.fillRect(0,0,o.width,o.height)}M.L.push(o)}};
-  // Pose un mot gravé : cx son milieu, y sa ligne, e l'échelle
-  const pose=(c,g,etat,cx,y,e,a)=>{if(a<=.003)return;c.globalAlpha=a;c.drawImage(g[etat],cx-(g.l/2+g.m)*e,y-g.by*e,g.w*e,g.h*e);c.globalAlpha=1};
-  return{S,vivant:1,c:['gris','gris'],zone:(W,H)=>[H*.36,H*.93],temps:[...N.map((_,i)=>.07+.74*i/(n-1)),.93],pas:N.map((_,i)=>i===n-1?2.2:1),tenue:.93,cran:1,tl(t){t.to(S,{g:0,duration:.055,ease:'sine.inOut'},.008).to(S,{i:n-1,duration:.74,ease:'none'},.07).to(S,{z:1,duration:.09,ease:'power2.inOut'},.83).to(S,{g:1,duration:.05,ease:'sine.inOut'},.95)},
-  dessine(c,W,H,T){taille(W,H);const nuit=1-S.g,z=S.z,d=D(W,H);c.imageSmoothingQuality='high';
-    const fl=.96+.03*Math.sin(T*5.1)+.02*Math.sin(T*11.7+1),y0=H*.45,dy=S.i*d*(1-z*.1);
-    if(nuit>0){M.L.forEach((o,i)=>{const y=i*M.h-dy;if(y<HT&&y+M.h>0)c.drawImage(o,0,y,W,M.h+.6)});
-      // la lampe : un halo chaud, le reste dans le noir
-      const lx=W*(.5+.025*Math.sin(T*.5)),ly=H*mele(.42,.45,z),rx=Math.max(W*mele(W<H?.95:.5,W<H?1.5:.95,z),1),ry=H*mele(.44,.95,z),b=Math.round(255*fl*(1-.3*z));c.save();c.globalCompositeOperation='multiply';const g=c.createRadialGradient(0,0,0,0,0,1);[[0,[b,b*.95,b*.86]],[.4,[b*.84,b*.78,b*.68]],[.74,[92,82,70]],[1,[9,8,8]]].forEach(([p,v])=>g.addColorStop(p,`rgb(${v.map(Math.round).join()})`));c.fillStyle='rgb(9,8,8)';c.beginPath();c.rect(0,0,W,HT);c.ellipse(lx,ly,rx,ry,0,0,6.2832,true);c.fill('evenodd');c.beginPath();c.rect(0,0,W,HT);c.clip();c.translate(lx,ly);c.scale(rx,ry);c.fillStyle=g;c.beginPath();c.arc(0,0,1.002,0,6.2832);c.fill();c.restore();
-      // le poli du marbre renvoie un peu de lumière
-      c.save();c.globalCompositeOperation='screen';c.translate(W*(.5+.05*Math.sin(T*.35)),H*(.24+.03*Math.sin(S.i*2.1)));c.rotate(-.35);c.scale(W*.75,H*.12);const s=c.createRadialGradient(0,0,0,0,0,1);s.addColorStop(0,`rgba(255,238,212,${.13*(1-z*.5)})`);s.addColorStop(1,'rgba(255,238,212,0)');c.fillStyle=s;c.fillRect(-1,-1,2,2);c.restore()}
-    if(S.g>0){c.globalAlpha=S.g;fond(c,W,H,COUL.gris);c.globalAlpha=1}
-    const co=W>H?2:1,ra=Math.ceil(n/co),rg=H*.86/ra,tF=Math.min(rg*.68,(W-2*marge(W))/co/13.5);
-    G.forEach(([a,b],i)=>{const e=Math.abs(i-S.i),pres=1-lisse(.12,.75,e),cx=W*(co>1?(i<ra?.27:.73):.5),ea=mele(1,tF/a.px,z),eb=mele(1,tF*.86/b.px,z),yf=mele(y0+(i-S.i)*d,H*.05+(i%ra+.5)*rg+tF*.36,z);if(yf<-H*.2||yf>HT+H*.2)return;
-      const la=a.l*ea,lb=b.l*eb,tot=la+tF*.4+lb,xa=mele(W/2,cx-tot/2+la/2,z),xb=mele(W/2,cx+tot/2-lb/2,z),yb=yf+(a.px*.2+b.px*.95)*(1-z),or=Math.max(pres,z)*nuit,om=(1-or)*nuit*(1-lisse(.8,2,e));
-      pose(c,a,'ombre',xa,yf,ea,om);pose(c,b,'ombre',xb,yb,eb,om);pose(c,a,'or',xa,yf,ea,or);pose(c,b,'or',xb,yb,eb,or);pose(c,a,'noir',xa,yf,ea,S.g);pose(c,b,'noir',xb,yb,eb,S.g);})}}
+    if(etats.includes('noir')){const[o,q]=neuf();q.fillText(t,m,by);G.noir=o}
+    if(etats.length>1||!etats.includes('noir')){const[creux,qc]=neuf();qc.fillStyle='#000';qc.fillRect(0,0,W,H);qc.globalCompositeOperation='destination-out';qc.fillText(t,m,by);
+      for(const e of etats){if(e==='noir')continue;const cl=e==='clair',[o,q]=neuf();q.fillStyle=cl?'#dcd8ce':'#1b1a19';q.fillText(t,m,by);q.globalCompositeOperation='source-atop';
+        // l'ombre dans le creux de la lettre, puis l'arête du marbre qui prend la lumière
+        q.shadowColor=cl?'rgba(12,11,10,.9)':'rgba(0,0,0,1)';q.shadowBlur=px*.035*d;q.shadowOffsetX=px*.02*d;q.shadowOffsetY=px*.034*d;q.setTransform(1,0,0,1,0,0);q.drawImage(creux,0,0);q.scale(d,d);q.shadowColor='transparent';
+        q.globalCompositeOperation='destination-over';q.fillStyle=cl?'rgba(255,250,240,.28)':'rgba(255,246,226,.15)';q.fillText(t,m+px*.009,by+px*.017);q.fillStyle='rgba(0,0,0,.75)';q.fillText(t,m-px*.007,by-px*.012);G[e]=o}}
+    return G};
+  // Pose un mot : cx son milieu, y sa ligne
+  const pose=(c,g,etat,cx,y,a)=>{if(a<=.003)return;c.globalAlpha=a;c.drawImage(g[etat],cx-g.l/2-g.m,y-g.by,g.w,g.h);c.globalAlpha=1};
+  // La mise en place de la liste finale : une ou deux colonnes
+  const liste=(W,H)=>{const co=W>H?2:1,ra=Math.ceil(n/co),rg=H*.86/ra,t=Math.min(rg*.68,(W-2*marge(W))/co/13.5);return{t,x:i=>W*(co>1?(i<ra?.27:.73):.5),y:i=>H*.05+(i%ra+.5)*rg+t*.36}};
+  const D2=()=>Math.min(devicePixelRatio||1,2);
+  const nom=(i,W,H)=>{let g=noms.get(i);if(!g){const[a,b]=N[i],t=TA[i],d=D2();g=[graver(a,700,t,d,['ombre','clair']),graver(b,600,Math.max(H*.043,t*.42),d,['ombre','clair'])];noms.set(i,g);
+    // on ne garde que les noms proches, pour ne pas remplir la mémoire du téléphone
+    if(noms.size>7){let loin=-1,k=0;for(const q of noms.keys())if(Math.abs(q-S.i)>k){k=Math.abs(q-S.i);loin=q}if(loin!==i)noms.delete(loin)}}return g};
+  const dalle=(i,W)=>{if(M.L[i])return M.L[i];const o=document.createElement('canvas');o.width=Math.round(W*M.d);o.height=Math.round(M.h*M.d);if(!AMB.matiere('marbre',o.width,o.height,[M.u,i*o.height],o.getContext('2d'))){const q=o.getContext('2d');q.fillStyle='#17171a';q.fillRect(0,0,o.width,o.height)}else{const q=o.getContext('2d');q.globalCompositeOperation='multiply';q.fillStyle='rgb(255,242,222)';q.fillRect(0,0,o.width,o.height)}return M.L[i]=o};
+  const ligne=(i,W,H)=>{const[a,b]=N[i],P=liste(W,H),d=LI.d,A=graver(a,700,P.t,d,['clair','noir']),B=graver(b,600,P.t*.86,d,['clair','noir']),tot=A.l+P.t*.4+B.l,x=P.x(i),y=P.y(i);{const q=LI.clair;q.save();q.shadowColor='rgba(0,0,0,.95)';q.shadowBlur=P.t*.55*d;q.fillStyle='rgba(6,6,6,.9)';q.textAlign='center';q.textBaseline='alphabetic';for(let k=0;k<2;k++){q.font=police(700,P.t);q.fillText(a,x-tot/2+A.l/2,y);q.font=police(600,P.t*.86);q.fillText(b,x+tot/2-B.l/2,y)}q.restore()} // un peu d'ombre derrière chaque nom, pour que les veines ne gênent pas la lecture
+    for(const e of['clair','noir']){pose(LI[e],A,e,x-tot/2+A.l/2,y,1);pose(LI[e],B,e,x+tot/2-B.l/2,y,1)}LI.fait++};
+  const mesurer=(W,H)=>{const k=W+'x'+H+'x'+HT+pol;if(k===cle)return;cle=k;noms.clear();
+    TA=N.map(([a])=>{me.font=police(700,100);return Math.min((W-2*marge(W))/me.measureText(a).width*100,W<H?H*.115:H*.21)});
+    const d=D2();M={d,h:Math.round(HT*.75),u:Math.max(300,Math.min(W,820))*d,L:[]};M.nb=Math.ceil(((n-1)*D(W,H)+HT*1.05)/M.h);LI={d,fait:0};for(const e of['clair','noir']){const o=document.createElement('canvas');o.width=Math.round(W*d);o.height=Math.round(H*d);LI[e]=o.getContext('2d');LI[e].scale(d,d)}
+    taches=[()=>dalle(0,W),()=>nom(0,W,H),()=>nom(1,W,H),()=>dalle(1,W),()=>nom(2,W,H)];for(let i=2;i<M.nb;i++)taches.push(()=>dalle(i,W));for(let i=0;i<n;i++)taches.push(()=>ligne(i,W,H))};
+  return{S,vivant:1,c:['gris','gris'],zone:(W,H)=>[H*.36,H*.93],temps:[...N.map((_,i)=>.07+.74*i/(n-1)),.93],pas:N.map((_,i)=>i===n-1?2.2:1),tenue:.93,cran:1,
+  // appelé à chaque image quand la scène approche : une seule tâche à la fois
+  prepare(W,H){if(!pol)return;mesurer(W,H);const t=taches.shift();if(t)t()},
+  tl(t){t.to(S,{g:0,duration:.055,ease:'sine.inOut'},.008).to(S,{i:n-1,duration:.74,ease:'none'},.07).to(S,{z:1,duration:.09,ease:'none'},.83).to(S,{g:1,duration:.05,ease:'sine.inOut'},.95)},
+  dessine(c,W,H,T){mesurer(W,H);const nuit=1-S.g,z=S.z,d=D(W,H),cur=Math.round(S.i),y0=H*.45,dy=S.i*d;
+    if(nuit>0){for(let i=Math.max(0,Math.floor(dy/M.h));i<M.nb&&i*M.h-dy<HT;i++)c.drawImage(dalle(i,W),0,i*M.h-dy,W,M.h+.6);
+      // la liste est déjà prête : il n'y a plus qu'une image à poser
+      if(z>.05)while(LI.fait<n)ligne(LI.fait,W,H);
+      const fl=.96+.03*Math.sin(T*5.1)+.02*Math.sin(T*11.7+1),lx=W*(.5+.025*Math.sin(T*.5)),ly=H*mele(.42,.45,z),rx=W*mele(W<H?.95:.5,W<H?1.5:.95,z),ry=H*mele(.44,.95,z),b=Math.round(255*fl*(1-.42*z));
+      // un seul voile noir, transparent là où tombe la lumière : c'est ce qu'il y a de plus léger pour un téléphone
+      c.save();c.translate(lx,ly);c.scale(rx,ry);const g=c.createRadialGradient(0,0,0,0,0,1);[[0,1],[.4,.8],[.74,.33],[1,.035]].forEach(([p,l])=>g.addColorStop(p,`rgba(0,0,0,${(1-l*(p<.7?b/255:1)).toFixed(3)})`));c.fillStyle=g;c.fillRect(-lx/rx,-ly/ry,W/rx,HT/ry);c.restore();
+      if(z<.6){c.save();c.globalCompositeOperation='screen';c.translate(W*(.5+.05*Math.sin(T*.35)),H*(.24+.03*Math.sin(S.i*2.1)));c.rotate(-.35);c.scale(W*.75,H*.12);const s=c.createRadialGradient(0,0,0,0,0,1);s.addColorStop(0,`rgba(255,238,212,${.13*(1-z/.6)})`);s.addColorStop(1,'rgba(255,238,212,0)');c.fillStyle=s;c.fillRect(-1,-1,2,2);c.restore()}
+      if(z>.05){c.globalAlpha=lisse(.2,.9,z)*nuit;c.drawImage(LI.clair.canvas,0,0,W,H);c.globalAlpha=1}}
+    if(S.g>0){c.globalAlpha=S.g;fond(c,W,H,COUL.gris);c.globalAlpha=1;if(z>.5){c.globalAlpha=S.g;c.drawImage(LI.noir.canvas,0,0,W,H);c.globalAlpha=1}}
+    const reste=1-lisse(0,.34,z);if(reste>0)for(let i=Math.max(0,cur-2);i<=Math.min(n-1,cur+2);i++){const e=Math.abs(i-S.i),y=y0+(i-S.i)*d;if(y<-H*.15||y>HT+H*.12)continue;const pres=1-lisse(.12,.75,e),yb=y+TA[i]*.2+Math.max(H*.043,TA[i]*.42)*.95;
+      if(nuit>.01){const[a,b]=nom(i,W,H),om=(1-pres)*nuit*(1-lisse(.8,2,e))*reste,cl=pres*nuit*reste;pose(c,a,'ombre',W/2,y,om);pose(c,b,'ombre',W/2,yb,om);pose(c,a,'clair',W/2,y,cl);pose(c,b,'clair',W/2,yb,cl)}
+      if(S.g>.01&&z<.5){c.globalAlpha=S.g;c.fillStyle='#000';c.textAlign='center';c.textBaseline='alphabetic';c.font=police(700,TA[i]);c.fillText(N[i][0],W/2,y);c.font=police(600,Math.max(H*.043,TA[i]*.42));c.fillText(N[i][1],W/2,yb);c.globalAlpha=1}}}}
 },
 // 11. Rendre gorge : des crocs noirs se referment, l'or luit dans la fente, puis tout ressort
 gorge(){
@@ -435,7 +448,7 @@ abas(){
     c.restore()}}
 }};
 
-const actifs=new Set(),A1=$('.clip').map(el=>{const P=PLANS[el.dataset.clip](el),cv=el.querySelector('canvas');return{el,P,cv,c:cv&&cv.getContext('2d'),W:0,H:0,HT:0,X:0,dernier:''}});
+const actifs=new Set(),proches=new Set(),A1=$('.clip').map(el=>{const P=PLANS[el.dataset.clip](el),cv=el.querySelector('canvas');return{el,P,cv,c:cv&&cv.getContext('2d'),W:0,H:0,HT:0,X:0,dernier:''}});
 const sonde=document.createElement('div');sonde.style.cssText='position:absolute;visibility:hidden;height:var(--hs)';document.body.append(sonde);
 // Quand un plan et le texte voisin ont le même papier, on les rapproche : l'espace entre les deux est toujours E, jamais un écran vide
 function placer(){
@@ -455,13 +468,15 @@ function lecture(A,p){const X=A.X0,Y=A.Y0,x=p*A.L,n=X.length-1;let i=0;while(i<n
 function cran(A,v,sens){const X=A.X0,x=v*A.L;for(let i=1;i<X.length-2;i++)if(x>X[i]&&x<X[i+1]){const u=(x-X[i])/(X[i+1]-X[i]);if(u<.22||u>.78)return v;return(u>(sens>0?.36:.64)?X[i+1]:X[i])/A.L}return v}
 const preparer=()=>{placer();rythmer()};preparer();ScrollTrigger.addEventListener('refreshInit',preparer);
 A1.forEach(A=>{const{el,P,cv,c}=A;A.p=0;A.t=0;A.neuf=1;
-  A.mesure=()=>{A.dernier='';if(!cv)return;const d=Math.min(devicePixelRatio||1,A.W<700?2:1.75)*Q;cv.width=Math.round(A.W*d);cv.height=Math.round(A.HT*d);c.setTransform(d,0,0,d,0,0)};
+  A.mesure=()=>{A.dernier='';A.q=Q;if(!cv)return;const d=Math.min(devicePixelRatio||1,A.W<700?2:1.75)*Q;cv.width=Math.round(A.W*d);cv.height=Math.round(A.HT*d);c.setTransform(d,0,0,d,0,0)};
+  // une scène qu'on ne voit pas ne garde pas son image en mémoire
+  A.vide=()=>{if(cv&&cv.width>1){cv.width=cv.height=1;A.q=-1;A.dernier=''}};
   const tl=A.tl=gsap.timeline({paused:true});P.tl(tl);tl.to({},{duration:.0001},.9999);
   A.evts=(P.evts||[]).map(([t,f])=>{const r=gsap.timeline({paused:true});f(r);r.progress(1).progress(0);return{t,r,la:0}});
   ScrollTrigger.create({trigger:el,start:'top top',end:()=>'+='+Math.max(1,A.L*A.H),onUpdate:s=>A.p=s.progress,onRefresh:s=>A.p=s.progress,...(P.cran?{snap:{snapTo:(v,s)=>cran(A,v,s?.direction||1),duration:{min:.25,max:.5},delay:.12,ease:'power1.inOut',inertia:false}}:{})});
-  const actif=o=>{if(o&&!actifs.has(A)){A.neuf=1;actifs.add(A)}else if(!o)actifs.delete(A)};
-  ScrollTrigger.create({trigger:el,start:'top bottom+=10%',end:'bottom top-=10%',onToggle:s=>actif(s.isActive),onRefresh:s=>{A.mesure();actif(s.isActive)}});
-  A.mesure();
+  const actif=o=>{if(o&&!actifs.has(A)){A.neuf=1;if(A.q!==Q)A.mesure();actifs.add(A)}else if(!o){actifs.delete(A);A.vide()}};
+  if(P.prepare)ScrollTrigger.create({trigger:el,start:'top bottom+=600%',end:'bottom top',onToggle:s=>s.isActive?proches.add(A):proches.delete(A),onRefresh:s=>s.isActive?proches.add(A):proches.delete(A)});
+  ScrollTrigger.create({trigger:el,start:'top bottom+=10%',end:'bottom top-=10%',onToggle:s=>actif(s.isActive),onRefresh:s=>{if(actifs.has(A))A.mesure();actif(s.isActive)}});
 });
 // Avance la scène vers l'endroit où l'on est rendu, avec un peu d'inertie, et déclenche ce qui se joue en vrai temps
 function avancer(A,dt){const but=lecture(A,A.p);A.t=A.neuf||Math.abs(but-A.t)<.0002?but:A.t+(but-A.t)*(1-Math.exp(-dt/.13));A.tl.time(A.t);
@@ -476,8 +491,8 @@ ScrollTrigger.addEventListener('refresh',()=>{blocs=$('.an1921 .affiche>*').map(
 function teinter(){const y=scrollY+innerHeight*.5;let b=blocs[0];for(const q of blocs)if(q.y<=y)b=q;if(!b)return;const A=b.A,t=A&&A.t,n=!A?COUL[b.n]:SOMBRE[A.el.dataset.clip]&&t>.06&&t<.94?SOMBRE[A.el.dataset.clip]:COUL[A.P.c[t<.6?0:1]];if(n&&n!==couleur){couleur=n;meta.content=n;document.documentElement.style.background=document.body.style.background=n}}
 let lents=0,avant=0;const FIXE=/[?&]qualite/.test(location.search);
 gsap.ticker.add(T=>{
-  const dt=Math.min(.1,T-avant);avant=T;if(actifs.size&&dt<.1&&!FIXE){lents=borne(lents+(dt>.034?1:-.6),0,60);if(lents>45&&Q>.5){Q*=.8;AMB.ciel.q=Q;lents=0;A1.forEach(A=>A.mesure())}}
-  teinter();for(const A of actifs){avancer(A,dt);const S=A.P.S,k=A.P.vivant?0:A.W+'x'+A.H+Object.keys(S).map(q=>typeof S[q]==='number'?S[q].toFixed(4):'').join();if(k&&k===A.dernier)continue;A.dernier=k;HT=A.HT;if(A.c){A.c.globalAlpha=1;A.c.lineJoin='round'}A.P.dessine(A.c,A.W,A.H,T)}});
+  const dt=Math.min(.1,T-avant);avant=T;if(actifs.size&&dt<.1&&!FIXE){lents=borne(lents+(dt>.034?1:-.6),0,60);if(lents>45&&Q>.5){Q*=.8;AMB.ciel.q=Q;lents=0;actifs.forEach(A=>A.mesure())}}
+  teinter();for(const A of proches){HT=A.HT;A.P.prepare(A.W,A.H)}for(const A of actifs){avancer(A,dt);const S=A.P.S,k=A.P.vivant?0:A.W+'x'+A.H+Object.keys(S).map(q=>typeof S[q]==='number'?S[q].toFixed(4):'').join();if(k&&k===A.dernier)continue;A.dernier=k;HT=A.HT;if(A.c){A.c.globalAlpha=1;A.c.lineJoin='round'}A.P.dessine(A.c,A.W,A.H,T)}});
 
 // L'encre remplit la phrase mot à mot
 gsap.to('.encre span',{opacity:1,stagger:.1,duration:.18,ease:'none',scrollTrigger:{trigger:'.encre p',start:'top 78%',end:'bottom 55%',scrub:.4}});
