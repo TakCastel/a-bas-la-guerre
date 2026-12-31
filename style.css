@@ -85,8 +85,12 @@ figcaption{font:400 23px/1.2 var(--gothique);margin-top:12px}
 .voix footer{font-size:max(20px,.58em);margin-top:.7em}
 .date{text-align:center;font:400 clamp(26px,3cqw,42px)/1.15 var(--gothique);margin:clamp(20px,3cqw,44px) 0}
 
-.mot{max-width:36em;margin:clamp(18px,2.6cqw,34px) auto;text-align:center;font-size:clamp(18px,1.6cqw,22px);line-height:1.5}
-.une .mot{text-align:left;margin:16px 0 28px;font-size:clamp(18px,2.1cqw,22px)}
+.mot{max-width:33em;margin:clamp(26px,4cqw,56px) auto;font:600 clamp(19px,1.75cqw,24px)/1.5 var(--texte);border-left:10px solid currentColor;padding-left:clamp(16px,2cqw,28px)}
+.mot p + p{margin-top:.8em}
+.res{font:400 clamp(25px,7.4cqw,36px)/1.1 var(--gothique);margin-top:.5em}
+.apres .res{text-align:center;font-size:clamp(27px,3cqw,42px)}
+.unes .mot,.pas .mot{margin-top:0}.unes .mot{font-size:clamp(18px,1.5cqw,21px);margin-bottom:22px}
+.une .mot{margin:18px 0 30px;font-size:clamp(18px,2.2cqw,23px)}
 .bas p{font:400 16px/1.5 var(--texte);margin-top:18px}
 
 /* Accueil : le mur */
@@ -142,6 +146,12 @@ h1.cri{margin-top:0}
 .an1931 .affiche{padding-bottom:0}
 .heure{padding-bottom:clamp(40px,7cqw,100px)}
 
+.montre b,.montre span{display:block;font-weight:400}.montre span{font-size:.62em;margin-top:.3em}
+.etape{margin:clamp(44px,7cqw,90px) 0 26px}.heure>.etape:first-child{margin-top:0}
+.aube>.etape:first-child{margin-top:clamp(36px,5cqw,60px)!important}
+.etape h2{font:400 clamp(30px,5cqw,56px)/1.05 var(--bois)}
+.etape .mot{margin:18px 0 0;font-size:clamp(18px,1.9cqw,21px)}
+
 /* 1932 : pas à pas */
 .a1932{padding-top:clamp(12px,2vw,28px);padding-bottom:clamp(12px,2vw,28px)}
 .pas{min-height:74vh;min-height:74svh;display:grid;align-content:center}
@@ -185,7 +195,7 @@ h1.cri{margin-top:0}
   .collage{margin-left:auto;margin-right:auto}
   .jour{padding-top:0}
   .montre{top:0;z-index:2;display:flex;align-items:center;gap:14px;background:var(--p);margin:0 -16px;padding:10px 16px}
-  .montre svg{width:54px}.montre p{font-size:34px;margin:0}
+  .montre svg{width:54px;flex:none}.montre p{font-size:29px;margin:0}.montre b,.montre span{display:inline}.montre span:not(:empty)::before{content:", "}.montre span{font-size:1em}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.affiche{break-inside:auto}}
