@@ -1,0 +1,29 @@
+// Ce qui bouge quand on fait défiler la page.
+{
+const $=(q,r=document)=>[...r.querySelectorAll(q)],lent=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const borne=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mele=(a,b,t)=>`rgb(${rgb(a).map((x,i)=>Math.round(x+(rgb(b)[i]-x)*t))})`;
+const choses=lent?[]:$('.chose'),jour=$('.jour')[0],troupeau=$('.troupeau>div')[0],blanc=$('.blanchit')[0];
+const heures=jour?$('.heure',jour):[],ciel=['#e9dcf7','#d3bdf0','#b99be3','#9f83d6','#1d1147','#0d0726'];
+let attend=false;
+function dessine(){
+  attend=false;const H=innerHeight;
+  for(const c of choses)c.classList.toggle('parti',c.getBoundingClientRect().bottom<H*.42);
+  if(jour){
+    const y=H*.4;let k=0;heures.forEach((s,i)=>{if(s.getBoundingClientRect().top<=y)k=i});
+    const r=heures[k].getBoundingClientRect(),t=borne((y-r.top)/r.height),a=+heures[k].dataset.t,b=heures[k+1]?+heures[k+1].dataset.t:a+20,m=a+(b-a)*t;
+    jour.querySelector('#h').setAttribute('transform',`rotate(${m/2})`);jour.querySelector('#m').setAttribute('transform',`rotate(${m*6})`);
+    const p=jour.querySelector('.montre p');if(p.textContent!==heures[k].dataset.l)p.textContent=heures[k].dataset.l;
+    jour.style.setProperty('--p',k<3?mele(ciel[k],ciel[k+1],t):k===3?ciel[3]:mele(ciel[4],ciel[5],k===4?t*.6:.6+t*.4));
+    jour.classList.toggle('nuit',k>3);
+  }
+  if(troupeau&&!lent){const r=troupeau.parentNode.getBoundingClientRect(),t=borne((H-r.top)/(H+r.height));troupeau.style.transform=`translateX(${(-1+t)*troupeau.scrollWidth*.62}px)`}
+  if(blanc){const r=blanc.getBoundingClientRect(),g=blanc.querySelector('.fini')||blanc.querySelectorAll('.cri')[3];
+    document.body.style.setProperty('--papier',mele('#63c08a','#ffffff',borne((H*.7-r.top)/(g.getBoundingClientRect().top-r.top))))}
+}
+const demande=()=>{if(!attend){attend=true;requestAnimationFrame(dessine)}};
+// Un mois plus haut que l'écran défile jusqu'en bas avant d'être recouvert
+const mois=()=>$('.ephemeride section').forEach(s=>s.style.top=Math.min(0,innerHeight-s.offsetHeight)+'px');
+mois();addEventListener('resize',mois);document.fonts.ready.then(mois);
+addEventListener('scroll',demande,{passive:true});addEventListener('resize',demande);dessine();
+}

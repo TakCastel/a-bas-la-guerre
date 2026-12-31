@@ -1,10 +1,10 @@
-"""Assemble index.html. Usage : python3 outils/construire.py (demande uharfbuzz, fonttools, brotli)"""
+"""Assemble les pages. Usage : python3 outils/construire.py (demande uharfbuzz, fonttools, brotli)
+Les textes viennent d'Alcide, du Petit Ardennais, de son courrier ou de Philippe Déglisière. Les rares phrases écrites pour le site passent par mot()."""
 import html,re,os
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from io import BytesIO
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.chdir(R)
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(R)
 CARNET='https://takcastel.github.io/carnet-de-poilu/'
 def police(p):
     f=TTFont(p);f.flavor=None;b=BytesIO();f.save(b);return hb.Font(hb.Face(b.getvalue()))
@@ -12,146 +12,134 @@ F={'B':police('fonts/bowlby-one-latin-400-normal.woff2'),'G':police('fonts/leagu
 def largeur(k,t):
     b=hb.Buffer();b.add_str(t);b.guess_segment_properties();hb.shape(F[k],b)
     return sum(p.x_advance for p in b.glyph_positions)/F[k].face.upem
-def esp(t):  # espaces insécables
-    t=re.sub(r' (?=[!?;:»])','\u00a0',t);return re.sub(r'(?<=«) ','\u00a0',t)
+def esp(t):t=re.sub(r' (?=[!?;:»])','\u00a0',t);return re.sub(r'(?<=«) ','\u00a0',t)
 e=lambda t:html.escape(esp(t),quote=False)
+lire=lambda n:open(f'source/{n}.txt').read().strip().split('\n')
 def cri(spec,tag='p',cls=''):
-    """Des lignes qui remplissent toute la largeur, comme les caractères en bois d'une affiche."""
     o=[]
     for l in spec.split('|'):
-        k,t=l.split(':',1);t=esp(t)
-        o.append(f'<span class="{k.lower()}{" acc" if re.search("[ÀÂÉÈÊÔÛÎ]",t) else ""}" style="--r:{largeur(k,t)*1.004:.3f}">{html.escape(t,quote=False)}</span>')
+        k,t=l.split(':',1);t=esp(t);a=' acc' if re.search('[ÀÂÉÈÊÔÛÎ]',t) else ''
+        o.append(f'<span class="{k.lower()}{a}" style="--r:{largeur(k,t)*1.004:.3f}">{html.escape(t,quote=False)}</span>')
     return f'<{tag} class="cri {cls}">'+' '.join(o)+f'</{tag}>'
-def riche(t):
-    t=e(t)
-    t=re.sub(r'\[(\d{4}-\d\d-\d\d)\|([^\]]+)\]',rf'<a href="{CARNET}#j\1">\2</a>',t)
-    return re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',t)
-NOMS='Paulin Bocquillon, Arthur Brion, Gaston Chopin, Jules Chéneaux, Lucien Jadon, Auguste Jadon, Henri Lederné, Marcel Michel, Félicien Plumat, Jules Robert, Louis Sury, Auguste Sury, Léon Sury, Alfred Valtier, Fernand Vincent, Eugène Voirin, Pol Voirin'.split(', ')
-CIVILS=['Amédée Liégeart','Isidore Voirin']
+def riche(t):return re.sub(r'\[(\d{4}-\d\d-\d\d)\|([^\]]+)\]',rf'<a href="{CARNET}#j\1">\2</a>',e(t))
+NOMS='Bocquillon Paulin,Brion Arthur,Chopin Gaston,Chéneaux Jules,Jadon Lucien,Jadon Auguste,Lederné Henri,Michel Marcel,Plumat Félicien,Robert Jules,Sury Louis,Sury Auguste,Sury Léon,Valtier Alfred,Vincent Fernand,Voirin Eugène,Voirin Pol,Liégeart Amédée,Voirin Isidore'.split(',')
 def texte(nom,cls=''):
     o=[];fin=[];ouvert=False
     def ferme():
         nonlocal ouvert
         if ouvert:o.append('</div>');ouvert=False
-    for l in open(f'source/{nom}.txt').read().strip().split('\n'):
+    for l in lire(nom):
         if l.startswith('!!'):ferme();o.append(cri(l[2:].strip()))
-        elif l.startswith('!~'):  # rappel décoratif, déjà dans le texte
-            ferme();o.append('<div class="rappel" aria-hidden="true">'+cri(l[2:].strip(),'div')+'</div>')
-        elif l.startswith('>>'):ferme();o.append(f'<p class="note">{e(l[2:].strip())}</p>')
+        elif l.startswith('!~'):ferme();o.append('<div class="rappel" aria-hidden="true">'+cri(l[2:].strip(),'div')+'</div>')
         elif l.startswith('[[heure'):
-            ferme();c,h,m,t=l[8:].split('|');fin.append('</div></div>')
-            o.append(f'<div class="bande heure {c}"><div class="montre"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="44"/><path d="M0-36v-6M36 0h6M0 36v6M-36 0h-6"/><path d="M0 6V-20" transform="rotate({int(h)*30+int(m)/2})"/><path d="M0 8V-32" transform="rotate({int(m)*6})"/></svg><h3>{t}</h3></div><div class="fil">')
+            ferme();c,h,m,t=l[8:].split('|');fin.append('</div>');o.append(f'<div class="heure {c}" data-t="{int(h)*60+int(m)}" data-l="{t}">')
         elif l.startswith('[['):
             ferme();k=l[2:];fin.append('</div></div>' if k=='duo' else '</div>')
             o.append('<div class="duo"><div class="case">' if k=='duo' else f'<div class="{k}">' if k=='deux' else f'<div class="bande {k}">')
         elif l=='||':ferme();o.append('</div><div class="case">')
         elif l==']]':ferme();o.append(fin.pop())
         elif l=='@@noms':
-            T=[n.upper() for n in NOMS+CIVILS];ferme()
-            o.append('<div class="bande pierre">'+cri('|'.join('G:'+', '.join(T[k:k+2])+(',' if k+2<len(T) else '') for k in range(0,len(T)-3,2))+'|G:'+', '.join(T[-3:-1])+',|B:'+T[-1]) .replace('|','')+'</div>')
-        elif l=='@@suite':
-            ferme();o.append('<img class="signature" src="img/signature-petit-ardennais.jpg" width="936" height="144" loading="lazy" alt="(À suivre.) Alcide Déglisière. La signature imprimée dans le journal.">')
+            ferme();T=[n.upper() for n in NOMS];g=[T[k:k+2] for k in range(0,18,2)]
+            o.append('<div class="bande pierre">'+cri('|'.join('G:'+', '.join(x)+',' for x in g)+'|B:'+T[18])+'</div>')
+        elif l=='@@suite':ferme();o.append('<img class="signature" src="img/signature-petit-ardennais.jpg" width="936" height="144" loading="lazy" alt="(À suivre.) Alcide Déglisière.">')
         else:
             if not ouvert:o.append(f'<div class="texte {cls}">');ouvert=True
             o.append(f'<p>{riche(l)}</p>')
     ferme();assert not fin,(nom,fin);return '\n'.join(o)
-def voix(*p):return '<div class="voix">'+''.join(f'<p>{riche(x)}</p>' for x in p)+'</div>'
-def image(f,w,h,alt,leg='',cls=''):
-    return f'<figure class="{cls}"><img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{html.escape(alt)}">'+(f'<figcaption>{riche(leg)}</figcaption>' if leg else '')+'</figure>'
-def presse(date,*p,titre=''):
-    return f'<blockquote class="presse"><h3>Le Petit Ardennais<small>{date}</small></h3>'+(f'<h4>{e(titre)}</h4>' if titre else '')+''.join(f'<p>{riche(x)}</p>' for x in p)+'</blockquote>'
-def affiche(an,couleur,titre,*corps):
-    return f'<section id="a{an}" class="affiche" style="--p:var(--{couleur})"><div class="feuille">\n<p class="an">{an}</p>\n{titre}\n'+'\n'.join(corps)+'\n</div></section>'
-
-S=[]
-S.append(affiche(1919,'bleu',cri('B:L’ANNÉE|B:DE LA PAIX','h2'),
- voix('[1919-02-02|Le 2 février 1919], à six heures du soir, Alcide rentre aux Hauts-Chemins. La ferme a passé quatre ans du côté allemand. Il fait le tour, il compte, et il écrit pièce par pièce ce qui a été cassé, coupé ou emporté.'),
- cri('G:1 CHEVAL NOIR, 1 JUMENT GRISE,|B:5 VACHES|G:7 GÉNISSES, 3 BŒUFS, 4 VEAUX,|B:40 BREBIS|G:65 MOUTONS ET AGNEAUX,|B:1 CHIEN|G:DE BERGER, 100 POULES, 80 LAPINS','p','rare'),
- '<dl class="inventaire">'+''.join('<div><dt>{}</dt><dd>{}</dd></div>'.format(*map(riche,l.split('|'))) for l in open('source/degats-1919.txt').read().strip().split('\n'))+'</dl>'))
-
-S.append(affiche(1921,'rose',cri('G:INAUGURATION DU MONUMENT|B:AU CIMETIÈRE|B:DE BAÂLONS','h2'),
- voix('Le village a 300 habitants et 19 morts à graver. Le dimanche 14 août, environ 600 personnes se serrent autour de la pierre, sous l’orage. Le maire parle, puis un pompier, puis Alcide.'),
- texte('discours-1921','discours'),
- '<div class="face">'+presse('17 août 1921','Il est à regretter qu’un passage d’un discours prononcé au cimetière ait suscité au cours même de la cérémonie la protestation unanime des assistants. Toutes les personnes présentes tinrent à manifester leur désapprobation de ces paroles qui par respect pour la mémoire de nos morts n’auraient pas dû être prononcées, ni dans ce lieu, ni en cette circonstance.')
- +presse('Quelques jours plus tard','Des murmures se sont fait entendre lorsqu’il parla de ceux qui n’avaient pas fait leur devoir pendant la guerre, des embusqués, des profiteurs de la guerre. Et d’aucuns parmi ceux que cela pouvait intéresser n’étaient pas contents et ça se comprend.','Quant à nous, anciens combattants de Baâlons, de Bouvellemont, nous disons qu’il a dit la vérité et nous l’approuvons. Il n’y avait donc pas unanimité !','Pour un groupe de Poilus : L.C.',titre='On nous écrit')+'</div>',
- voix('Le même soir, il fait passer le chapeau pour une veuve de guerre de Blagny. Il récolte 64 francs 50.')))
-
-S.append(affiche(1925,'orange',cri('G:ÉLECTIONS MUNICIPALES|B:BATTU','h2'),
- voix('Alcide mène la liste de gauche à Baâlons, et il perd. Le 17 mai, Le Petit Ardennais imprime ses remerciements aux électeurs.'),
- texte('lettre-1925')))
-
-S.append(affiche(1927,'vert',cri('B:SES MOUTONS|B:SES POMMIERS|B:SES BOIS','h2'),
- voix('Entre deux batailles, il y a la ferme. Il fait son cidre avec son propre pressoir, un des cinq du village, et vend ses pommes. En mai 1927, il achète 11 hectares à Sainte-Croix pour 4 500 francs. Le vendeur avait demandé que ça reste entre eux, « en douce », pour que les voisins n’en sachent rien.'),
- '<div class="face images">'+image('plan-sainte-croix.jpg',796,618,'Plan dessiné à la main des terres autour de Sainte-Croix, avec les bois, le chemin de fer et la maison.','Le plan de ses terres, dessiné à la main : les bois, les arbres fruitiers, la maison, le chemin de fer.')
- +image('carte-haut-chemin.jpg',1354,905,'Carte ancienne en couleurs : le Haut Chemin, le château des Loches, Beauvois.','Le Haut Chemin sur une vieille carte, avec le château des Loches et Beauvois.')+'</div>',
- '<div class="face">'+presse('23 juin 1927','Dimanche soir, vers 19h30, M. Déglisière-Belhommet, agriculteur, revenait des champs avec son troupeau de moutons. Entendant une auto dans la descente de Rougemont, il arrêta son troupeau, par prudence, à plusieurs mètres de la grand’route.','L’auto conduite par M. Dufeux, boucher, à Baâlons, qui roulait rapidement, happa l’un des moutons qui venait de sauter sur la route. L’animal passa sous la voiture et eut la tête broyée.','M. Dufeux paya la moitié de la valeur du mouton qui fut le lendemain débité dans le pays.',titre='Mouton écrasé par une auto')
- +image('chien-dans-les-airs.jpg',870,934,'Le Petit Ardennais, 27 octobre 1921. Baâlons-Les Hauts-Chemins. Un chien dans les airs ! Un marchand ambulant de Saint-Menges conduisait une petite voiture à deux roues attelée d’un chien, transportant de la mercerie et des vêtements. L’attelage sortait de la cour d’un cultivateur et traversait la petite ligne à voie étroite lorsque les deux roues se heurtèrent contre les rails. L’attelage fit un saut de 4 mètres et le pauvre toutou se trouvait suspendu à un mètre dans les airs. Il n’y eut pas de victime.','Aux Hauts-Chemins, il se passe aussi ça. Le Petit Ardennais, 27 octobre 1921.','coupure')+'</div>'))
-
-S.append(affiche(1931,'lilas',cri('G:DIX-SEPT ANS APRÈS|B:RETOUR|B:À VERDUN','h2'),
- voix('Le fiancé de sa fille a une voiture, et il peut difficilement refuser ça à son futur beau-père. Ils partent à cinq heures du matin et rentrent en pleine nuit. Alcide note tout et en fait un article, publié en deux fois, les 20 et 27 septembre 1931.','Les dates soulignées ouvrent son carnet au même jour, seize ou dix-sept ans plus tôt.'),
- image('petit-ardennais-verdun.jpg',1612,678,'Titre du journal : Dix-sept ans en arrière. Verdun. Une page d’histoire. L’épopée du 45e territorial.','','large'),
- texte('verdun-1931')))
-
-S.append(affiche(1932,'gris','<div class="deuil">'+cri('G:MONSIEUR TOUPET','h2')+
- voix('Le 10 février, on enterre M. Toupet, l’ancien compagnon des campagnes électorales. Alcide parle au nom de la Ligue des droits de l’Homme.')+texte('toupet-1932')+'</div>'))
-
-MOIS=[('Janvier','Fermeture de la chasse. Conseil municipal à 7 h du soir. Achat de sapins, de pruniers et d’un marronnier. Plantation de 30 peupliers aux Loches.'),('Février','Un jeune taureau pour 2 000 F, vente du gros pour 3 000 F.'),('Mars','On tue le cochon. Mort de Médor. Piquets à poser.'),('Avril','180 litres de lie font 15 litres de goutte. Pailla greffe la pépinière : croquet, reine-claude, pommes hâtives.'),('Mai','240 escargots.'),('Juin','174,5 kg de laine à Poix. Début des foins. Démission du cabinet Blum.'),('Juillet','Incendie à la ferme des Loches, tout est brûlé. Le 20, fin des foins.'),('Août','Inauguration du monument américain de Montfaucon, retour à 11 h du soir. Conseil municipal : séance orageuse, hurlements de bêtes fauves.'),('Septembre','Ouverture de la chasse, 1 sanglier. Le chien Rip, acheté 40 F. Cinéma à Bouvellemont : films de guerre.'),('Octobre','Élections cantonales. Fin des betteraves.'),('Novembre','3 sangliers et 2 chevreuils. Retour de Poix à moto.'),('Décembre','Location de la ferme chez le notaire.')]
-S.append(affiche(1937,'jaune2',cri('G:DOUZE MOIS DANS|B:SON AGENDA','h2'),
- voix('Il a retrouvé sa place au conseil municipal, et ça crie toujours autant. Il va avoir 60 ans et prépare sa retraite.'),
- '<dl class="mois">'+''.join(f'<div><dt>{m}</dt><dd>{e(t)}</dd></div>' for m,t in MOIS)+'</dl>',
- '<div class="bande pommes"><div class="duo"><div class="case">'+image('comptes-ferme.jpg',492,623,'Feuille quadrillée manuscrite : Ferme des Hauts Chemins, surfaces des pâtures, prés, terres, friches et bois.','Les comptes de la ferme : pâtures, prés, terres, bois, parcelle par parcelle.','')+'</div><div class="case">'+voix('L’automne d’avant, la ferme avait vendu')+'<div class="rappel">'+cri('B:55 956|G:KILOS DE POMMES','p')+'</div>'+voix('et tiré 2 550 litres de cidre. Un cheval noir, les yeux bandés, tournait pour les écraser.')+'</div></div></div>'))
-
-def lot(spec,prix):return f'<li>{cri(spec,"div")}<span class="prix">{e(prix)}</span></li>'
-S.append(affiche(1938,'rouge',cri('B:VENTE','h2'),
- voix('En février, il loue la ferme, 52 hectares. Le 6 mars, le notaire vend le matériel. Les bêtes partent aussi.'),
- '<ul class="lots">'+lot('B:12 VACHES','25 000 francs')+lot('B:36 AGNEAUX','230 francs la pièce')+lot('G:10 JEUNES BREBIS','4 000 francs')+lot('G:2 BÉLIERS','600 francs')+'</ul>',
- voix('Le 24 juin, on démonte les rails du petit train qui passait devant chez lui.','Fin septembre, Hitler, Mussolini, Daladier et Chamberlain signent les accords de Munich. Dans son journal de bord, Alcide écrit « Les 4 grands hommes ? », avec le point d’interrogation.')))
-
-S.append(affiche(1939,'vert2',cri('B:DÉFENSE|G:DE PÉNÉTRER ET D’ENLEVER DU BOIS|G:DANS LA COUPE|B:D. A.','h2'),
- voix('C’est la pancarte qu’il plante à Sainte-Croix le 3 avril. Au conseil municipal, l’adjoint « prend sa casquette, sa canne et fiche le camp ». On reparle de la fameuse réunion de Poix, où Alcide a traité un homme de fripouille à propos d’une blessure de juillet 1916. Au conseil de juin, avec le maire et l’institutrice, il prépare l’évacuation des Ardennes en cas de guerre.')))
-
-fin='<section id="fin" class="affiche" style="--p:#fff"><div class="feuille">'+cri('B:MOBILISATION|B:GÉNÉRALE','h2')+voix(
- 'En France, depuis 1881, le papier blanc est réservé aux affiches de l’État. Toutes les autres doivent être en couleur.')+'''
-<div class="texte agenda"><p>Mobilisation partielle, à Poix avec G. Potier le matin et à Baâlons le soir.</p><p>Plus d’Humanité (le journal).</p><p>Mobilisation générale. Conseil municipal à 17 h : le maire G. Potier nous fait ses adieux… il part demain. Il ne reste plus que Gency, Prévoteaux, Dufeux, et moi.</p></div>
-'''+voix('Son fils Jean est mobilisé, son gendre aussi. En novembre, son cousin Sosthène, ancien poilu comme lui, lui écrit :')+'''
-<div class="texte"><p>Nous voici une fois de plus engagés dans une catastrophe à laquelle nous ne croyions plus car il avait été dit par chacun des vieux briscards de 14-18 : c’est la der des ders, à présent vivons notre vie joyeuse, tranquille, l’avenir est souriant et tout à coup, bernique, voilà des affiches blanches de collées sur les murs de nos villes et villages.</p><p>[…]</p><p>Vois-tu, mon vieux Alcide, tu as fait la guerre 14-18, moi aussi, comme les copains, tu t’impatientais qu’elle ne finissait pas, tu en avais assez bien entendu ; ton fils, ton gendre y sont retournés, mon fils aîné est prêt d’y aller, d’autres suivent, est-ce cela que nous avons voulu ?</p></div>
-'''+voix('On n’a pas la réponse d’Alcide. Mais il avait dit, devant le monument, dix-huit ans plus tôt :')+cri('G:« ILS SONT MORTS POUR QUE|B:DANS VINGT ANS|G:PAREILLE BOUCHERIE|B:NE SE RENOUVELLE|B:PLUS »')+voix(
- 'Jean est fait prisonnier le 21 juin 1940. Il rentre en mai 1945. Alcide est encore là pour le voir revenir. Il meurt le 20 février 1947, à 68 ans.')+f'<p class="suite"><a href="{CARNET}">Lire son carnet de guerre, 1914-1919</a></p></div></section>'
-S.append(fin)
-ANS=[(1919,'bleu'),(1921,'rose'),(1925,'orange'),(1927,'vert'),(1931,'lilas'),(1932,'gris'),(1937,'jaune2'),(1938,'rouge'),(1939,'vert2')]
-desc='Discours, lettres au journal, moutons et pommiers : la vie d’Alcide Déglisière, fermier des Ardennes et ancien poilu, entre les deux guerres.'
-page=f'''<!doctype html>
+def philippe(*p):return '<blockquote class="voix">'+''.join(f'<p>{riche(x)}</p>' for x in p)+'<footer>Philippe Déglisière</footer></blockquote>'
+def presse(date,*p,titre='',tag='h3'):
+    return f'<blockquote class="presse"><p class="tete">Le Petit Ardennais<small>{date}</small></p>'+(f'<{tag}>{e(titre)}</{tag}>' if titre else '')+''.join(f'<p>{riche(x)}</p>' for x in p)+'</blockquote>'
+def image(f,w,h,alt,cls=''):return f'<figure class="{cls}"><img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{html.escape(alt)}"></figure>'
+def mot(t):return f'<p class="mot">{riche(t)}</p>'
+P={}
+# 1919 : ce qui a disparu s'efface quand on passe
+inv=''
+for l in lire('degats-1919'):
+    a,b=l.split('|')
+    b=re.sub(r'([^,.:]+(?:[,.:]|$)(?:\d+[^,.:]*[,.:])?)',lambda m:f'<span class="chose">{e(m[1])}</span>',b)
+    inv+=f'<section><h2>{e(a)}</h2><p>{b}</p></section>'
+P[1919]=('bleu','B:L’ANNÉE|B:DE LA PAIX',cri('B:L’ANNÉE|B:DE LA PAIX','h1')+'<div class="texte"><p>[1919-02-02|Dimanche 2 février], je pars à 13h et Emile Neveux avec son fils viennent m’accompagner jusqu’à Vendresse par les bois d’Omont. Je reviens par la Beauquerie et l’Espérance. Je suis aux Hts Chemins à 6h du soir.</p></div>'.replace('[1919-02-02|Dimanche 2 février]',f'<a href="{CARNET}#j1919-02-02">Dimanche 2 février</a>')
+ +cri('B:C’EST FINI !')+'<div class="texte"><p>La guerre et le sale métier militaire ne sont plus qu’un mauvais rêve…</p></div>'
+ +philippe('Alcide fait les comptes des dommages de guerre et indemnités à réclamer')+f'<div class="manque">{inv}</div>')
+# 1921 : le discours
+P[1921]=('rose','B:À BAS|B:LA GUERRE !',cri('G:INAUGURATION DU MONUMENT|B:AU CIMETIÈRE|B:DE BAÂLONS','h1')+''+mot('Le dimanche 14 août 1921, le village inaugure son monument aux morts. Alcide prend la parole.')+'<p class="date">Baâlons, le 12 août 1921</p>'
+ +texte('discours-1921')+'<div class="face">'
+ +presse('17 août 1921','Il est à regretter qu’un passage d’un discours prononcé au cimetière ait suscité au cours même de la cérémonie la protestation unanime des assistants. Toutes les personnes présentes tinrent à manifester leur désapprobation de ces paroles qui par respect pour la mémoire de nos morts n’auraient pas dû être prononcées, ni dans ce lieu, ni en cette circonstance.')
+ +presse('','Voulez-vous avoir la bonté d’insérer au sujet de l’inauguration du monument une réponse des poilus ? Vous avez dit qu’un passage du discours de notre camarade avait été désapprouvé par tout le monde présent, nous venons rectifier.','En effet, des murmures se sont fait entendre lorsqu’il parla de ceux qui n’avaient pas fait leur devoir pendant la guerre, des embusqués, des profiteurs de la guerre. Et d’aucuns parmi ceux que cela pouvait intéresser n’étaient pas contents et ça se comprend.','Quant à nous, anciens combattants de Baâlons, de Bouvellemont, nous disons qu’il a dit la vérité et nous l’approuvons. Il n’y avait donc pas unanimité ! Pour un groupe de Poilus : L.C.',titre='On nous écrit')
+ +presse('','Le 14 août, à six heures du soir, après l’inauguration du monument commémoratif aux enfants de Baâlons morts pour la France, un vin d’honneur fut servi à la salle d’école, où M. Déglisière Alcide, agriculteur aux « Hauts-Chemins », conseiller municipal, ancien combattant, a fait faire une collecte pour la famille Boulanger, de Blagny, dont la mère est une veuve de guerre ; collecte qui a produit la somme de 64 fr. 50. Nous remercions M. Déglisière Alcide.',titre='Remerciements aux donateurs charitables')+'</div>')
+# 1925 : la lettre, collée bande par bande
+def bandes(nom):
+    o=[];n=0
+    for l in lire(nom):
+        if l.startswith(('[[',']]','||','!~')):continue
+        if l.startswith('!!'):o.append(cri(l[2:].strip()))
+        else:n+=1;o.append(f'<p class="collage c{n%5}">{riche(l)}</p>')
+    return '\n'.join(o)
+P[1925]=('orange','B:SOIT,|B:JE RELÈVE|B:LE DÉFI.',cri('G:ÉLECTIONS À BAÂLONS','h1')+philippe('Alcide est battu et il remet les pendules à l’heure dans le journal.')+'<p class="date">Le Petit Ardennais, 17 mai 1925</p><div class="mur">'+bandes('lettre-1925')+'</div>')
+# 1927 : les faits divers, et le troupeau traverse
+MOUTON='<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M34 54v26M46 56v24M76 56v24M88 54v26" stroke="#000" stroke-width="7" fill="none"/><path d="M22 40c-8-2-9-15 1-17 0-11 14-15 20-8 6-9 20-9 25-1 8-6 20-1 20 8 10 1 13 13 5 19 1 11-11 17-19 12-6 8-19 8-24 1-9 5-21 1-22-6-3 0-6-3-6-8z"/><path d="M88 26c4-9 15-12 22-7 7 5 8 14 3 19-5 6-17 5-22-1z"/><circle cx="106" cy="25" r="2.6" fill="var(--p)"/></svg>'
+P[1927]=('vert','B:MOUTON|B:ÉCRASÉ|G:PAR UNE AUTO',cri('B:MOUTON|B:ÉCRASÉ|G:PAR UNE AUTO','h1')+'<div class="troupeau" aria-hidden="true"><div>'+MOUTON*12+'</div></div><div class="unes">'
+ +presse('23 juin 1927','Dimanche soir, vers 19h30, M. Déglisière-Belhommet, agriculteur, revenait des champs avec son troupeau de moutons. Entendant une auto dans la descente de Rougemont, il arrêta son troupeau, par prudence, à plusieurs mètres de la grand’route.','L’auto conduite par M. Dufeux, boucher, à Baâlons, qui roulait rapidement, happa l’un des moutons qui venait de sauter sur la route. L’animal passa sous la voiture et eut la tête broyée.','M. Dufeux paya la moitié de la valeur du mouton qui fut le lendemain débité dans le pays.')
+ +image('chien-dans-les-airs.jpg',870,934,'Le Petit Ardennais, 27 octobre 1921. Baâlons-Les Hauts-Chemins. Un chien dans les airs ! Jeudi dernier, un marchand ambulant de Saint-Menges conduisait une petite voiture à deux roues attelée d’un chien, transportant de la mercerie et des vêtements confectionnés. L’attelage sortait de la cour d’un cultivateur et traversait la petite ligne à voie étroite lorsque les deux roues de la voiture se heurtèrent contre les rails. L’attelage fit un saut de 4 mètres de longueur et le pauvre toutou se trouvait suspendu à un mètre dans les airs.','coupure')
+ +'<blockquote class="courrier"><p>Poix-Terron, le 4-4-27</p><p>Monsieur,</p><p>J’ai l’honneur de vous informer que je suis chargé par le propriétaire actuel de vendre le bois dit de St Croix enclavé dans vos propriétés.</p><p>Je viens donc vous demander s’il n’entrerait pas dans vos intentions de faire l’acquisition de cette parcelle qui fait 11 H 29 A 34 CA. Si cela pouvait vous intéresser, je viendrai vous rendre visite sous peu avec le propriétaire.</p><p>Je vous recommande la discrétion absolue afin que cela ne vienne pas aux oreilles de Henriot ou de sa valetaille ; il n’y a que Mr Ch Cheneaux de la gare de Baâlons et Mr Guillardelle Gaston qui en sont au courant, à qui j’ai recommandé la discrétion la plus absolue, afin que s’il y a lieu, vous puissiez faire l’affaire en douce et à l’insu de ceux qui éventuellement pourraient la convoiter.</p><p>À vous lire, agréez, Monsieur, mes sincères salutations.</p><p>G. Hins</p></blockquote>'
+ +'<div>'+image('plan-sainte-croix.jpg',796,618,'Plan dessiné à la main des terres autour de Sainte-Croix.')+philippe('Acheté le 19 mai 1927, section A, n° 45-46-48, pour la somme de 4500 francs')+'</div></div>'
+ +philippe('C’est le culte de l’arbre. Alcide fait partie de ces amoureux.')+image('carte-haut-chemin.jpg',1354,905,'Carte ancienne : le Haut Chemin, le château des Loches, Beauvois.','large claire'))
+# 1931 : la journée, l'horloge avance avec la lecture
+P[1931]=('lilas','G:DIX-SEPT ANS EN ARRIÈRE|B:VERDUN','<div class="texte0">'+cri('G:DIX-SEPT ANS EN ARRIÈRE|B:VERDUN','h1')+image('petit-ardennais-verdun.jpg',1612,678,'Le Petit Ardennais : Dix-sept ans en arrière. Verdun. Une page d’histoire. L’épopée du 45e territorial.','large')
+ +philippe('André possède une voiture. Il ne peut pas refuser à son futur beau-père une commémoration à Verdun. La journée a été très éprouvante et Alcide a tout noté pour en faire un article pour la presse.')+'<p class="date">Le Petit Ardennais, 20 et 27 septembre 1931</p>'+mot('Les dates soulignées ouvrent la même journée dans son carnet de guerre.')+'</div>'
+ +'<div class="bande jour"><div class="montre" aria-hidden="true"><svg viewBox="-50 -50 100 100"><circle r="44"/><path d="M0-36v-6M36 0h6M0 36v6M-36 0h-6"/><path id="h" d="M0 6V-20"/><path id="m" d="M0 8V-32"/></svg><p></p></div><div class="fil">'+texte('verdun-1931')+'</div></div>')
+# 1932 : l'enterrement, un paragraphe à la fois
+P[1932]=('gris','G:CHER MONSIEUR|B:TOUPET,','<div class="deuil"><div class="pas">'+philippe('Encore un discours le 10 février 1932 pour l’enterrement du camarade Toupet.')+'</div>'
+ +''.join('<div class="pas">'+(cri(l[2:].strip()) if l.startswith('!!') else cri('G:CHER MONSIEUR|B:TOUPET,','h1') if l.startswith('Cher Monsieur') else f'<div class="texte"><p>{riche(l)}</p></div>')+'</div>' for l in lire('toupet-1932'))+'</div>')
+# 1937 : l'éphéméride
+PAP=['jaune2','bleu','vert','rose','jaune','orange','lilas','rouge','vert2','gris','bleu','jaune2']
+P[1937]=('jaune2','G:MOIS PAR MOIS|G:SON EMPLOI DU TEMPS',cri('G:MOIS PAR MOIS|G:SON EMPLOI DU TEMPS','h1')+philippe('En 1937, Alcide prépare donc sa retraite.')
+ +'<div class="bande ephemeride">'+''.join('<section style="--p:var(--{})"><div>{}<ul>{}</ul></div></section>'.format(PAP[k],cri('B:'+l.split('|')[0].upper(),'h2'),''.join(f'<li>{e(x)}</li>' for x in l.split('|')[1].split(' / '))) for k,l in enumerate(lire('agenda-1937')))+'</div>')
+# 1938 : le troupeau s'en va, bête par bête
+def betes(n,mot,cols):return f'<div class="betes" style="--n:{cols};--r:{(largeur("B",mot)+.3)*cols:.2f}" aria-hidden="true">'+f'<span class="chose">{mot}</span>'*n+'</div>'
+P[1938]=('rouge','B:12 VACHES|B:36 AGNEAUX',cri('G:LA VENTE MOBILIÈRE|B:D’ALCIDE','h1')+'<div class="depart">'
+ +philippe('Alcide vend ses 12 vaches pour 25 000 francs')+betes(12,'VACHE',3)+philippe('et 36 agneaux à 230 francs la pièce,')+betes(36,'AGNEAU',6)+philippe('10 germes pour 4000 francs')+betes(10,'GERME',5)+philippe('et 2 béliers pour 600 francs.')+betes(2,'BÉLIER',2)+'</div>'
+ +philippe('Démontage de la ligne de chemin de fer (rails et traverses) en face des 2 passages de la route. Le 24 juin.')+'<div class="rails" aria-hidden="true">'+'<i class="chose"></i>'*14+'</div>'
+ +cri('G:« LES 4 GRANDS|B:HOMMES ? »')+'<div class="texte"><p>(Hitler Mussolini Daladier et Chamberlain) se mettent d’accord pour livrer au Reich une grande partie de la Tchécoslovaquie (ainsi d’ailleurs qu’à la Pologne et la Hongrie)</p></div>')
+# 1939 : le papier devient blanc
+P[1939]=('vert2','B:DÉFENSE|G:DE PÉNÉTRER ET D’ENLEVER DU BOIS|B:D. A.',
+ '<div class="blanchit">'+texte('carnet-1939')+'<p class="date">Inaumont, le 15-11-39</p><div class="texte"><p>Chères cousines et cher Alcide,</p><p>Nous voici une fois de plus engagés dans une catastrophe à laquelle nous ne croyions plus car il avait été dit par chacun des vieux briscards de 14-18 ; c’est la der des ders, à présent vivons notre vie joyeuse, tranquille, l’avenir est souriant et tout à coup, bernique, voilà des affiches blanches de collées sur les murs de nos villes et villages […]</p><p>Vois-tu, mon vieux Alcide, tu as fait la guerre 14-18, moi aussi, comme les copains, tu t’impatientais qu’elle ne finissait pas, tu en avais assez bien entendu ; ton fils, ton gendre y sont retournés, mon fils aîné est prêt d’y aller, d’autres suivent, est-ce cela que nous avons voulu […]</p><p>Je te crois assez intelligent pour comprendre et j’attends ta réponse. […]</p><p>Votre cousin, Landragin Sosthène</p></div>'
+ +cri('G:« ILS SONT MORTS POUR QUE|B:DANS VINGT ANS|G:PAREILLE BOUCHERIE|B:NE SE RENOUVELLE|B:PLUS »')+'<p class="date">Déglisière Alcide, 1921</p>'+mot('Son fils Jean est fait prisonnier en juin 1940 et rentre en mai 1945. Alcide meurt le 20 février 1947.')+'</div>')
+ANS=list(P)
+def nav(ici=None):return '<nav class="ans" aria-label="Années">'+''.join(f'<a href="{a}.html" style="--p:var(--{P[a][0]})"'+(' aria-current="page"' if a==ici else '')+f'>{a}</a>' for a in ANS)+'</nav>'
+def page(f,titre,corps,theme,cls=''):
+    d='« À bas la guerre ! Vive la France, vive la République et vive l’Humanité. »'
+    open(f,'w').write(f'''<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>À bas la guerre ! Alcide Déglisière, 1919-1939</title>
-<meta name="claude:search" content="{desc} Une page à lire de haut en bas, faite comme une suite d’affiches de village en couleur.">
-<meta name="description" content="{desc}">
-<meta name="theme-color" content="#ffc91f">
-<meta property="og:type" content="book">
-<meta property="og:title" content="À bas la guerre ! Alcide Déglisière, 1919-1939">
-<meta property="og:description" content="{desc}">
-<meta property="og:url" content="https://takcastel.github.io/a-bas-la-guerre/">
-<meta property="og:image" content="https://takcastel.github.io/a-bas-la-guerre/img/partage-fr.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<title>{titre}</title>
+<meta name="description" content="{d}">
+<meta name="theme-color" content="{theme}">
+<meta property="og:type" content="book"><meta property="og:title" content="{titre}"><meta property="og:description" content="{d}">
+<meta property="og:url" content="https://takcastel.github.io/a-bas-la-guerre/{'' if f=='index.html' else f}">
+<meta property="og:image" content="https://takcastel.github.io/a-bas-la-guerre/img/partage-fr.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header class="affiche une" style="--p:var(--jaune)"><div class="feuille">
-<div class="haut"><div>{cri('B:À BAS|B:LA GUERRE !','h1')}
-<p class="nom">Alcide Déglisière, 1919-1939</p>
-<div class="intro"><p>En février 1919, Alcide referme son <a href="{CARNET}">carnet de poilu</a> et rentre à sa ferme de Baâlons, dans les Ardennes. Il a 40 ans, une femme, deux enfants, et il n’a plus envie de se taire.</p><p>Voici ses vingt ans de paix, avec ses discours, ses lettres au journal, ses moutons et ses pommiers.</p></div></div>
-<img class="portrait" src="img/portrait-alcide.jpg" width="576" height="800" alt="Portrait d’Alcide Déglisière, moustache et barbe blanchies." fetchpriority="high"></div>
-<nav aria-label="Les années">{''.join(f'<a href="#a{a}" style="--p:var(--{c})">{a}</a>' for a,c in ANS)}</nav>
-</div></header>
-<main>
-{chr(10).join(S)}
-</main>
-<footer><p>Textes d’Alcide Déglisière (1878-1947), réunis et transcrits par son petit-fils Philippe Déglisière. L’orthographe et la ponctuation ont été légèrement corrigées. Presse : Le Petit Ardennais.</p></footer>
+<body class="{cls}">
+{corps}
+<script src="defile.js"></script>
 </body>
-</html>'''
-open('index.html','w').write(page);print(len(page))
+</html>''')
+C=dict(re.findall(r'--(\w+):(#\w+)',open('style.css').read()))
+mur=''.join(f'<a href="{a}.html" style="--p:var(--{P[a][0]})"><span class="n">{a}</span>{cri(P[a][1],"div")}</a>' for a in ANS)
+page('index.html','À bas la guerre ! Alcide Déglisière, 1919-1939',f'''<header class="affiche une" style="--p:var(--jaune)"><div class="feuille"><div class="haut"><div>{cri('B:À BAS|B:LA GUERRE !','h1')}<p class="nom">Alcide Déglisière, 1919-1939</p>{mot('Fermier dans les Ardennes, il rentre de la guerre en février 1919. Voici ses discours, ses lettres et ses agendas jusqu’à la guerre suivante.')}</div>
+<img class="portrait" src="img/portrait-alcide.jpg" width="576" height="800" alt="Alcide Déglisière" fetchpriority="high"></div></div></header>
+<main class="placard">{mur}</main>
+<footer class="bas"><a href="{CARNET}">Carnet de poilu, 1914-1919</a><p>Textes réunis et transcrits par Philippe Déglisière, son petit-fils. Les fautes de transcription ont été corrigées.</p></footer>''',C['jaune'],'accueil')
+for k,a in enumerate(ANS):
+    c,_,corps=P[a];s=ANS[k+1] if k+1<len(ANS) else None
+    suite=f'<a class="apres" href="{s}.html" style="--p:var(--{P[s][0]})"><span class="n">{s}</span>{cri(P[s][1],"div")}</a>' if s else f'<a class="apres" href="{CARNET}" style="--p:var(--jaune)"><span class="n">1914-1919</span>{cri("B:CARNET|B:DE POILU","div")}</a>'
+    page(f'{a}.html',f'{a}. Alcide Déglisière, À bas la guerre !',f'''<header class="barre"><a href="index.html">Alcide Déglisière</a>{nav(a)}</header>
+<main class="affiche a{a}" style="--p:var(--{c})"><div class="feuille">{corps}</div></main>
+{suite}''',C[c],f'an{a}')
+print([ (a,len(open(f'{a}.html').read())) for a in ANS])
