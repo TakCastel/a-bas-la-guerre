@@ -53,14 +53,26 @@ nav a{background:var(--p);font:400 clamp(26px,3.6vw,56px)/1 var(--gothique);text
 nav a:hover,nav a:focus-visible{background:#000;color:var(--p)}
 
 /* 1919 */
-.inventaire{columns:2;column-gap:clamp(28px,4cqw,64px);font-size:18px;line-height:1.5}
+.inventaire{columns:3;column-gap:clamp(28px,4cqw,64px);font-size:18px;line-height:1.5}
 .inventaire div{margin-bottom:1.3em}
 .inventaire dt{font:400 32px/1.1 var(--gothique);break-after:avoid}
 strong{font-weight:800}
 
+/* Mises en page du texte */
+.blanc{--p:#fff}.noir{--p:#000;color:#fff}.jaune{--p:var(--jaune)}.pierre{--p:var(--gris)}.bande.pommes{--p:var(--vert);margin-bottom:calc(clamp(56px,9vw,150px)*-1)}
+.bande + .bande{margin-top:calc(clamp(30px,5cqw,70px)*-1)}
+.bande>:first-child{margin-top:0}.bande>:last-child{margin-bottom:0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5cqw,90px);margin:clamp(30px,5cqw,76px) 0;align-items:start}
+.case{container-type:inline-size;height:100%}
+.duo .texte,.fil .texte{margin:0;max-width:34em;font-size:clamp(18px,1.35vw,21px)}
+.duo .voix{margin:0 auto .8em;font-size:clamp(25px,2.3vw,34px)}
+.rappel{position:sticky;top:24px}
+.rappel .cri{margin:0 0 24px}
+.deux .texte{max-width:1080px;columns:2;column-gap:clamp(28px,4cqw,64px)}
+.note{font:400 clamp(26px,2.4vw,36px)/1.1 var(--gothique);background:#000;color:#fff;width:fit-content;padding:.42em .7em .36em;margin:26px auto;transform:rotate(-2deg)}
+
 /* 1921 */
-.blanc{background:#fff;margin:clamp(30px,5cqw,70px) calc(50cqw - 50vw);padding:clamp(24px,4cqw,64px) calc(50vw - 50cqw)}
-.noms{columns:3;max-width:900px;margin:clamp(30px,5cqw,64px) auto;padding:clamp(18px,2.4cqw,32px) 0;border-block:6px solid #000;font:400 clamp(27px,3cqw,40px)/1.25 var(--gothique);text-align:center}
+.bande{background:var(--p);margin:clamp(30px,5cqw,70px) calc(50cqw - 50vw);padding:clamp(24px,4cqw,64px) calc(50vw - 50cqw)}
 .face{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3cqw,48px);align-items:start;max-width:1080px;margin:clamp(34px,5cqw,72px) auto}
 .presse{background:#e3e4e0;font:400 19px/1.42 "Old Standard",Georgia,serif;padding:22px 24px 26px;text-align:justify;hyphens:auto}
 .presse h3{font:400 30px/1 var(--gothique);border-bottom:2px solid #000;padding-bottom:9px;margin-bottom:14px;text-align:left}
@@ -74,6 +86,15 @@ figcaption{font:400 23px/1.2 var(--gothique);margin-top:12px}
 .large{max-width:900px;margin:clamp(30px,5cqw,64px) auto}
 .petite{width:min(100%,420px);margin:clamp(30px,5cqw,64px) auto 0}
 .signature{width:min(100%,560px);margin:44px auto}
+
+/* 1931 : la journée avance, le ciel aussi */
+.aube{--p:#e9dcf7}.midi{--p:#d3bdf0}.aprem{--p:#b99be3}.soir{--p:#9479cf}.nuit{--p:#1d1147;color:#fff}
+.heure{display:grid;grid-template-columns:minmax(0,24%) minmax(0,1fr);gap:clamp(24px,5cqw,90px);align-items:start;margin-block:0!important}
+.montre{position:sticky;top:28px}
+.montre svg{display:block;width:min(100%,230px);fill:none;stroke:currentColor;stroke-width:7}
+.montre h3{font:400 clamp(60px,8vw,130px)/1 var(--gothique);margin:.16em 0 0}
+.fil{container-type:inline-size}
+.fil .cri{margin:clamp(28px,6cqw,60px) 0}
 
 /* 1932 */
 .deuil{border:clamp(12px,2cqw,28px) solid #000;padding:clamp(18px,4cqw,64px);container-type:inline-size}
@@ -102,9 +123,14 @@ footer p{max-width:46em;margin:auto}
   .intro{margin-bottom:20px}
   nav{grid-template-columns:repeat(3,1fr)}
   nav a{font-size:34px}
+  .duo,.heure{grid-template-columns:minmax(0,1fr)}
+  .duo{gap:22px}
+  .rappel{position:static}.rappel .cri{margin:0}
+  .deux .texte{columns:1}
+  .montre{top:0;z-index:2;display:flex;align-items:center;gap:14px;background:var(--p);margin:0 -16px;padding:10px 16px}
+  .montre svg{width:46px}.montre h3{font-size:44px;margin:0}
   .inventaire{columns:1}
-  .noms{columns:1}
-  .lots{grid-template-columns:1fr}
+    .lots{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.affiche{break-inside:auto}}

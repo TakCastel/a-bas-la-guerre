@@ -29,22 +29,32 @@ def riche(t):
 NOMS='Paulin Bocquillon, Arthur Brion, Gaston Chopin, Jules Chéneaux, Lucien Jadon, Auguste Jadon, Henri Lederné, Marcel Michel, Félicien Plumat, Jules Robert, Louis Sury, Auguste Sury, Léon Sury, Alfred Valtier, Fernand Vincent, Eugène Voirin, Pol Voirin'.split(', ')
 CIVILS=['Amédée Liégeart','Isidore Voirin']
 def texte(nom,cls=''):
-    o=[];ouvert=False
+    o=[];fin=[];ouvert=False
     def ferme():
         nonlocal ouvert
         if ouvert:o.append('</div>');ouvert=False
     for l in open(f'source/{nom}.txt').read().strip().split('\n'):
         if l.startswith('!!'):ferme();o.append(cri(l[2:].strip()))
-        elif l=='[[blanc':ferme();o.append('<div class="blanc">')
-        elif l==']]':ferme();o.append('</div>')
+        elif l.startswith('!~'):  # rappel décoratif, déjà dans le texte
+            ferme();o.append('<div class="rappel" aria-hidden="true">'+cri(l[2:].strip(),'div')+'</div>')
+        elif l.startswith('>>'):ferme();o.append(f'<p class="note">{e(l[2:].strip())}</p>')
+        elif l.startswith('[[heure'):
+            ferme();c,h,m,t=l[8:].split('|');fin.append('</div></div>')
+            o.append(f'<div class="bande heure {c}"><div class="montre"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="44"/><path d="M0-36v-6M36 0h6M0 36v6M-36 0h-6"/><path d="M0 6V-20" transform="rotate({int(h)*30+int(m)/2})"/><path d="M0 8V-32" transform="rotate({int(m)*6})"/></svg><h3>{t}</h3></div><div class="fil">')
+        elif l.startswith('[['):
+            ferme();k=l[2:];fin.append('</div></div>' if k=='duo' else '</div>')
+            o.append('<div class="duo"><div class="case">' if k=='duo' else f'<div class="{k}">' if k=='deux' else f'<div class="bande {k}">')
+        elif l=='||':ferme();o.append('</div><div class="case">')
+        elif l==']]':ferme();o.append(fin.pop())
         elif l=='@@noms':
-            ferme();o.append('<ul class="noms" aria-label="Les noms gravés sur le monument">'+''.join(f'<li>{e(n)}</li>' for n in NOMS+CIVILS)+'</ul>')
+            T=[n.upper() for n in NOMS+CIVILS];ferme()
+            o.append('<div class="bande pierre">'+cri('|'.join('G:'+', '.join(T[k:k+2])+(',' if k+2<len(T) else '') for k in range(0,len(T)-3,2))+'|G:'+', '.join(T[-3:-1])+',|B:'+T[-1]) .replace('|','')+'</div>')
         elif l=='@@suite':
             ferme();o.append('<img class="signature" src="img/signature-petit-ardennais.jpg" width="936" height="144" loading="lazy" alt="(À suivre.) Alcide Déglisière. La signature imprimée dans le journal.">')
         else:
             if not ouvert:o.append(f'<div class="texte {cls}">');ouvert=True
             o.append(f'<p>{riche(l)}</p>')
-    ferme();return '\n'.join(o)
+    ferme();assert not fin,(nom,fin);return '\n'.join(o)
 def voix(*p):return '<div class="voix">'+''.join(f'<p>{riche(x)}</p>' for x in p)+'</div>'
 def image(f,w,h,alt,leg='',cls=''):
     return f'<figure class="{cls}"><img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{html.escape(alt)}">'+(f'<figcaption>{riche(leg)}</figcaption>' if leg else '')+'</figure>'
@@ -56,6 +66,7 @@ def affiche(an,couleur,titre,*corps):
 S=[]
 S.append(affiche(1919,'bleu',cri('B:L’ANNÉE|B:DE LA PAIX','h2'),
  voix('[1919-02-02|Le 2 février 1919], à six heures du soir, Alcide rentre aux Hauts-Chemins. La ferme a passé quatre ans du côté allemand. Il fait le tour, il compte, et il écrit pièce par pièce ce qui a été cassé, coupé ou emporté.'),
+ cri('G:1 CHEVAL NOIR, 1 JUMENT GRISE,|B:5 VACHES|G:7 GÉNISSES, 3 BŒUFS, 4 VEAUX,|B:40 BREBIS|G:65 MOUTONS ET AGNEAUX,|B:1 CHIEN|G:DE BERGER, 100 POULES, 80 LAPINS','p','rare'),
  '<dl class="inventaire">'+''.join('<div><dt>{}</dt><dd>{}</dd></div>'.format(*map(riche,l.split('|'))) for l in open('source/degats-1919.txt').read().strip().split('\n'))+'</dl>'))
 
 S.append(affiche(1921,'rose',cri('G:INAUGURATION DU MONUMENT|B:AU CIMETIÈRE|B:DE BAÂLONS','h2'),
@@ -86,9 +97,9 @@ S.append(affiche(1932,'gris','<div class="deuil">'+cri('G:MONSIEUR TOUPET','h2')
 
 MOIS=[('Janvier','Fermeture de la chasse. Conseil municipal à 7 h du soir. Achat de sapins, de pruniers et d’un marronnier. Plantation de 30 peupliers aux Loches.'),('Février','Un jeune taureau pour 2 000 F, vente du gros pour 3 000 F.'),('Mars','On tue le cochon. Mort de Médor. Piquets à poser.'),('Avril','180 litres de lie font 15 litres de goutte. Pailla greffe la pépinière : croquet, reine-claude, pommes hâtives.'),('Mai','240 escargots.'),('Juin','174,5 kg de laine à Poix. Début des foins. Démission du cabinet Blum.'),('Juillet','Incendie à la ferme des Loches, tout est brûlé. Le 20, fin des foins.'),('Août','Inauguration du monument américain de Montfaucon, retour à 11 h du soir. Conseil municipal : séance orageuse, hurlements de bêtes fauves.'),('Septembre','Ouverture de la chasse, 1 sanglier. Le chien Rip, acheté 40 F. Cinéma à Bouvellemont : films de guerre.'),('Octobre','Élections cantonales. Fin des betteraves.'),('Novembre','3 sangliers et 2 chevreuils. Retour de Poix à moto.'),('Décembre','Location de la ferme chez le notaire.')]
 S.append(affiche(1937,'jaune2',cri('G:DOUZE MOIS DANS|B:SON AGENDA','h2'),
- voix('Il a retrouvé sa place au conseil municipal, et ça crie toujours autant. L’automne d’avant, la ferme a vendu 55 956 kilos de pommes. Il va avoir 60 ans et prépare sa retraite.'),
+ voix('Il a retrouvé sa place au conseil municipal, et ça crie toujours autant. Il va avoir 60 ans et prépare sa retraite.'),
  '<dl class="mois">'+''.join(f'<div><dt>{m}</dt><dd>{e(t)}</dd></div>' for m,t in MOIS)+'</dl>',
- image('comptes-ferme.jpg',492,623,'Feuille quadrillée manuscrite : Ferme des Hauts Chemins, surfaces des pâtures, prés, terres, friches et bois.','Les comptes de la ferme : pâtures, prés, terres, bois, parcelle par parcelle.','petite')))
+ '<div class="bande pommes"><div class="duo"><div class="case">'+image('comptes-ferme.jpg',492,623,'Feuille quadrillée manuscrite : Ferme des Hauts Chemins, surfaces des pâtures, prés, terres, friches et bois.','Les comptes de la ferme : pâtures, prés, terres, bois, parcelle par parcelle.','')+'</div><div class="case">'+voix('L’automne d’avant, la ferme avait vendu')+'<div class="rappel">'+cri('B:55 956|G:KILOS DE POMMES','p')+'</div>'+voix('et tiré 2 550 litres de cidre. Un cheval noir, les yeux bandés, tournait pour les écraser.')+'</div></div></div>'))
 
 def lot(spec,prix):return f'<li>{cri(spec,"div")}<span class="prix">{e(prix)}</span></li>'
 S.append(affiche(1938,'rouge',cri('B:VENTE','h2'),
