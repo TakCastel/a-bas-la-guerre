@@ -1,10 +1,12 @@
 """Assemble les pages. Usage : python3 outils/construire.py (demande uharfbuzz, fonttools, brotli)
 Les textes viennent d'Alcide, du Petit Ardennais, de son courrier ou de Philippe Déglisière. Les rares phrases écrites pour le site passent par mot()."""
-import html,re,os
+import html,re,os,sys
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from io import BytesIO
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(R)
+sys.path.insert(0,'outils')
+import discours
 CARNET='https://takcastel.github.io/carnet-de-poilu/'
 def police(p):
     f=TTFont(p);f.flavor=None;b=BytesIO();f.save(b);return hb.Font(hb.Face(b.getvalue()))
@@ -54,41 +56,6 @@ def presse(date,*p,titre='',tag='h3'):
     return f'<blockquote class="presse"><p class="tete">Le Petit Ardennais<small>{date}</small></p>'+(f'<{tag}>{e(titre)}</{tag}>' if titre else '')+''.join(f'<p>{riche(x)}</p>' for x in p)+'</blockquote>'
 def image(f,w,h,alt,cls=''):return f'<figure class="{cls}"><img src="img/{f}" width="{w}" height="{h}" loading="lazy" alt="{html.escape(alt)}"></figure>'
 def mot(*t):return '<div class="mot">'+''.join(f'<p>{riche(x)}</p>' for x in t)+'</div>'
-def morceaux(t,n=210):
-    """Coupe un paragraphe en phrases courtes, sans perdre un mot."""
-    o=['']
-    for x in re.split(r'(?<=[.!?…»])\s+(?=[A-ZÀÉÈÊÇ«(…])',t):
-        if len(x)>n+50:
-            y=re.split(r'(?<=[,;:)])\s+',x)
-        else:y=[x]
-        for z in y:
-            if o[-1] and len(o[-1])+len(z)>n:o.append(z)
-            else:o[-1]=(o[-1]+' '+z).strip()
-        if len(o[-1])>90:o.append('')
-    o=[x for x in o if x]
-    if len(o)>1 and len(o[-1])<40:o[-2:]=[o[-2]+' '+o[-1]]
-    assert ' '.join(o)==' '.join(t.split()),t;return o
-def haut(spec):  # hauteur d'un cri pour une largeur de 1
-    h=0
-    for l in spec.split('|'):
-        k,t=l.split(':',1);a=bool(re.search('[ÀÂÉÈÊÔÛÎ]',t));h+=((1.02 if k=='B' else .98)+(.29 if k=='B' else .1)*a)/largeur(k,esp(t))
-    return h
-def scenes():
-    o=[]
-    for b in open('source/discours-1921.txt').read().split('# ')[1:]:
-        t,*P=[x for x in b.strip().split('\n') if x.strip()];c,a,k,x=[z.strip() for z in (t+' ').split(' / ')]
-        M=[f'<div class="mot"><p>{e(x)}</p></div>'] if x else []
-        N=[q[1:] for q in P if q[0]=='~']  # passages en lecture normale, après la scène
-        for q in P:
-            if q[0]!='~':M+=[f'<p>{riche(m)}</p>' for m in morceaux(q)]
-        if a=='noms':
-            T=[n.upper() for n in NOMS];g=[T[i:i+2] for i in range(0,18,2)]+[T[18:]];spec='|'.join('G:'+', '.join(z) for z in g)
-        else:spec=k
-        titre=f'<div class="grand" style="--k:{haut(spec):.3f}">{cri(spec)}</div>'
-        n=len(M);fond={'sous':'<div class="fond"></div>','neige':'<div class="fond"></div><div class="fond f2"></div><div class="fond f3"></div>','defile':'<div class="fond">'+''.join('<b>'+'LES MÊMES '*7+'</b>' for _ in range(7))+'</div>'}.get(a,'')
-        o.append(f'<section class="scene s-{a}" style="--p:var(--{c});--n:{n}"><div class="cadre">{fond.replace("<div","<div aria-hidden=true")}{titre}<div class="dit">{"".join(M)}</div></div></section>')
-        if N:o.append(f'<div class="lecture l-{a}" style="--p:var(--{c})"><div class="texte">'+''.join(f'<p>{riche(q)}</p>' for q in N)+'</div></div>')
-    return '\n'.join(o)
 P={}
 # 1919 : ce qui a disparu s'efface quand on passe
 inv=''
@@ -100,7 +67,7 @@ P[1919]=('bleu','B:L’ANNÉE|B:DE LA PAIX',cri('B:L’ANNÉE|B:DE LA PAIX','h1'
  +cri('B:C’EST FINI !')+'<div class="texte"><p>La guerre et le sale métier militaire ne sont plus qu’un mauvais rêve…</p></div>'
  +mot('Quand il arrive, la maison est abîmée et presque tout a disparu : les meubles, le linge, les outils, les animaux. L’État doit rembourser les dégâts de la guerre. Alcide fait donc la liste de tout ce qui a été cassé ou emporté. La voici en entier.')+f'<div class="manque">{inv}</div>')
 # 1921 : le discours
-P[1921]=('rose','B:À BAS|B:LA GUERRE !',cri('G:INAUGURATION DU MONUMENT|B:AU CIMETIÈRE|B:DE BAÂLONS','h1')+''+mot('Baâlons est un village de 300 habitants. Dix-sept de ses soldats sont morts à la guerre, et deux autres habitants sont morts en prison en Allemagne. Le dimanche 14 août 1921, le village inaugure un monument à leur mémoire, devant environ 600 personnes.','Alcide prend la parole comme ancien combattant. Il rend hommage aux morts et raconte ce que les soldats ont vécu. Il attaque aussi les « embusqués », les hommes qui se sont arrangés pour éviter le front, et les « profiteurs », ceux que la guerre a enrichis. Voici son discours en entier. Il avance phrase par phrase quand on fait défiler la page.')+'<p class="date">Baâlons, le 12 août 1921</p></div>'+scenes()+'<div class="feuille">'
+P[1921]=('rose','B:À BAS|B:LA GUERRE !',cri('G:INAUGURATION DU MONUMENT|B:AU CIMETIÈRE|B:DE BAÂLONS','h1')+''+mot('Baâlons est un village de 300 habitants. Dix-sept de ses soldats sont morts à la guerre, et deux autres habitants sont morts en prison en Allemagne. Le dimanche 14 août 1921, le village inaugure un monument à leur mémoire, devant environ 600 personnes.','Alcide prend la parole comme ancien combattant. Il rend hommage aux morts et raconte ce que les soldats ont vécu. Il attaque aussi les « embusqués », les hommes qui se sont arrangés pour éviter le front, et les « profiteurs », ceux que la guerre a enrichis. Voici son discours en entier.')+'<p class="date">Baâlons, le 12 août 1921</p></div>'+discours.page(globals())+'<div class="feuille">'
  +mot('Pendant le discours, une partie du public proteste. Trois jours plus tard, Le Petit Ardennais, le journal local, critique Alcide. D’anciens combattants écrivent alors au journal pour prendre sa défense.')+'<div class="face">'
  +presse('17 août 1921','Il est à regretter qu’un passage d’un discours prononcé au cimetière ait suscité au cours même de la cérémonie la protestation unanime des assistants. Toutes les personnes présentes tinrent à manifester leur désapprobation de ces paroles qui par respect pour la mémoire de nos morts n’auraient pas dû être prononcées, ni dans ce lieu, ni en cette circonstance.')
  +presse('','Voulez-vous avoir la bonté d’insérer au sujet de l’inauguration du monument une réponse des poilus ? Vous avez dit qu’un passage du discours de notre camarade avait été désapprouvé par tout le monde présent, nous venons rectifier.','En effet, des murmures se sont fait entendre lorsqu’il parla de ceux qui n’avaient pas fait leur devoir pendant la guerre, des embusqués, des profiteurs de la guerre. Et d’aucuns parmi ceux que cela pouvait intéresser n’étaient pas contents et ça se comprend.','Quant à nous, anciens combattants de Baâlons, de Bouvellemont, nous disons qu’il a dit la vérité et nous l’approuvons. Il n’y avait donc pas unanimité ! Pour un groupe de Poilus : L.C.',titre='On nous écrit')
@@ -148,7 +115,7 @@ P[1939]=('vert2','B:DÉFENSE|G:DE PÉNÉTRER ET D’ENLEVER DU BOIS|B:D. A.',
 ANS=list(P)
 RES={1919:'Il rentre et trouve sa ferme vidée',1921:'Son discours devant le monument aux morts',1925:'Il perd les élections et répond dans le journal',1927:'Les moutons, les bois et les pommiers',1931:'Il retourne sur le champ de bataille',1932:'Son discours à l’enterrement d’un ami politique',1937:'Une année dans son agenda',1938:'Il loue la ferme et vend ses bêtes',1939:'La guerre recommence'}
 def nav(ici=None):return '<nav class="ans" aria-label="Années">'+''.join(f'<a href="{a}.html" style="--p:var(--{P[a][0]})"'+(' aria-current="page"' if a==ici else '')+f'>{a}</a>' for a in ANS)+'</nav>'
-def page(f,titre,corps,theme,cls=''):
+def page(f,titre,corps,theme,cls='',scripts=''):
     d='« À bas la guerre ! Vive la France, vive la République et vive l’Humanité. »'
     open(f,'w').write(f'''<!doctype html>
 <html lang="fr">
@@ -168,7 +135,7 @@ def page(f,titre,corps,theme,cls=''):
 </head>
 <body class="{cls}">
 {corps}
-<script src="defile.js"></script>
+{scripts}<script src="defile.js"></script>
 </body>
 </html>''')
 C=dict(re.findall(r'--(\w+):(#\w+)',open('style.css').read()))
@@ -182,5 +149,5 @@ for k,a in enumerate(ANS):
     suite=f'<a class="apres" href="{s}.html" style="--p:var(--{P[s][0]})"><span class="n">{s}</span>{cri(P[s][1],"div")}<p class="res">{e(RES[s])}</p></a>' if s else f'<a class="apres" href="{CARNET}" style="--p:var(--jaune)"><span class="n">1914-1919</span>{cri("B:CARNET|B:DE POILU","div")}</a>'
     page(f'{a}.html',f'{a}. Alcide Déglisière, À bas la guerre !',f'''<header class="barre"><a href="index.html">Alcide Déglisière</a>{nav(a)}</header>
 <main class="affiche a{a}" style="--p:var(--{c})"><div class="feuille">{corps}</div></main>
-{suite}''',C[c],f'an{a}')
+{suite}''',C[c],f'an{a}','<script src="vendor/gsap.min.js"></script><script src="vendor/EasePack.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="lettres.js"></script><script src="clip1921.js"></script>' if a==1921 else '')
 print([ (a,len(open(f'{a}.html').read())) for a in ANS])

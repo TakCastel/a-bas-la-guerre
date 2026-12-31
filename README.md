@@ -10,4 +10,11 @@ C'est la suite du [Carnet de poilu](https://takcastel.github.io/carnet-de-poilu/
 
 Textes et documents réunis par Philippe Déglisière. Polices : Bowlby One, League Gothic, Besley, Old Standard TT (licence SIL OFL).
 
-`source/discours-1921.txt` : une scène par bloc `# couleur / animation / grandes lettres / explication`. Les lignes qui commencent par `~` se lisent normalement, sans animation.
+`source/discours-1921.txt` : le discours, découpé en blocs. Chaque phrase n'y est qu'une fois.
+
+- `# lire couleur` : un passage qui se lit normalement, sur le papier de cette couleur.
+- `# clip nom hauteur` : une scène animée. Le nom renvoie à une animation de `clip1921.js`, la hauteur (en % de l'écran) règle combien de temps on défile dedans.
+- `# reste couleur`, `# noms`, `# encre` : la phrase qui reste à l'écran, la liste des noms, la phrase qui se remplit d'encre.
+- Une ligne qui commence par `=` est une explication ajoutée, `@` place une photo.
+
+Les animations de cette page utilisent GSAP et ScrollTrigger (copies dans `vendor/`, licence gratuite de GSAP). `outils/discours.py` fabrique `lettres.js`, le dessin des lettres utilisé par les animations. Sans JavaScript, ou si le visiteur a demandé moins d'animations, le discours s'affiche en entier, sans bouger.

@@ -5,19 +5,9 @@ const borne=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mele=(a,b,t)=>`rgb(${rgb(a).map((x,i)=>Math.round(x+(rgb(b)[i]-x)*t))})`;
 const choses=lent?[]:$('.chose'),jour=$('.jour')[0],troupeau=$('.troupeau>div')[0],blanc=$('.blanchit')[0];
 const heures=jour?$('.heure',jour):[],etapes=$('.etape'),ciel=['#e9dcf7','#d3bdf0','#b99be3','#9f83d6','#1d1147','#0d0726'];
-const scenes=lent?[]:$('.scene').map(s=>({s,dit:[...s.querySelector('.dit').children]})),coupures=lent?[]:$('.an1921 .face .presse');
-if(scenes.length)document.body.classList.add('anime');
-for(const {s} of scenes)$('.cri span',s).forEach((x,i)=>x.style.setProperty('--i',i));
 let attend=false;
 function dessine(){
   attend=false;const H=innerHeight;
-  for(const {s,dit} of scenes){
-    const r=s.getBoundingClientRect();if(r.bottom<-H||r.top>H*1.5)continue;
-    const t=borne(-r.top/(r.height-H)),k=Math.min(dit.length-1,Math.floor(t*dit.length));
-    s.style.setProperty('--e',borne(1-r.top/(H*.85)).toFixed(4));s.style.setProperty('--t',t.toFixed(4));
-    dit.forEach((d,i)=>{d.classList.toggle('la',i===k);d.classList.toggle('passe',i<k)});
-  }
-  for(const c of coupures){const r=c.parentNode.getBoundingClientRect(),y=r.top+c.offsetTop-c.parentNode.offsetTop;c.style.setProperty('--e',borne((H-y)/(H*.55)).toFixed(4))}
   for(const c of choses)c.classList.toggle('parti',c.getBoundingClientRect().bottom<H*.42);
   if(jour){
     const y=H*.4;let k=0;heures.forEach((s,i)=>{if(s.getBoundingClientRect().top<=y)k=i});
