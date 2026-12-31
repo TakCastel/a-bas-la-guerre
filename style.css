@@ -2,6 +2,7 @@
 @font-face{font-family:"League Gothic";src:url(fonts/league-gothic-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Besley";font-weight:400 900;src:url(fonts/besley-latin-wght-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Besley";font-style:italic;font-weight:400 900;src:url(fonts/besley-latin-wght-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Cinzel";font-weight:400 900;src:url(fonts/cinzel-latin-wght-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Old Standard";src:url(fonts/old-standard-tt-latin-400-normal.woff2) format("woff2");font-display:swap}
 /* Les papiers d'affiche. Le blanc est réservé à l'État : il ne sert que pour la mobilisation. */
 :root{color-scheme:light;--jaune:#ffc91f;--bleu:#9fd0e8;--rose:#f9a8a4;--orange:#ff8b3d;--vert:#a5d38a;--lilas:#c9b3e6;--gris:#c4c6c4;--jaune2:#f3e85c;--rouge:#ff6f59;--vert2:#63c08a;--blanc:#fff;--noir:#000;--neige:#f3f6f7;--gaz:#cbc17c;

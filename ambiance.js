@@ -77,14 +77,16 @@ void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*
  float an=smoothstep(.0,.007,D)*smoothstep(.03,.016,D);k+=an*vec3(.36,.32,.22)*p[2]*pow(clamp(.5-.5*m.y/R*.9+.12*sin(m.x*40.),0.,1.),1.6);
  k*=.8+.4*f3(m*22.);c=mix(c,k,on*smoothstep(-.012,.008,D));
  c=mix(c,vec3(.796,.757,.486),p[3]);gl_FragColor=vec4(fin(c,.014*(1.-p[3])),1.);}`,
-// p : lumière (x, y), force, papier gris, défilement de la pierre, resserrement de la lumière
-pierre:`float R(vec2 u){return fbm(u*3.1)*.55+fbm(u*vec2(9.,13.)+3.)*.45;}
-void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y),u=q+vec2(3.,p[4]);float e=.006,a=R(u);
- vec3 N=normalize(vec3((a-R(u+vec2(e,0.)))*.55,(a-R(u+vec2(0.,e)))*.55,.05));vec2 v=vec2(p[0]*s,p[1])-q;vec3 L=normalize(vec3(v*1.2,.2));
- float d=dot(v*vec2(.8,1.25),v*vec2(.8,1.25)),li=p[2]*(exp(-d*p[5])+.12*exp(-d*p[5]*.25));
- vec3 c=mix(vec3(.17,.168,.165),vec3(.33,.32,.3),smoothstep(.3,.7,a));c*=.72+.5*fbm(u*vec2(1.6,2.3)+4.);float ve=abs(fbm(u*vec2(1.5,2.6)+11.)-.5);c*=.84+.16*smoothstep(.0,.03,ve);
- c*=vec3(.055,.058,.07)+li*vec3(1.25,1.02,.72)*(.25+1.15*max(dot(N,L),0.));
- c=mix(c,vec3(.769,.776,.769),p[3]);gl_FragColor=vec4(fin(c,.014*(1.-p[3])),1.);}`,
+// Marbre noir veiné, dessiné une seule fois. p : pixels par unité, décalage vers le bas
+marbre:`float veine(vec2 u,float f,float k){vec2 w=vec2(fbm(u*f*.6+1.7),fbm(u*f*.6+8.3));return exp(-abs(fbm(u*f+w*2.1)-.485)*k);}
+void main(){vec2 u=vec2(gl_FragCoord.x,r.y-gl_FragCoord.y+p[1])/p[0],v=mat2(.8,-.6,.6,.8)*u;v*=vec2(.62,1.5);
+ float fo=fbm(v*1.5+fbm(v*2.3)*1.5),m=smoothstep(.36,.66,fbm(u*.95+31.)),n2=smoothstep(.4,.7,fbm(u*1.7+57.));
+ vec3 c=mix(vec3(.05,.051,.057),vec3(.235,.236,.246),smoothstep(.3,.78,fo));c*=.86+.28*fbm(u*23.);
+ float gr=fbm(u*17.+5.),ca=smoothstep(.3,.62,gr),a=veine(v,.8,200.)*(.26+.95*m)*(.35+.65*ca),b=veine(v*vec2(1.25,.9)+9.,1.7,300.)*(.14+.7*n2)*(.35+.65*ca),d=veine(v+21.,3.4,210.)*.34*(.2+m)*ca,e=veine(v*1.4+40.,6.5,170.)*.16*n2;
+ // de fines éclaboussures blanches autour des grandes veines, comme dans le vrai marbre
+ float ec=veine(v,.8,34.)*m*smoothstep(.5,.8,fbm(u*vec2(47.,58.)));
+ c+=vec3(.86,.85,.81)*a+vec3(.6,.59,.57)*b+vec3(.5,.5,.49)*d+vec3(.4)*e+vec3(.26,.255,.245)*ec;
+ gl_FragColor=vec4(fin(min(c,vec3(1.)),.012),1.);}`,
 // p : ouverture des nuages, hauteur du soleil, papier gris au début, papier bleu à la fin
 jour:`float N(vec2 u){vec2 w=vec2(fbm(u*.9+vec2(t*.02,0.)),fbm(u*.9+vec2(4.3,-t*.015)));return fbm(u+w*1.25);}
 void main(){vec2 g=gl_FragCoord.xy/r;g.y=1.-g.y;float s=r.x/r.y;vec2 q=vec2(g.x*s,g.y),S=vec2(.5*s,p[1]);vec2 d=S-q;float l=length(d),o=p[0];
@@ -115,5 +117,7 @@ function ciel(c,nom,W,H,T,p,lum=[],pl=[-1,-1,-1],secours=['#05070d','#1a2030']){
   c.drawImage(cv,0,0,W,H);
 }
 ciel.q=1; // baisse avec la qualité générale si l'appareil n'arrive pas à suivre
-return{ciel};
+// Rend une matière dans une image à part, à la finesse voulue (pour ce qui ne bouge pas)
+function matiere(nom,w,h,p,vers){const g=gl&&programme(nom);if(!g)return false;cv.width=w;cv.height=h;const P=new Float32Array(8);p.forEach((v,i)=>P[i]=v);gl.viewport(0,0,w,h);gl.useProgram(g.P);gl.uniform2f(g.r,w,h);gl.uniform1f(g.t,0);gl.uniform1fv(g.p,P);gl.drawArrays(gl.TRIANGLES,0,3);vers.drawImage(cv,0,0);return true}
+return{ciel,matiere};
 })();
