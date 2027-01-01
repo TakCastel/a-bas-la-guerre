@@ -98,8 +98,8 @@ const PLANS={
 ouverture(){
   const S={a:1,b:.3,c:.3,d:.3},K=W=>W<1000?X('ouverture',['G:MESDEMOISELLES,','G:MESDAMES,','G:MESSIEURS,','G:MES CHERS CAMARADES,']):X('ouverture2',['B:MESDEMOISELLES,','B:MESDAMES,','B:MESSIEURS,','G:MES CHERS CAMARADES,']);
   const T=(W,H)=>H*(W<H?.46:.78);
-  return{S,c:['rose','rose'],zone:(W,H)=>[(H-T(W,H))/2,(H+T(W,H))/2],temps:[.04,.315,.555,.79,.97],cran:1,tl(t){const e='power3.inOut',o={duration:.16,ease:e};
-    t.to(S,{a:.3,b:1,...o},.1).to(S,{b:.3,c:1,...o},.35).to(S,{c:.3,d:1,...o},.59).to(S,{a:.5,b:.5,c:.5,d:.5,duration:.13,ease:e},.82)},
+  return{S,c:['rose','rose'],zone:(W,H)=>[(H-T(W,H))/2,(H+T(W,H))/2],temps:[.02,.26,.5,.74,.98],libre:1,tenue:.15,tl(t){const e='sine.inOut',o={duration:.24,ease:e};
+    t.to(S,{a:.3,b:1,...o},.02).to(S,{b:.3,c:1,...o},.26).to(S,{c:.3,d:1,...o},.5).to(S,{a:.5,b:.5,c:.5,d:.5,...o},.74)},
   dessine(c,W,H){fond(c,W,H,ROSE);c.fillStyle='#000';const m=marge(W),k=K(W),L=[S.a,S.b,S.c,S.d],t=T(W,H),g=t*.028,d=k.map(q=>desc(q)*.9),u=(t-3*g)/L.reduce((a,p,i)=>a+p*(1+d[i]),0);let y=(H-t)/2;
     L.forEach((p,i)=>{const h=u*p;mot(c,k[i],m,y,W-2*m,h);y+=h*(1+d[i])+g})}}
 },
@@ -107,7 +107,7 @@ ouverture(){
 rembobine(){
   const S={v:1921,n:0};let avant=1921,flou=0;
   const boite=(W,H)=>{const m=marge(W),g=W*.018,l=(W-2*m-3*g)/4;return[m,g,l,Math.min(H*.62,l*(W<H?1.75:1.6))]};
-  return{S,c:['rose','nuit'],zone:(W,H)=>{const h=boite(W,H)[3];return[(H-h)/2,(H+h)/2]},temps:[.04,.95],tenue:.3,tl(t){t.to(S,{v:1914,duration:.8,ease:'power1.inOut'},.07).to(S,{n:1,duration:.5,ease:'power1.inOut'},.36)},
+  return{S,c:['rose','nuit'],zone:(W,H)=>{const h=boite(W,H)[3];return[(H-h)/2,(H+h)/2]},temps:[.04,.95],libre:1,tenue:.2,tl(t){t.to(S,{v:1914,duration:.86,ease:'sine.inOut'},.05).to(S,{n:1,duration:.5,ease:'power1.inOut'},.36)},
   dessine(c,W,H){fond(c,W,H,ROSE);const[m,g,l,h]=boite(W,H),y=(H-h)/2;
     flou=mele(flou,borne(Math.abs(S.v-avant)*3),.3);avant=S.v;
     const f=S.v-Math.floor(S.v),v=Math.floor(S.v)+lisse(.22,.78,f),u=v-1910,un=u%10,di=u>=9&&u<=10?1+(u-9):u>10?2:1;
@@ -124,12 +124,12 @@ orage(el){
   const eclair=(n,W,H)=>{let p=[[K[n]*W,-10],[(K[n]+(hasard(n+9)-.5)*.3)*W,H*.5]];
     for(let d=0,a=H*.17;d<6;d++,a*=.55){const q=[p[0]];for(let i=1;i<p.length;i++){const A=p[i-1],Z=p[i];q.push([(A[0]+Z[0])/2+(hasard(n*99+d*31+i)-.5)*a*1.5,(A[1]+Z[1])/2+(hasard(n*57+d*17+i)-.5)*a*.4],Z)}p=q}return p};
   const affiche=(W,H)=>pile(X('orage',['B:C’EST LA','B:MOBILISATION !']),marge(W),W-2*marge(W),W<H?X('orage_h',[1.5,2]):X('orage_l',[1,1.7]),H*(W<H?.5:.8),H/2);
-  return{S,vivant:1,c:['nuit','blanc'],zone:(W,H)=>[0,affiche(W,H).bas],temps:[.13,.32,.51,.7,.96],cran:1,evts:[0,1,2,3].map(i=>[.035+.19*i,t=>t.fromTo(S,{['x'+i]:0},{['x'+i]:1,duration:1.5,ease:'none'})]),tl(t){t.to(S,{a:1,duration:.1,ease:'power2.in'},.8)},
+  return{S,vivant:1,c:['nuit','blanc'],zone:(W,H)=>[0,affiche(W,H).bas],temps:[.13,.32,.51,.7,.96],evts:[0,1,2,3].map(i=>[.035+.19*i,t=>t.fromTo(S,{['x'+i]:0},{['x'+i]:1,duration:1.5,ease:'none'})]),tl(t){t.to(S,{a:1,duration:.1,ease:'power2.in'},.8)},
   dessine(c,W,H,T){if(cle!==W+'x'+H){cle=W+'x'+H;B=[0,1,2,3].map(n=>eclair(n,W,H))}
     fond(c,W,H,NUIT);
     // l'éclair frappe en vrai temps : deux coups rapprochés, puis la lueur traîne
     const V=[S.x0,S.x1,S.x2,S.x3],coup=v=>v<=0||v>=1?0:v<.03?v/.03:v<.09?1-.7*(v-.03)/.06:v<.115?.3+.6*(v-.09)/.025:.9*Math.exp(-(v-.115)*5.5);let f=.13*Math.max(0,Math.sin(T*1.1)*Math.sin(T*.43+1))**7,fx=.5+.35*Math.sin(T*.3);V.forEach((v,i)=>{const q=coup(v);if(q>f){f=q;fx=K[i]}});
-    P.forEach((p,i)=>{const la=V[i]>.02,fini=i<3?V[i+1]>0:S.a>0;p.style.visibility=!fini&&(la||!i)?'visible':'hidden';p.style.opacity=la?1:.3});
+    P.forEach((p,i)=>{const la=V[i]>.02,fini=i<3?V[i+1]>0:S.a>0;p.style.visibility=!fini&&(la||!i)?'visible':'hidden';p.style.opacity=la?1:.3;p.style.transform=`translateY(${this.derive(i).toFixed(1)}px)`});
     if(f>.01){const r=c.createRadialGradient(fx*W,H*.2,0,fx*W,H*.2,Math.max(W,H)*.9);r.addColorStop(0,`rgba(168,190,255,${.66*f})`);r.addColorStop(1,'rgba(168,190,255,0)');c.fillStyle=r;c.fillRect(0,0,W,HT)}
     c.strokeStyle='rgba(190,205,240,.26)';c.lineWidth=1.2;c.beginPath();
     for(let i=0;i<W/9;i++){const y=(hasard(i)*HT+T*(900+500*hasard(i+7)))%(HT+60)-60,x=hasard(i+3)*W*1.1;c.moveTo(x,y);c.lineTo(x-5,y+34)}c.stroke();
@@ -152,7 +152,7 @@ tunnel(){
       const note=e-r/Math.min(W,H)*W*.02;if(note>best[2])best=[X,Y,note]}
     let clair=2;while(clair<W*.2&&[0,1,2,3,4,5,6,7,8,9,10,11].every(j=>dedans(best[0]+Math.cos(j*.5236)*clair,best[1]+Math.sin(j*.5236)*clair)))clair+=.5;
     return{L,o:best,max:Math.max(120,Math.hypot(W,HT)/clair*1.25)}};
-  return{S,c:['blanc','noir'],zone:(W,H)=>[lignes(G[0],W,H).haut,H*.3],temps:[.06,.298,.446,.594,.742],cran:1,tenue:.6,sortie:.5,mord:.24,tl(t){t.to(S,{z0:.53,duration:.1,ease:'none'},0).to(S,{z0:1,duration:.19,ease:'power2.in'},.1);[1,2,3,4].forEach(i=>t.to(S,{['z'+i]:1,duration:.3,ease:'slow(0.38,0.86,false)'},i*.148))},
+  return{S,c:['blanc','noir'],zone:(W,H)=>[lignes(G[0],W,H).haut,H*.3],cran:1,temps:[.06,.298,.446,.594,.742],tenue:.6,sortie:.5,mord:.24,tl(t){t.to(S,{z0:.53,duration:.1,ease:'none'},0).to(S,{z0:1,duration:.19,ease:'power2.in'},.1);[1,2,3,4].forEach(i=>t.to(S,{['z'+i]:1,duration:.3,ease:'slow(0.38,0.86,false)'},i*.148))},
   dessine(c,W,H){if(cle!==W+'x'+H){cle=W+'x'+H;B=G.map(g=>bloc(c,g,W,H))}
     fond(c,W,H,'#fff');c.globalCompositeOperation='difference';c.fillStyle='#fff';
     B.forEach((b,i)=>{const z=S['z'+i];if(z<=0)return;const e=Math.exp(mele(-Math.log(b.max),Math.log(b.max),z));
@@ -164,9 +164,9 @@ tunnel(){
 front(el){
   const S={o:0,l:-.05,k:0,fl:0},P=$('.eclairs p',el),K=X('front','B:LE FRONT.');
   const g=(W,H)=>{const m=marge(W),w=W-2*m,h=Math.min(H*(W<H?.16:.3),nat(K,w)*(W<H?2:1));return{m,w,h,y:H*.66}};
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.17,H*.76],temps:[.1,.34,.57,.88],tenue:.6,cran:1,evts:[[.71,t=>t.fromTo(S,{k:0},{k:1,duration:1.15,ease:'power3.out'},0).fromTo(S,{fl:0},{fl:1,duration:.16,ease:'power2.in'},0).to(S,{fl:0,duration:1.5,ease:'power2.out'},.16)]],tl(t){t.to(S,{o:1,duration:.1,ease:'sine.out'},.03).to(S,{l:1.32,duration:.42,ease:'none'},.05)
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.17,H*.76],temps:[.1,.34,.57,.88],tenue:.6,evts:[[.71,t=>t.fromTo(S,{k:0},{k:1,duration:1.15,ease:'power3.out'},0).fromTo(S,{fl:0},{fl:1,duration:.16,ease:'power2.in'},0).to(S,{fl:0,duration:1.5,ease:'power2.out'},.16)]],tl(t){t.to(S,{o:1,duration:.1,ease:'sine.out'},.03).to(S,{l:1.32,duration:.42,ease:'none'},.05)
     .fromTo(P[0],{autoAlpha:.35},{autoAlpha:1,duration:.05,ease:'none'},.03).to(P[0],{autoAlpha:0,duration:.03,ease:'none'},.43).fromTo(P[1],{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.47)},
-  dessine(c,W,H,T){const{m,w,h,y}=g(W,H),L=[];
+  dessine(c,W,H,T){const{m,w,h,y}=g(W,H),L=[];P.forEach((p,i)=>p.style.transform=`translateY(${this.derive(i*2).toFixed(1)}px)`);
     for(let i=0;i<8;i++){const x=(i+.5)/8+(hasard(i+20)-.5)*.07,vu=lisse(x-.02,x+.1,S.l);if(vu<=0)continue;const ph=(T*(.2+.17*hasard(i+31))+hasard(i+5))%1,a=ph<.04?ph/.04:Math.exp(-(ph-.04)*5.5);L.push([x,y/HT-.004,vu*(.1+.62*a*(.45+.55*hasard(i+Math.floor(T*.2)))),.075+.05*hasard(i+2)])}
     AMB.ciel(c,'nuit',W,HT,T,[y/HT,1,.9,S.l,0,0,.18,S.o*(1+.85*S.fl)],L);
     // étincelles et fusées lointaines qui montent derrière la crête
@@ -180,7 +180,7 @@ obus(el){
   const S={w:1,a0:0,a1:0,a2:0,a3:0},P=$('.eclairs p',el),B=X('obus',[['G:SOUS LES','B:BOMBARDEMENTS','G:CONTINUELS'],['B:DE TORPILLES'],['G:ET D’ENGINS','B:DE TOUS','B:CALIBRES,'],['G:VENANT DE','B:TOUTES','G:LES DIRECTIONS,']]).map((K,i)=>({K,x:[.3,.68,.42,.5][i]})),D=[.065,.28,.48,.69];
   const texte=(i,W,H)=>{const w=(W-2*marge(W))*(W<H?.94:.72);return pile(B[i].K,(W-w)/2,w,B[i].K.map(k=>W<H?(k[0]==='B'?1.6:.78):(k[0]==='B'?1:.6)),H*(W<H?.42:.58),H*.4)};
   const lueur=a=>a<=0?0:a<.03?a/.03:Math.exp(-(a-.03)*3)*.82+.18;
-  return{S,vivant:1,c:['neige','noir'],zone:(W,H)=>[0,H*.78],temps:[.02,.175,.385,.58,.88],cran:1,evts:D.map((d,i)=>[d,t=>{t.fromTo(S,{['a'+i]:0},{['a'+i]:1,duration:i>2?3:2.5,ease:'none'},0);if(!i)t.fromTo(S,{w:1},{w:0,duration:.4,ease:'power2.out'},0).fromTo(P[0],{autoAlpha:1},{autoAlpha:0,duration:.02},0)}]),tl(t){},
+  return{S,vivant:1,c:['neige','noir'],zone:(W,H)=>[0,H*.78],temps:[.02,.175,.385,.58,.88],evts:D.map((d,i)=>[d,t=>{t.fromTo(S,{['a'+i]:0},{['a'+i]:1,duration:i>2?3:2.5,ease:'none'},0);if(!i)t.fromTo(S,{w:1},{w:0,duration:.4,ease:'power2.out'},0).fromTo(P[0],{autoAlpha:1},{autoAlpha:0,duration:.02},0)}]),tl(t){},
   dessine(c,W,H,T){
     if(S.a0<=0){fond(c,W,H,NEIGE);return}
     let i=3;while(i&&S['a'+i]<=0)i--;const a=S['a'+i],hz=H*.74/HT,b=B[i],s=W/HT;
@@ -189,7 +189,7 @@ obus(el){
     c.save();c.translate(W/2,HT/2);c.scale(1.13,1.13);c.translate(-W/2,-HT/2);AMB.ciel(c,'nuit',W,HT,T,[hz,1,1.9,-1,.05,.6,.7,1],F.concat([0,1,2].map(i=>{const q=(T*(.16+.09*i)+hasard(i+3))%1;return[.15+.35*i+.1*hasard(Math.floor(T*(.16+.09*i))+i),hz-.01,.3*(q<.05?q/.05:Math.exp(-(q-.05)*6)),.07]})),G);
     c.fillStyle='#000';crete(c,W,hz*HT+H*.015,H*.022,9+i,HT+5);piquets(c,W,hz*HT+H*.02,H*.06,4,30+i);c.restore();
     // la phrase, éclairée depuis l'explosion
-    const vu=lisse(0,.015,a),z=1+.09*Math.exp(-a*20);c.save();c.globalAlpha=vu;c.translate(W/2,H*.4);c.scale(z,z);c.translate(-W/2,-H*.4);
+    const vu=lisse(0,.015,a),z=1+.09*Math.exp(-a*20);c.save();c.globalAlpha=vu;c.translate(W/2,H*.4+this.derive(i+1));c.scale(z,z);c.translate(-W/2,-H*.4);
     lumiere(c,W,HT,texte(i,W,H).L,q=>{const g=q.createRadialGradient(b.x*W,hz*HT,0,b.x*W,hz*HT,H*.95),f=Math.min(1,I);g.addColorStop(0,ton([228,190,150],[255,244,214],f));g.addColorStop(.45,ton([196,160,126],[255,206,132],f));g.addColorStop(1,ton([150,122,98],[246,150,70],f));return g});c.restore();
     // la terre qui vole : des mottes, dont quelques-unes viennent vers nous
     F.forEach((f,k)=>{const q=k?G[k]:a;if(q<=0||q>=1)return;const X0=f[0]*W,Y0=hz*HT;for(let j=0;j<62;j++){const r=hasard(j+i*70+k*13),u=hasard(j*3+i+k),v=(.45+r*1.15)*H,an=(u-.5)*2.1,X=X0+Math.sin(an)*v*q*1.05,Y=Y0-Math.cos(an)*v*q*1.9+H*1.75*q*q;if(Y>Y0+H*.1)continue;const t=(1.5+r*r*W*.012+r*3)*(j%3?1:1.5);c.save();c.translate(X,Y);c.rotate(q*(r-.5)*26+j);c.scale(t,t);c.fillStyle=ton([14,10,7],[70,40,18],f[2]*hasard(j+2));c.fill(MOTTES[j%6]);c.restore()}
@@ -202,7 +202,7 @@ gaz(el){
   const S={o:0,g:0,v:0,m:0,h:0,t0:0,t1:0,t2:0,t3:0,b:0,f:0},K=X('gaz',['G:CES HEURES ENTIÈRES','B:PASSÉES AVEC','B:LE MASQUE','G:SUR LE NEZ,']);
   const verres=(W,H)=>W<H?{R:W*.365,d:W*.165,z:1.17,y:H*.47}:{R:H*.41,d:H*.33,z:1,y:H*.48};
   const texte=(W,H)=>{const{R,d,z,y}=verres(W,H),w=W<H?W*.74:R*2.35;return pile(K,(W-w)/2,w,W<H?[.98,1.5,1.7,.78]:[.8,.95,1.05,.58],R*z*1.3,y)};
-  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,1,1,1],cran:1,sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.62,ease:'power3.inOut'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.5,ease:'sine.inOut'},.08).to(S,{h:1,duration:.72,ease:'none'},.08).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.34,ease:'sine.out'},.36);
+  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,1,1,1],sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.62,ease:'power3.inOut'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.5,ease:'sine.inOut'},.08).to(S,{h:1,duration:.72,ease:'none'},.08).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.34,ease:'sine.out'},.36);
       [0,1,2,3].forEach(i=>t.to(S,{['t'+i]:1,duration:.09,ease:'sine.out'},.36+i*.1));t.to(S,{f:1,duration:.16,ease:'sine.inOut'},.84)},
   dessine(c,W,H,T){const{R,d,z,y}=verres(W,H),re=(.5-.5*Math.cos(T*1.9))**1.4;
     if(S.o<=0){fond(c,W,H,'#000');return}if(S.f>=1){fond(c,W,H,GAZ);return}
@@ -335,7 +335,7 @@ memes(){
   const S={n:0,r:0,c:0},cle=P=>P?X('memes_h','G:TOUJOURS LES MÊMES'):X('memes_l','B:TOUJOURS LES MÊMES'),DEB=X('memes_debut','G:« CE SONT'),LD=X('memes_w',[.5,.26]);
   const fin=(W,H)=>pile(X('memes_fin',['G:QUI SE FONT','B:TUER »']),marge(W),W-2*marge(W),W<H?[1.1,1.75]:[.9,1.15],H*(W<H?.5:.8),H/2);
   const mur=(W,H)=>{const m=marge(W),w=W-2*m,P=W<H,w0=w*LD[P?0:1],h0=nat(DEB,w0)*1.05,h=nat(cle(P),w)*(P?1.1:1),pas=h*(1+acc(cle(P))*1.25),g=h*(P?.5:.42),N=Math.min(6,Math.floor((H*.88-h0-g-h)/pas));return{m,w,P,w0,h0,h,pas,N,y:(H-h0-g-h-pas*N)/2,y0:(H-h0-g-h-pas*N)/2+h0+g}};
-  return{S,vivant:1,c:['rose','noir'],zone:(W,H)=>[mur(W,H).y,fin(W,H).bas],temps:[.05,.46,.69,.88],pas:[1,.9,1],cran:1,tl(t){t.to(S,{n:1,duration:.36,ease:'power2.out'},.09).to(S,{r:1,duration:.22,ease:'none'},.46).to(S,{c:1,duration:.001},.76)},
+  return{S,vivant:1,c:['rose','noir'],zone:(W,H)=>[mur(W,H).y,fin(W,H).bas],temps:[.05,.46,.69,.88],pas:[1,.9,1],tl(t){t.to(S,{n:1,duration:.36,ease:'power2.out'},.09).to(S,{r:1,duration:.22,ease:'none'},.46).to(S,{c:1,duration:.001},.76)},
   dessine(c,W,H,T){
     if(S.c>.5){fond(c,W,H,'#000');c.fillStyle=ROSE;for(const l of fin(W,H).L)mot(c,...l);return}
     const{m,w,P,w0,h0,h,pas,N,y,y0}=mur(W,H),K=cle(P);fond(c,W,H,ROSE);c.fillStyle='#000';mot(c,DEB,m,y,w0,h0);
@@ -356,7 +356,7 @@ poussiere(el){
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.9,1.9,1.2,2]:[1.1,1.1,1,1.1],H*(W<H?.5:.82),H/2);
   const prepare=(W,H)=>{const o=document.createElement('canvas'),q=o.getContext('2d',{willReadFrequently:true});
     R=texte(W,H).L.map(([k,x0,y0,w,h])=>{const dy=h*.35,s=Math.max(2.4,Math.sqrt(W*h/9000));o.width=W;o.height=Math.ceil(h*1.7);mot(q,k,x0,dy,w,h);const d=q.getImageData(0,0,W,o.height).data,P=[];for(let y=s/2;y<o.height;y+=s)for(let x=s/2;x<W;x+=s)if(d[(Math.floor(y)*W+Math.floor(x))*4+3]>120)P.push(x,y-dy,Math.random(),Math.random());return{k,x:x0,y:y0,w,h,P,s}})};
-  return{S,vivant:1,c:['vert2','vert2'],zone:(W,H)=>[texte(W,H).haut,H/2+30],temps:[.05,.22,.42,.62,.9],pas:[1,.9,.9,1.2],cran:1,evts:[0,1,2,3].map(i=>[.13+.2*i,t=>{t.fromTo(S,{['p'+i]:0},{['p'+i]:1,duration:2.1,ease:'power1.in'},0);if(i>2)t.fromTo(seul,{autoAlpha:0},{autoAlpha:1,duration:.8,ease:'none'},1.7)}]),tl(t){},
+  return{S,vivant:1,c:['vert2','vert2'],zone:(W,H)=>[texte(W,H).haut,H/2+30],temps:[.05,.22,.42,.62,.9],pas:[1,.9,.9,1.2],evts:[0,1,2,3].map(i=>[.13+.2*i,t=>{t.fromTo(S,{['p'+i]:0},{['p'+i]:1,duration:2.1,ease:'power1.in'},0);if(i>2)t.fromTo(seul,{autoAlpha:0},{autoAlpha:1,duration:.8,ease:'none'},1.7)}]),tl(t){},
   dessine(c,W,H,T){W=Math.round(W);if(cle!==W+'x'+H){cle=W+'x'+H;prepare(W,H)}
     fond(c,W,H,VERT);c.fillStyle='#000';R.forEach((r,i)=>{const p=S['p'+i];if(p>=1)return;if(p<=0){mot(c,r.k,r.x,r.y,r.w,r.h);return}
       const A=r.P,s=r.s+.6;for(let j=0;j<A.length;j+=4){const a=borne(p*1.7-(1-A[j]/W)*.6-A[j+3]*.1);if(a>=1)continue;const e=a*a,z=s*(1-a*.85);c.fillRect(A[j]+e*W*(.3+.75*A[j+2])-s/2,r.y+A[j+1]-e*H*(.04+.3*A[j+3])+Math.sin(A[j+2]*20+T*2+a*5)*e*26-s/2,z,z)}})}}
@@ -392,7 +392,7 @@ noms(el){
     TA=N.map(([a])=>{me.font=police(700,100);return Math.min((W-2*marge(W))/me.measureText(a).width*100,W<H?H*.115:H*.21)});
     const d=D2();M={d,h:Math.round(HT*.75),u:Math.max(300,Math.min(W,820))*d,L:[]};M.nb=Math.ceil(((n-1)*D(W,H)+HT*1.05)/M.h);LI={d,fait:0};for(const e of['clair','noir']){const o=document.createElement('canvas');o.width=Math.round(W*d);o.height=Math.round(H*d);LI[e]=o.getContext('2d');LI[e].scale(d,d)}
     taches=[()=>dalle(0,W),()=>nom(0,W,H),()=>nom(1,W,H),()=>dalle(1,W),()=>nom(2,W,H)];for(let i=2;i<M.nb;i++)taches.push(()=>dalle(i,W));for(let i=0;i<n;i++)taches.push(()=>ligne(i,W,H))};
-  return{S,vivant:1,c:['gris','gris'],zone:(W,H)=>[H*.36,H*.93],temps:[...N.map((_,i)=>.07+.74*i/(n-1)),.93],pas:N.map((_,i)=>i===n-1?2.2:1),tenue:.93,cran:1,
+  return{S,vivant:1,c:['gris','gris'],zone:(W,H)=>[H*.36,H*.93],cran:1,temps:[...N.map((_,i)=>.07+.74*i/(n-1)),.93],pas:N.map((_,i)=>i===n-1?2.2:1),tenue:.93,
   // appelé à chaque image quand la scène approche : une seule tâche à la fois
   prepare(W,H){if(!pol)return;mesurer(W,H);const t=taches.shift();if(t)t()},
   tl(t){t.to(S,{g:0,duration:.055,ease:'sine.inOut'},.008).to(S,{i:n-1,duration:.74,ease:'none'},.07).to(S,{z:1,duration:.09,ease:'none'},.83).to(S,{g:1,duration:.05,ease:'sine.inOut'},.95)},
@@ -414,12 +414,12 @@ noms(el){
 gorge(){
   const S={j:-.19,n:0,k:0,m:0,s:0,l:0,mo:0,ou:0};let trait,cle='';
   const texte=(k,W,H)=>pile(k?X('gorge2',['B:AUX PROFITEURS','G:DE LA GUERRE']):X('gorge1',['B:FAIRE RENDRE','B:GORGE']),marge(W),W-2*marge(W),W<H?(k?X('gorge_h',[1.9,1.35]):[1.9,1.9]):(k?X('gorge_l',[1.2,.8]):[1.05,.85]),H*(W<H?.42:.56),H/2);
-  return{S,vivant:1,c:['orange','orange'],zone:(W,H)=>[texte(0,W,H).haut,texte(1,W,H).bas],temps:[.3,.58,.79,.99],pas:[1,.9,1.1],cran:1,evts:[[.46,t=>t.fromTo(S,{mo:0},{mo:1,duration:.14,ease:'power3.in'},0).fromTo(S,{s:0},{s:1,duration:.001},.13).to(S,{s:0,duration:.55,ease:'power1.out'},.14)],[.68,t=>t.fromTo(S,{ou:0},{ou:1,duration:.34,ease:'back.out(1.5)'},0).fromTo(S,{m:0},{m:1,duration:2.9,ease:'none'},.04)]],tl(t){t.to(S,{n:1,duration:.15,ease:'sine.inOut'},.14).to(S,{j:.115,duration:.15,ease:'power2.out'},.14).to(S,{j:.06,duration:.14,ease:'sine.inOut'},.3).to(S,{l:1,duration:.13,ease:'sine.in'},.5).set(S,{k:1},.56).to(S,{j:-.19,duration:.1,ease:'power2.in'},.85).to(S,{n:0,l:0,duration:.13,ease:'sine.inOut'},.85)},
+  return{S,vivant:1,c:['orange','orange'],zone:(W,H)=>[texte(0,W,H).haut,texte(1,W,H).bas],temps:[.3,.58,.79,.99],pas:[1,.9,1.1],evts:[[.46,t=>t.fromTo(S,{mo:0},{mo:1,duration:.14,ease:'power3.in'},0).fromTo(S,{s:0},{s:1,duration:.001},.13).to(S,{s:0,duration:.55,ease:'power1.out'},.14)],[.68,t=>t.fromTo(S,{ou:0},{ou:1,duration:.34,ease:'back.out(1.5)'},0).fromTo(S,{m:0},{m:1,duration:2.9,ease:'none'},.04)]],tl(t){t.to(S,{n:1,duration:.15,ease:'sine.inOut'},.14).to(S,{j:.115,duration:.15,ease:'power2.out'},.14).to(S,{j:.06,duration:.14,ease:'sine.inOut'},.3).to(S,{l:1,duration:.13,ease:'sine.in'},.5).set(S,{k:1},.56).to(S,{j:-.19,duration:.1,ease:'power2.in'},.85).to(S,{n:0,l:0,duration:.13,ease:'sine.inOut'},.85)},
   dessine(c,W,H,T){const jj=mele(S.j,.5,S.mo*(1-S.ou)),P=W<H,cl=W+'x'+H;if(cle!==cl){cle=cl;trait=crocs(W,H)}
     fond(c,W,H,ORANGE);c.save();if(S.s>0)c.translate(Math.sin(S.s*61)*S.s**2*W*.02,Math.cos(S.s*47)*S.s**2*H*.018);
     // la gorge : la lumière se resserre au fond
     if(S.n>0){const g=c.createRadialGradient(0,0,.06,0,0,1);g.addColorStop(0,'rgba(255,150,60,0)');g.addColorStop(.42,`rgba(214,72,14,${.5*S.n})`);g.addColorStop(.72,`rgba(84,14,4,${.94*S.n})`);g.addColorStop(1,`rgba(10,1,0,${S.n})`);c.save();c.translate(W/2,H/2);c.scale(Math.max(W*(P?1.15:.74),H*.3),H*(P?.6:.68));c.fillStyle=g;c.fillRect(-4,-4,8,8);c.restore()}
-    const b=texte(S.k,W,H),J=H*Math.max(0,jj),z=borne((H-2*J-H*.012)/b.t,.01,1),serre=1-z;c.fillStyle='#000';if(jj<.495)for(const[k,x,y,w,h]of b.L)mot(c,k,x-w*.02*serre,H/2+(y-H/2)*z,w*(1+.04*serre),h*z);
+    const b=texte(S.k,W,H),J=H*Math.max(0,jj),z=borne((H-2*J-H*.012)/b.t,.01,1),serre=1-z;c.fillStyle='#000';if(jj<.495)for(const[k,x,y,w,h]of b.L)mot(c,k,x-w*.02*serre,H/2+(y-H/2)*z+this.derive(S.k?2:0)*.6*(1-serre),w*(1+.04*serre),h*z);
     const or=(n0,n1)=>{for(let i=n0;i<n1;i++){const a=S.m*1.45-hasard(i)*.5;if(a<=0||a>1.15)continue;const v=hasard(i+7),an=(hasard(i+5)-.5)*2.5,pr=i%5===0,z=pr?.5+a*a*3.1:.55+a*.75,X=W/2+(hasard(i+3)-.5)*W*.62+Math.sin(an)*a*W*(P?.75:.6),Y=H/2-Math.cos(an)*a*H*(.55+.6*v)*(pr?.6:1)+a*a*H*(1.15+(pr?.2:.35));if(Y>HT+90)continue;vole(c,'or',X,Y,(P?W*.044:W*.019)*z*(.8+.4*v),a*(9+9*v)+i,(hasard(i+9)-.5)*a*5)}};
     if(S.m>0&&S.m<1)or(0,46);
     // les crocs du haut et du bas, noirs, avec la lueur de la gorge sur leur bord
@@ -439,7 +439,7 @@ abas(){
   const S={f:0,q:0,s:0,e:0,k:0,a:0,b:0,c:0},K=X('abas',['B:À BAS','B:LA GUERRE !','G:VIVE LA FRANCE,','G:VIVE LA RÉPUBLIQUE','G:ET VIVE L’HUMANITÉ.']);
   const fin=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.6,1.7,1.15,1.1,1.1]:[1,1,.9,.9,.9],H*(W<H?.56:.76),H*(W<H?.5:.54));
   const debut=(W,H)=>H*(W<H?.21:.52);
-  return{S,c:['jaune','jaune'],zone:(W,H)=>{const b=fin(W,H).bas;return[b-debut(W,H),b]},temps:[.1,.4,.69,.78,.93],pas:[1,1,.75,.8],cran:1,evts:[[.2,t=>t.fromTo(S,{f:0},{f:1,duration:.44,ease:'power3.in'},0).fromTo(S,{q:0},{q:1,duration:.06,ease:'power2.out'},.44).to(S,{q:0,duration:.75,ease:'elastic.out(1.1,.35)'},.5).fromTo(S,{s:0},{s:1,duration:.001},.44).to(S,{s:0,duration:.6,ease:'power1.out'},.45).fromTo(S,{e:0},{e:1,duration:1.1,ease:'power2.out'},.44)]],tl(t){t.to(S,{k:1,duration:.12,ease:'power3.inOut'},.5);['a','b','c'].forEach((k,i)=>t.to(S,{[k]:1,duration:.08,ease:'back.out(1.6)'},.6+i*.09))},
+  return{S,c:['jaune','jaune'],zone:(W,H)=>{const b=fin(W,H).bas;return[b-debut(W,H),b]},temps:[.1,.4,.69,.78,.93],pas:[.75,.9,.75,.8],evts:[[.2,t=>t.fromTo(S,{f:0},{f:1,duration:.44,ease:'power3.in'},0).fromTo(S,{q:0},{q:1,duration:.06,ease:'power2.out'},.44).to(S,{q:0,duration:.75,ease:'elastic.out(1.1,.35)'},.5).fromTo(S,{s:0},{s:1,duration:.001},.44).to(S,{s:0,duration:.6,ease:'power1.out'},.45).fromTo(S,{e:0},{e:1,duration:1.1,ease:'power2.out'},.44)]],tl(t){t.to(S,{k:1,duration:.12,ease:'power3.inOut'},.5);['a','b','c'].forEach((k,i)=>t.to(S,{[k]:1,duration:.08,ease:'back.out(1.6)'},.6+i*.09))},
   dessine(c,W,H){fond(c,W,H,JAUNE);c.save();if(S.f>=1&&S.s>0)c.translate(Math.sin(S.s*47)*S.s*W*.012,Math.cos(S.s*39)*S.s*H*.018);c.fillStyle='#000';
     const F=fin(W,H),bas=F.bas,P=W<H,m=marge(W),w=W-2*m,g=H*(P?.02:.032),plat=H*(P?.032:.05),hA=P?nat(K[0],w)*2:H*.52;
     const fA=mele(-H*.03,bas-plat-g,S.f),hq=hA*(1-S.q*.16),yG=Math.max(bas-debut(W,H),fA+g),t=S.k,large=1+.05*S.q,[A,G,...V]=F.L;
@@ -466,8 +466,8 @@ function placer(){
 function rythmer(){for(const A of A1){const P=A.P,tm=P.temps,u=+A.el.dataset.pas/100,av=borne(-parseFloat(A.el.style.marginTop||0)/A.H+.07,.24,.5),pas=i=>u*(Array.isArray(P.pas)?P.pas[i]:1),X=[0,av];for(let i=0;i<tm.length-1;i++)X.push(X[X.length-1]+pas(i));X.push(X[X.length-1]+(P.sortie||.26));
   A.X0=X;A.Y0=[0,...tm,1];A.L=X[X.length-1];A.el.style.height=A.HT+A.X+(A.L-(P.mord||0))*A.H+'px' /* mord : le texte suivant commence à monter avant la fin de la scène, pour ne pas laisser d'écran vide */}}
 function lecture(A,p){const X=A.X0,Y=A.Y0,x=p*A.L,n=X.length-1;let i=0;while(i<n-1&&x>X[i+1])i++;const u=borne((x-X[i])/(X[i+1]-X[i])),t=A.P.tenue??.8,l=u*u*u*(u*(u*6-15)+10),v=i===0?1-(1-u)**2:i===n-1?u*u:l;return mele(Y[i],Y[i+1],mele(u,v,i===0||i===n-1?.7:t))}
-// Si on s'arrête pile entre deux phrases, la page glisse doucement jusqu'à la plus proche
-function cran(A,v,sens){const X=A.X0,x=v*A.L;for(let i=1;i<X.length-2;i++)if(x>X[i]&&x<X[i+1]){const u=(x-X[i])/(X[i+1]-X[i]);if(u<.22||u>.78)return v;return(u>(sens>0?.36:.64)?X[i+1]:X[i])/A.L}return v}
+// La page suit le doigt et ne part pas toute seule. Exception : « c'est la guerre » et les noms, où un arrêt pile entre deux mots est illisible. Elle glisse alors de quelques dizaines de pixels.
+function cran(A,v,sens){const X=A.X0,x=v*A.L;for(let i=1;i<X.length-2;i++)if(x>X[i]&&x<X[i+1]){const d=X[i+1]-X[i],u=(x-X[i])/d;if(u<.3||u>.7)return v;return(X[i]+d*(u>(sens>0?.42:.58)?.8:.2))/A.L}return v}
 const preparer=()=>{placer();rythmer()};preparer();ScrollTrigger.addEventListener('refreshInit',preparer);
 A1.forEach(A=>{const{el,P,cv,c}=A;A.p=0;A.t=0;A.neuf=1;
   A.mesure=()=>{A.dernier='';A.q=Q;if(!cv)return;const d=Math.min(devicePixelRatio||1,A.W<700?2:1.75)*Q;cv.width=Math.round(A.W*d);cv.height=Math.round(A.HT*d);c.setTransform(d,0,0,d,0,0)};
@@ -475,16 +475,18 @@ A1.forEach(A=>{const{el,P,cv,c}=A;A.p=0;A.t=0;A.neuf=1;
   A.vide=()=>{if(cv&&cv.width>1){cv.width=cv.height=1;A.q=-1;A.dernier=''}};
   const tl=A.tl=gsap.timeline({paused:true});P.tl(tl);tl.to({},{duration:.0001},.9999);
   A.evts=(P.evts||[]).map(([t,f])=>{const r=gsap.timeline({paused:true});f(r);r.progress(1).progress(0);return{t,r,la:0}});
-  ScrollTrigger.create({trigger:el,start:'top top',end:()=>'+='+Math.max(1,A.L*A.H),onUpdate:s=>A.p=s.progress,onRefresh:s=>A.p=s.progress,...(P.cran?{snap:{snapTo:(v,s)=>cran(A,v,s?.direction||1),duration:{min:.25,max:.5},delay:.12,ease:'power1.inOut',inertia:false}}:{})});
+  ScrollTrigger.create({trigger:el,start:'top top',end:()=>'+='+Math.max(1,A.L*A.H),onUpdate:s=>A.p=s.progress,onRefresh:s=>A.p=s.progress,...(P.cran?{snap:{snapTo:(v,s)=>cran(A,v,s?.direction||1),duration:{min:.3,max:.5},delay:.16,ease:'power1.inOut',inertia:false}}:{})});
   const actif=o=>{if(o&&!actifs.has(A)){A.neuf=1;if(A.q!==Q)A.mesure();actifs.add(A)}else if(!o){actifs.delete(A);A.vide()}};
   if(P.prepare)ScrollTrigger.create({trigger:el,start:'top bottom+=600%',end:'bottom top',onToggle:s=>s.isActive?proches.add(A):proches.delete(A),onRefresh:s=>s.isActive?proches.add(A):proches.delete(A)});
   ScrollTrigger.create({trigger:el,start:'top bottom+=10%',end:'bottom top-=10%',onToggle:s=>actif(s.isActive),onRefresh:s=>{if(actifs.has(A))A.mesure();actif(s.isActive)}});
 });
 // Avance la scène vers l'endroit où l'on est rendu, avec un peu d'inertie, et déclenche ce qui se joue en vrai temps
-// Un grand coup de pouce fait défiler les phrases à peu près une par une, 0,45 s chacune. Si l'animation a plus d'une phrase de retard, elle accélère pour rattraper.
-const VITE=.45;
-function avancer(A,dt){const but=lecture(A,A.p);let d=(but-A.t)*(1-Math.exp(-dt/.13));
-  if(A.p>0&&A.p<1&&A.P.cran){const Y=A.Y0;let i=0;while(i<Y.length-2&&A.t>=Y[i+1]-(d<0?1e-6:-1e-6))i++;const m=Math.max(Y[i+1]-Y[i],Math.abs(but-A.t))/VITE*dt;d=borne(d,-m,m)}
+// Un grand coup de pouce fait défiler les phrases à peu près une par une, 0,3 s chacune au moins. Si l'animation a plus d'une phrase de retard, elle accélère pour rattraper.
+const VITE=.3;
+function avancer(A,dt){const but=lecture(A,A.p),x=A.p*A.L;
+  A.P.derive=k=>{const X=A.X0,d=(x-X[k+1])/(k+3<X.length?X[k+2]-X[k+1]:X[k+1]-X[k]);return-borne(d,k?-.7:0,k+3<X.length?.7:0)*A.H*.075};
+  let d=(but-A.t)*(1-Math.exp(-dt/.09));
+  if(A.p>0&&A.p<1&&!A.P.libre){const Y=A.Y0;let i=0;while(i<Y.length-2&&A.t>=Y[i+1]-(d<0?1e-6:-1e-6))i++;const m=Math.max(Y[i+1]-Y[i],Math.abs(but-A.t))/VITE*dt;d=borne(d,-m,m)}
   A.t=A.neuf||Math.abs(but-A.t)<.0002?but:A.t+d;A.tl.time(A.t);
   const passes=A.evts.filter(e=>A.t>=e.t&&!e.la);passes.forEach((e,i)=>{e.la=1;if(A.neuf||i<passes.length-1)e.r.pause().progress(1);else e.r.timeScale(1).play(0)});
   for(const e of A.evts)if(e.la&&A.t<e.t-.004){e.la=0;if(A.neuf)e.r.pause().progress(0);else e.r.timeScale(3.5).reverse()}A.neuf=0}
