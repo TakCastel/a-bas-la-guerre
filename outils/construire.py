@@ -116,7 +116,7 @@ ANS=list(P)
 RES={1919:'Il rentre et trouve sa ferme vidée',1921:'Son discours devant le monument aux morts',1925:'Il perd les élections et répond dans le journal',1927:'Les moutons, les bois et les pommiers',1931:'Il retourne sur le champ de bataille',1932:'Son discours à l’enterrement d’un ami politique',1937:'Une année dans son agenda',1938:'Il loue la ferme et vend ses bêtes',1939:'La guerre recommence'}
 def nav(ici=None):return '<nav class="ans" aria-label="Années">'+''.join(f'<a href="{a}.html" style="--p:var(--{P[a][0]})"'+(' aria-current="page"' if a==ici else '')+f'>{a}</a>' for a in ANS)+'</nav>'
 def page(f,titre,corps,theme,cls='',scripts=''):
-    d='« À bas la guerre ! Vive la France, vive la République et vive l’Humanité. »'
+    an=f[:4] if f[:4].isdigit() else None;d=RES[int(an)]+'. Les textes d’Alcide Déglisière, paysan et ancien combattant des Ardennes.' if an else 'La vie d’Alcide Déglisière entre les deux guerres, avec ses discours, ses lettres et ses agendas.';im=f'partage-{an or "fr"}.jpg'
     open(f,'w').write(f'''<!doctype html>
 <html lang="fr">
 <head>
@@ -127,7 +127,7 @@ def page(f,titre,corps,theme,cls='',scripts=''):
 <meta name="theme-color" content="{theme}">
 <meta property="og:type" content="book"><meta property="og:title" content="{titre}"><meta property="og:description" content="{d}">
 <meta property="og:url" content="https://takcastel.github.io/a-bas-la-guerre/{'' if f=='index.html' else f}">
-<meta property="og:image" content="https://takcastel.github.io/a-bas-la-guerre/img/partage-fr.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="À bas la guerre ! Alcide Déglisière, 1919-1939">
+<meta property="og:image" content="https://takcastel.github.io/a-bas-la-guerre/img/{im}?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{titre}">
 <meta property="og:site_name" content="À bas la guerre !"><meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
