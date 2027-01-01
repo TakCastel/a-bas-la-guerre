@@ -27,24 +27,24 @@ G:QUE LA VICTOIRE|B:EST VENUE|G:DÉLIVRER NOS|B:CHAUMIÈRES,
 G:CENTIMES|G:FRANCS|B:3|B:SOU|B:SOUS|G:SOIT 22 FRANCS 80.'''
 # La version anglaise : les mots de chaque scène (les noms sont ceux de la fonction X dans clip1921.js)
 SCENES_EN=dict(
- ouverture=['G:YOUNG LADIES,','G:LADIES,','G:GENTLEMEN,','G:MY DEAR COMRADES,'],ouverture2=['B:YOUNG LADIES,','B:LADIES,','B:GENTLEMEN,','G:MY DEAR COMRADES,'],
- orage=['B:IT IS','B:MOBILISATION!'],orage_h=[.7,2.4],orage_l=[.42,1.7],
+ ouverture=['G:LADIES','G:AND GENTLEMEN,','G:MY DEAR','G:COMRADES,'],ouverture2=['B:LADIES','B:AND GENTLEMEN,','B:MY DEAR','B:COMRADES,'],
+ orage=['B:MOBILISATION','B:IS ORDERED!'],orage_h=[1.9,1.7],orage_l=[1.3,1.1],
  tunnel=[['B:IT IS','B:WAR,'],['B:IT IS','B:MADNESS,'],['B:IT IS','B:BARBARISM'],['G:TAKING HOLD'],['B:ONCE MORE.']],
  tunnel_t=.55,
  front='B:THE FRONT.',
  obus=[['G:UNDER CONSTANT','B:BOMBARDMENT'],['B:BY MORTAR','B:BOMBS'],['G:AND SHELLS','B:OF EVERY','B:CALIBRE,'],['G:COMING FROM','B:EVERY','G:DIRECTION,']],
- gaz=['G:THOSE HOURS','B:ON END','B:SPENT IN','G:OUR GAS MASKS,'],
+ gaz=['G:THOSE ENDLESS','B:HOURS','B:SPENT IN','G:OUR GAS MASKS,'],
  fusee=['G:ALWAYS THE SAME','B:POILUS.'],
- cote=['G:WE CLIMBED','B:OUR CALVARY','B:UP HILL 304','G:OR HARTMANNSWILLERKOPF,'],
- jour=['G:NOW THAT VICTORY','B:HAS COME','G:TO FREE OUR','B:HOMES,'],
- sous='G:OR 22 FRANCS 80.',
- hiver=['B:AH! THOSE WINTERS,','G:THOSE LONG WINTERS','G:SPENT IN THE LINE,','B:NO SHELTER,','B:NO FIRE,','B:NO SLEEP,','G:OUR FEET FROZEN,'],
+ cote=['G:WE CLIMBED','B:OUR CALVARY','B:ON HILL 304','G:OR HARTMANNSWILLERKOPF,'],
+ jour=['G:NOW THAT','B:VICTORY','G:HAS FREED','B:OUR HOMES,'],
+ sous='G:OR 22.80 FRANCS.',
+ hiver=['B:OH, THOSE WINTERS,','G:THOSE LONG WINTERS','G:SPENT IN THE LINE,','B:NO SHELTER,','B:NO FIRE,','B:NO SLEEP,','G:OUR FEET FROZEN,'],
  feu=['G:DESERVE TO BE','B:ROASTED','B:OVER A SLOW FIRE'],
- memes_debut='G:“IT’S',memes_w=[.3,.15],memes_h='G:ALWAYS THE SAME ONES',memes_l='B:ALWAYS THE SAME ONES',memes_fin=['G:WHO GET','B:KILLED”'],
+ memes_debut='G:“IT’S',memes_w=[.3,.15],memes_h='G:ALWAYS THE SAME ONES',memes_l='B:ALWAYS THE SAME ONES',memes_fin=['G:WHO GET','B:KILLED.”'],
  poussiere=['B:THEIR YOUTH,','B:THEIR LOVE,','G:THEIR HOPES,','B:THEIR LIVES…'],
  gorge1=['B:WRING THEM','B:OUT OF'],gorge2=['G:THE WAR','B:PROFITEERS'],gorge_h=[.8,2.2],gorge_l=[.42,1.1],
  voix_pied=.17, # la place du bas des « p » de « happens »
- abas=['B:DOWN','B:WITH WAR!','G:LONG LIVE FRANCE,','G:LONG LIVE THE REPUBLIC','G:AND LONG LIVE HUMANITY.'])
+ abas=['B:DOWN','B:WITH WAR!','G:LONG LIVE FRANCE!','G:LONG LIVE THE REPUBLIC!','G:LONG LIVE HUMANITY!'])
 def mots(x):return [x] if isinstance(x,str) and x[1:2]==':' else [m for y in (x.values() if isinstance(x,dict) else x) for m in mots(y)] if isinstance(x,(list,dict)) else []
 MOTS_EN='|'.join(mots(SCENES_EN)+['B:%d'%i for i in range(10)]+['G:CENTIMES','G:FRANCS','B:SOU','B:SOUS'])
 FR=dict(src='discours-1921',lettres='lettres.js',mots=MOTS,scenes=None,voix=('« Pars','tranquille,','quoi qu’il','arrive,'),seul='Ils ont donné tout.',photo='Des soldats français installent un réseau de fils barbelés dans un champ.',base='')
