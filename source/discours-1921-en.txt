@@ -1,4 +1,4 @@
-# clip ouverture 36
+# clip ouverture 74
 Young ladies, ladies, gentlemen, my dear comrades,
 # lire rose
 In the name of the Poilus of the Great War, in the name of the village council and of the whole population, whom I have already had occasion to represent this year in other circumstances, I speak at the foot of this monument to salute the memory of those among us who died so that we might remain French. To the seventeen sons of Baâlons who, less fortunate than we were, never came out of the furnace, to the two civilian victims who died in German jails, all of whose names are now carved in marble, and to their grieving families, their widows and their orphans, I offer my deepest sympathy and our eternal gratitude.
@@ -6,7 +6,7 @@ In the name of the Poilus of the Great War, in the name of the village council a
 And now, if you will, and this time I speak for myself alone, let us go back seven years.
 # clip rembobine 105
 
-# clip orage 62
+# clip orage 74
 1 August 1914.
 Ill-fated day!…
 A stormy sky, heavy with electricity!
@@ -15,26 +15,26 @@ It is mobilisation!
 # lire blanc
 And whatever President Poincaré may say at the time, mobilisation is war…
 Yes, it is war! We know it, it is war!!!
-# clip tunnel 46
+# clip tunnel 84
 It is war, it is madness, it is barbarism taking hold once more.
 # lire noir
 With heavy hearts, we wait for the order to leave. Some have already gone, and for the others it will not be long.
 Well then! Since it must be… we are under attack, we have to defend ourselves!
 Two days later, we are at Verdun, others are elsewhere, but all of us are spread out along
-# clip front 58
+# clip front 70
 the immense line of fire
 which from now on will be called
 the front.
 # lire noir
 To retrace for you all the miseries the poilus endured (you remember them, comrades in arms) during more than four years spent on that line of hell, on the Marne, on the Yser, at Verdun, on the Piave, on the Somme, in the Dardanelles, in Salonika, on the British, Italian and Serbian fronts, everywhere… is for me a duty, and I will not fail in it. And if sleepless nights and days without alarm gave me all the time I needed to think and to write, let me call on my memory to say loud and clear what we suffered.
 Wretched poilus from the invaded regions, with no news of our families, with no money and no support at all, we did exactly the same service as the men from the rest of France. Abandoned by everyone, and by our members of parliament in particular (remember, comrades, that they generously granted us one sou a day for fifteen months, one sou a day to do that job)
-# clip sous 58
+# clip sous 66
 =One sou (five centimes) a day for fifteen months comes to about 456 sous, or 22 francs 80.
 # lire noir
 we had to endure, in the trenches, the foul weather of four winters in a row…
-# clip hiver 68
+# clip hiver 72
 Ah! Those winters, those long winters spent in the line, no shelter, no fire, no sleep, our feet frozen,
-# clip obus 62
+# clip obus 76
 always in the mud,
 under constant bombardment
 by mortar bombs
@@ -42,7 +42,7 @@ and shells of every calibre,
 coming from every direction,
 # lire noir
 under the never-ending threat of gas shells, trench raids, exploding mines or liquid fire,
-# clip gaz 60
+# clip gaz 64
 those hours on end spent in our gas masks,
 # lire gaz
 those four winters spent in camps full of mud and unwelcome guests, those local offensives, as useless as they were deadly, in which we took part, give me once again the right and the duty to curse war.
@@ -52,23 +52,23 @@ And on this subject, comrades, let me remind you that at the end of 1916 I wrote
 Then… only then did I understand that we had truly been abandoned, that we were being sacrificed, and that we would have to drink the cup of bitterness to the dregs.
 And indeed, with every attack, or even without an attack, and each time we went up the line, we left some of our comrades behind.
 For them, the war was over, and for us, wounded, sick or unharmed, the great nightmare went on. Lying in a bed in a field hospital or a base hospital, we had to listen to the screams of those among us who were being carried to the operating table. Ah! Those moans, those cries, those groans from men whom the shellfire had not completely torn to pieces, it was dreadful, impossible to describe… and those who, kings, emperors or others, are responsible for the war,
-# clip feu 62
+# clip feu 70
 deserve to be roasted over a slow fire
 # lire noir
 as a warning to anyone who might one day want to imitate them.
 When we had come out of hospital and had our ten days of convalescence, we had to go back to the front once more, and the same job began again, which made one joker say:
-# clip memes 50
+# clip memes 72
 “It’s always the same ones who get killed”
 # lire noir
 And he was right. In the factories or elsewhere, always the same shirkers,
-# clip fusee 78
+# clip fusee 84
 in front of the barbed wire,
 always the same poilus.
 # lire noir
 @photo-reseau-barbeles
 # lire rose
 And while over there, in the hell of the front,
-# clip cote 66
+# clip cote 76
 we climbed
 our Calvary
 up Hill 304
@@ -84,7 +84,7 @@ And I cannot go on without telling you what passed between us on Sunday 2 August
 # clip voix 95
 “Go, and don’t worry. Whatever happens,
 # reste jaune
-I will stay here
+I will stay,
 or at any rate I will be the last to leave. I fought in the war of 1870, and besides, I am not mayor just for the honour of it. You know that a mayor is another kind of soldier who, when there is danger, must stay at his post!”
 I agreed with him. I shook his hand. I was not to see him again when I came home, but he had kept his word.
 That is why, dear comrades, and you young people who are listening to me, I say to you: follow the example of Ernest Moreaux, whose whole life was one of work, honesty and energy. He came from the humblest ranks of society, he rose through his intelligence to the position in which you knew him, and he became the first citizen of this village. He too was a victim of the war, and his death is a loss to us all, for men of his mettle are what we lack today, and he would have spared neither his advice nor his time to help us rebuild.
@@ -92,16 +92,16 @@ And today, as we unveil this monument, at the foot of which we lay the Veterans�
 # lire vert2
 In the same spirit, I also salute all the civilians deported to Germany, two of whom did not come back. These men, these women brought food to a French soldier, and they were sentenced to one and two years in prison. At the foot of this monument, I say loud and clear that they did their duty.
 Comrades in arms, we can vouch for our seventeen companions who are gone: they too did their duty. To free their families from the foreign yoke, they met the hardest, the most terrible of fates. They gave the best and most precious things they had in them,
-# clip poussiere 44
+# clip poussiere 64
 their youth, their love, their hopes, their lives…
 They gave everything.
-# noms gris 36
+# noms gris 42
 =Here are the 19 names carved on the monument.
 # lire gris
 Let us bow low before their mortal remains which, like those of Auguste Jadon, will soon come to rest at the foot of this monument. Let us also salute the glorious, scattered remains of those who will sleep for ever on the fields of slaughter because they could not be found, Gaston Chopin and Fernand Vincent at Fleury, Jules Cheneaux at the Chemin des Dames, Lucien Jadon in the Argonne.
 Let us bow low before all these noble victims of the most criminal of wars. Dead of the Great War, sleep in peace! We will not forget you, and every year we will come to visit the monument that commemorates your sublime sacrifice.
 And now that peace has taken the place of war,
-# clip jour 74
+# clip jour 76
 now that Victory has come to free our homes,
 # lire bleu
 I turn to all those who are listening to me, to the young in particular, and I say to them: we fought the war, the war of liberation, and it is the right of those who fell that the crowd should come to their coffins and say:
@@ -112,14 +112,14 @@ So let us work, and let us make sure there are no more wars, for war is a crime.
 # lire orange
 Comrades in arms, a few words before I finish. Do not forget that if you had duties during the war (and terrible duties), today you have rights. Clemenceau said, from the rostrum of the Chamber, that you had rights over the Nation. You have rights over everything. You were first over there, it is only fair, it is only logical that you should be first here.
 Let us be united in our veterans’ associations, let us be united as we were at the front. “Unity is strength.” Let us be united, and our demands will be heard by our representatives. Men maimed in the war, widows, orphans, veterans, we have a right to something more than speeches and fine words. Pensions must be raised, the veterans’ allowance must come out of the pigeonholes of the Chamber, and if a few more millions are needed to get it done, it is quite simple: we only have to
-# clip gorge 60
+# clip gorge 74
 wring them out of the war profiteers
 # lire orange
 who got rich while we were under fire.
 # lire jaune
 In the name of the Poilus, thank you to the young men, and to the young women in particular, for the magnificent wreath given to our comrades, thank you to all those who came here with us, and in the name of everyone I pay a last tribute to the memory of our comrades who died for their country.
 Finally, I believe I speak for them as well as for the living when I cry out, loud and clear, at the foot of this monument:
-# clip abas 50
+# clip abas 76
 Down with war! Long live France, long live the Republic and long live Humanity.
 # lire jaune
 P.S.: Above all, we must help one another. That is why I am passing on to you the appeal made by the mayor of Blagny for the unfortunate war widow who was the victim of a terrible accident.

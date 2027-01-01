@@ -202,7 +202,7 @@ gaz(el){
   const S={o:0,g:0,v:0,m:0,h:0,t0:0,t1:0,t2:0,t3:0,b:0,f:0},K=X('gaz',['G:CES HEURES ENTIÈRES','B:PASSÉES AVEC','B:LE MASQUE','G:SUR LE NEZ,']);
   const verres=(W,H)=>W<H?{R:W*.365,d:W*.165,z:1.17,y:H*.47}:{R:H*.41,d:H*.33,z:1,y:H*.48};
   const texte=(W,H)=>{const{R,d,z,y}=verres(W,H),w=W<H?W*.74:R*2.35;return pile(K,(W-w)/2,w,W<H?[.98,1.5,1.7,.78]:[.8,.95,1.05,.58],R*z*1.3,y)};
-  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,.75,.75,.8],cran:1,sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.62,ease:'power3.inOut'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.5,ease:'sine.inOut'},.08).to(S,{h:1,duration:.72,ease:'none'},.08).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.34,ease:'sine.out'},.36);
+  return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,1,1,1],cran:1,sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.62,ease:'power3.inOut'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.5,ease:'sine.inOut'},.08).to(S,{h:1,duration:.72,ease:'none'},.08).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.34,ease:'sine.out'},.36);
       [0,1,2,3].forEach(i=>t.to(S,{['t'+i]:1,duration:.09,ease:'sine.out'},.36+i*.1));t.to(S,{f:1,duration:.16,ease:'sine.inOut'},.84)},
   dessine(c,W,H,T){const{R,d,z,y}=verres(W,H),re=(.5-.5*Math.cos(T*1.9))**1.4;
     if(S.o<=0){fond(c,W,H,'#000');return}if(S.f>=1){fond(c,W,H,GAZ);return}
@@ -318,7 +318,7 @@ hiver(){
 feu(){
   const S={b:0},o=document.createElement('canvas'),q=o.getContext('2d'),K=X('feu',['G:MÉRITENT D’ÊTRE','B:GRILLÉS','B:À PETIT FEU']);
   const texte=(W,H)=>{const m=marge(W)+W*.012;return pile(K,m,W-2*m,W<H?[1.05,1.75,1.5]:[1,1.05,1],H*(W<H?.5:.8),H/2)};
-  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},temps:[.08,.5,.97],tenue:.25,tl(t){t.to(S,{b:1,duration:.84,ease:'none'},.1)},
+  return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},temps:[.08,.5,.97],pas:[1,.7],tenue:.25,tl(t){t.to(S,{b:1,duration:.84,ease:'none'},.1)},
   dessine(c,W,H,T){const e=.8;if(o.width!==Math.round(W*e)||o.height!==Math.round(H*e)){o.width=Math.round(W*e);o.height=Math.round(H*e)}
     const f=mele(H*1.12,-H*.22,S.b);q.setTransform(e,0,0,e,0,0);q.clearRect(0,0,W,H);
     q.globalCompositeOperation='source-over';q.fillStyle='#fff';
@@ -335,7 +335,7 @@ memes(){
   const S={n:0,r:0,c:0},cle=P=>P?X('memes_h','G:TOUJOURS LES MÊMES'):X('memes_l','B:TOUJOURS LES MÊMES'),DEB=X('memes_debut','G:« CE SONT'),LD=X('memes_w',[.5,.26]);
   const fin=(W,H)=>pile(X('memes_fin',['G:QUI SE FONT','B:TUER »']),marge(W),W-2*marge(W),W<H?[1.1,1.75]:[.9,1.15],H*(W<H?.5:.8),H/2);
   const mur=(W,H)=>{const m=marge(W),w=W-2*m,P=W<H,w0=w*LD[P?0:1],h0=nat(DEB,w0)*1.05,h=nat(cle(P),w)*(P?1.1:1),pas=h*(1+acc(cle(P))*1.25),g=h*(P?.5:.42),N=Math.min(6,Math.floor((H*.88-h0-g-h)/pas));return{m,w,P,w0,h0,h,pas,N,y:(H-h0-g-h-pas*N)/2,y0:(H-h0-g-h-pas*N)/2+h0+g}};
-  return{S,vivant:1,c:['rose','noir'],zone:(W,H)=>[mur(W,H).y,fin(W,H).bas],temps:[.05,.46,.69,.88],pas:[1,.8,.9],cran:1,tl(t){t.to(S,{n:1,duration:.36,ease:'power2.out'},.09).to(S,{r:1,duration:.22,ease:'none'},.46).to(S,{c:1,duration:.001},.76)},
+  return{S,vivant:1,c:['rose','noir'],zone:(W,H)=>[mur(W,H).y,fin(W,H).bas],temps:[.05,.46,.69,.88],pas:[1,.9,1],cran:1,tl(t){t.to(S,{n:1,duration:.36,ease:'power2.out'},.09).to(S,{r:1,duration:.22,ease:'none'},.46).to(S,{c:1,duration:.001},.76)},
   dessine(c,W,H,T){
     if(S.c>.5){fond(c,W,H,'#000');c.fillStyle=ROSE;for(const l of fin(W,H).L)mot(c,...l);return}
     const{m,w,P,w0,h0,h,pas,N,y,y0}=mur(W,H),K=cle(P);fond(c,W,H,ROSE);c.fillStyle='#000';mot(c,DEB,m,y,w0,h0);
@@ -347,7 +347,7 @@ memes(){
 // 9. Sa bonne grosse voix : chaque lettre s'épaissit quand la voix passe dessus
 voix(el){
   const S={p:0},L=$('i',el),bloc=$('.ligne',el);
-  return{S,vivant:1,c:['jaune','jaune'],zone:(W,H)=>{const h=bloc.reduce((a,l)=>a+l.offsetHeight,0);return[(H-h)/2,(H+h)/2]},temps:[.08,.95],tenue:.2,tl(t){t.to(S,{p:1,duration:.86,ease:'none'},.06)},
+  return{S,vivant:1,c:['jaune','jaune'],zone:(W,H)=>{const h=bloc.reduce((a,l)=>a+l.offsetHeight,0);return[(H-h)/2,(H+h)/2+h/bloc.length*X('voix_pied',.1)]},temps:[.08,.95],tenue:.2,tl(t){t.to(S,{p:1,duration:.86,ease:'none'},.06)},
   dessine(c,W,H,T){const n=L.length;L.forEach((l,i)=>{const d=S.p*(n+7)-i,v=lisse(0,6,d),o=v*(1-lisse(7,16,d))*Math.sin(T*9-i*.7)*60;l.style.fontWeight=Math.round(borne(400+v*470+o,400,900));l.style.opacity=(.16+.84*lisse(0,2,d)).toFixed(3);l.style.transform=`scaleY(${(1+.22*Math.sin(borne(d/8)*Math.PI)).toFixed(3)})`})}}
 },
 // 10. Ils ont tout donné : les mots partent en poussière, le vent les emporte
@@ -414,7 +414,7 @@ noms(el){
 gorge(){
   const S={j:-.19,n:0,k:0,m:0,s:0,l:0,mo:0,ou:0};let trait,cle='';
   const texte=(k,W,H)=>pile(k?X('gorge2',['B:AUX PROFITEURS','G:DE LA GUERRE']):X('gorge1',['B:FAIRE RENDRE','B:GORGE']),marge(W),W-2*marge(W),W<H?(k?X('gorge_h',[1.9,1.35]):[1.9,1.9]):(k?X('gorge_l',[1.2,.8]):[1.05,.85]),H*(W<H?.42:.56),H/2);
-  return{S,vivant:1,c:['orange','orange'],zone:(W,H)=>[texte(0,W,H).haut,texte(1,W,H).bas],temps:[.3,.58,.79,.99],pas:[1,.8,1.1],cran:1,evts:[[.46,t=>t.fromTo(S,{mo:0},{mo:1,duration:.14,ease:'power3.in'},0).fromTo(S,{s:0},{s:1,duration:.001},.13).to(S,{s:0,duration:.55,ease:'power1.out'},.14)],[.68,t=>t.fromTo(S,{ou:0},{ou:1,duration:.34,ease:'back.out(1.5)'},0).fromTo(S,{m:0},{m:1,duration:2.9,ease:'none'},.04)]],tl(t){t.to(S,{n:1,duration:.15,ease:'sine.inOut'},.14).to(S,{j:.115,duration:.15,ease:'power2.out'},.14).to(S,{j:.06,duration:.14,ease:'sine.inOut'},.3).to(S,{l:1,duration:.13,ease:'sine.in'},.5).set(S,{k:1},.56).to(S,{j:-.19,duration:.1,ease:'power2.in'},.85).to(S,{n:0,l:0,duration:.13,ease:'sine.inOut'},.85)},
+  return{S,vivant:1,c:['orange','orange'],zone:(W,H)=>[texte(0,W,H).haut,texte(1,W,H).bas],temps:[.3,.58,.79,.99],pas:[1,.9,1.1],cran:1,evts:[[.46,t=>t.fromTo(S,{mo:0},{mo:1,duration:.14,ease:'power3.in'},0).fromTo(S,{s:0},{s:1,duration:.001},.13).to(S,{s:0,duration:.55,ease:'power1.out'},.14)],[.68,t=>t.fromTo(S,{ou:0},{ou:1,duration:.34,ease:'back.out(1.5)'},0).fromTo(S,{m:0},{m:1,duration:2.9,ease:'none'},.04)]],tl(t){t.to(S,{n:1,duration:.15,ease:'sine.inOut'},.14).to(S,{j:.115,duration:.15,ease:'power2.out'},.14).to(S,{j:.06,duration:.14,ease:'sine.inOut'},.3).to(S,{l:1,duration:.13,ease:'sine.in'},.5).set(S,{k:1},.56).to(S,{j:-.19,duration:.1,ease:'power2.in'},.85).to(S,{n:0,l:0,duration:.13,ease:'sine.inOut'},.85)},
   dessine(c,W,H,T){const jj=mele(S.j,.5,S.mo*(1-S.ou)),P=W<H,cl=W+'x'+H;if(cle!==cl){cle=cl;trait=crocs(W,H)}
     fond(c,W,H,ORANGE);c.save();if(S.s>0)c.translate(Math.sin(S.s*61)*S.s**2*W*.02,Math.cos(S.s*47)*S.s**2*H*.018);
     // la gorge : la lumière se resserre au fond
@@ -439,7 +439,7 @@ abas(){
   const S={f:0,q:0,s:0,e:0,k:0,a:0,b:0,c:0},K=X('abas',['B:À BAS','B:LA GUERRE !','G:VIVE LA FRANCE,','G:VIVE LA RÉPUBLIQUE','G:ET VIVE L’HUMANITÉ.']);
   const fin=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.6,1.7,1.15,1.1,1.1]:[1,1,.9,.9,.9],H*(W<H?.56:.76),H*(W<H?.5:.54));
   const debut=(W,H)=>H*(W<H?.21:.52);
-  return{S,c:['jaune','jaune'],zone:(W,H)=>{const b=fin(W,H).bas;return[b-debut(W,H),b]},temps:[.1,.4,.69,.78,.93],pas:[1,1.05,.55,.65],cran:1,evts:[[.2,t=>t.fromTo(S,{f:0},{f:1,duration:.44,ease:'power3.in'},0).fromTo(S,{q:0},{q:1,duration:.06,ease:'power2.out'},.44).to(S,{q:0,duration:.75,ease:'elastic.out(1.1,.35)'},.5).fromTo(S,{s:0},{s:1,duration:.001},.44).to(S,{s:0,duration:.6,ease:'power1.out'},.45).fromTo(S,{e:0},{e:1,duration:1.1,ease:'power2.out'},.44)]],tl(t){t.to(S,{k:1,duration:.12,ease:'power3.inOut'},.5);['a','b','c'].forEach((k,i)=>t.to(S,{[k]:1,duration:.08,ease:'back.out(1.6)'},.6+i*.09))},
+  return{S,c:['jaune','jaune'],zone:(W,H)=>{const b=fin(W,H).bas;return[b-debut(W,H),b]},temps:[.1,.4,.69,.78,.93],pas:[1,1,.75,.8],cran:1,evts:[[.2,t=>t.fromTo(S,{f:0},{f:1,duration:.44,ease:'power3.in'},0).fromTo(S,{q:0},{q:1,duration:.06,ease:'power2.out'},.44).to(S,{q:0,duration:.75,ease:'elastic.out(1.1,.35)'},.5).fromTo(S,{s:0},{s:1,duration:.001},.44).to(S,{s:0,duration:.6,ease:'power1.out'},.45).fromTo(S,{e:0},{e:1,duration:1.1,ease:'power2.out'},.44)]],tl(t){t.to(S,{k:1,duration:.12,ease:'power3.inOut'},.5);['a','b','c'].forEach((k,i)=>t.to(S,{[k]:1,duration:.08,ease:'back.out(1.6)'},.6+i*.09))},
   dessine(c,W,H){fond(c,W,H,JAUNE);c.save();if(S.f>=1&&S.s>0)c.translate(Math.sin(S.s*47)*S.s*W*.012,Math.cos(S.s*39)*S.s*H*.018);c.fillStyle='#000';
     const F=fin(W,H),bas=F.bas,P=W<H,m=marge(W),w=W-2*m,g=H*(P?.02:.032),plat=H*(P?.032:.05),hA=P?nat(K[0],w)*2:H*.52;
     const fA=mele(-H*.03,bas-plat-g,S.f),hq=hA*(1-S.q*.16),yG=Math.max(bas-debut(W,H),fA+g),t=S.k,large=1+.05*S.q,[A,G,...V]=F.L;
@@ -481,7 +481,11 @@ A1.forEach(A=>{const{el,P,cv,c}=A;A.p=0;A.t=0;A.neuf=1;
   ScrollTrigger.create({trigger:el,start:'top bottom+=10%',end:'bottom top-=10%',onToggle:s=>actif(s.isActive),onRefresh:s=>{if(actifs.has(A))A.mesure();actif(s.isActive)}});
 });
 // Avance la scène vers l'endroit où l'on est rendu, avec un peu d'inertie, et déclenche ce qui se joue en vrai temps
-function avancer(A,dt){const but=lecture(A,A.p);A.t=A.neuf||Math.abs(but-A.t)<.0002?but:A.t+(but-A.t)*(1-Math.exp(-dt/.13));A.tl.time(A.t);
+// Un grand coup de pouce fait défiler les phrases à peu près une par une, 0,45 s chacune. Si l'animation a plus d'une phrase de retard, elle accélère pour rattraper.
+const VITE=.45;
+function avancer(A,dt){const but=lecture(A,A.p);let d=(but-A.t)*(1-Math.exp(-dt/.13));
+  if(A.p>0&&A.p<1&&A.P.cran){const Y=A.Y0;let i=0;while(i<Y.length-2&&A.t>=Y[i+1]-(d<0?1e-6:-1e-6))i++;const m=Math.max(Y[i+1]-Y[i],Math.abs(but-A.t))/VITE*dt;d=borne(d,-m,m)}
+  A.t=A.neuf||Math.abs(but-A.t)<.0002?but:A.t+d;A.tl.time(A.t);
   const passes=A.evts.filter(e=>A.t>=e.t&&!e.la);passes.forEach((e,i)=>{e.la=1;if(A.neuf||i<passes.length-1)e.r.pause().progress(1);else e.r.timeScale(1).play(0)});
   for(const e of A.evts)if(e.la&&A.t<e.t-.004){e.la=0;if(A.neuf)e.r.pause().progress(0);else e.r.timeScale(3.5).reverse()}A.neuf=0}
 // La couleur du navigateur (barre d'adresse, bords quand on tire la page) suit ce qu'on voit

@@ -155,7 +155,7 @@ h1.cri{margin-top:0}
 .ligne{display:block;white-space:nowrap;font-family:var(--texte);font-size:var(--voix);line-height:1.14;text-align:center}
 .ligne i{font-style:normal;display:inline-block;font-weight:400}
 /* « je resterai là » : la phrase ne bouge plus tant que le passage n'est pas fini */
-.reste .ancre{position:sticky;top:0;background:var(--p);z-index:1;padding:.5em 0 .3em;margin-bottom:calc(var(--E)*.5)}
+.reste .ancre{position:sticky;top:0;background:var(--p);z-index:1;padding:.5em 0 calc(var(--voix)*.15);margin-bottom:calc(var(--E)*.5)}
 .reste .ancre::after{content:"";position:absolute;inset:100% 0 auto;height:26px;background:linear-gradient(var(--p),transparent);pointer-events:none}
 .reste .ancre p{font:900 var(--voix)/1.14 var(--texte);text-align:center;white-space:nowrap}
 /* les noms : sans animation, une simple liste */
@@ -170,7 +170,7 @@ h1.cri{margin-top:0}
 /* 1925 : collé au mur */
 .mur{display:flow-root}
 .collage{background:#ffe9b8;width:min(100%,38em);padding:clamp(18px,2.4cqw,32px) clamp(18px,2.8cqw,40px);margin:-6px auto 0;font-size:clamp(18px,1.6cqw,22px);transform:rotate(-1.1deg);box-shadow:0 1px 0 #0003}
-.c1{margin-left:0}.c2{margin-right:0;transform:rotate(.9deg);background:#fff3a6}.c3{margin-left:12%;transform:rotate(-.5deg);background:#ffd7c2}.c4{margin-right:9%;transform:rotate(1.3deg)}.c0{background:#ffdf8a;transform:rotate(.4deg)}
+.c1{margin-left:0}.c2{margin-right:0;transform:rotate(.9deg);background:#fff3a6}.c3{margin-left:12%;width:min(88%,38em);transform:rotate(-.5deg);background:#ffd7c2}.c4{margin-right:9%;transform:rotate(1.3deg)}.c0{background:#ffdf8a;transform:rotate(.4deg)}
 
 /* 1927 : le troupeau */
 .troupeau{overflow:hidden;margin:clamp(20px,4cqw,60px) calc(50cqw - 50vw);border-bottom:10px solid #000}

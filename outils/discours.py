@@ -43,6 +43,7 @@ SCENES_EN=dict(
  memes_debut='G:“IT’S',memes_w=[.3,.15],memes_h='G:ALWAYS THE SAME ONES',memes_l='B:ALWAYS THE SAME ONES',memes_fin=['G:WHO GET','B:KILLED”'],
  poussiere=['B:THEIR YOUTH,','B:THEIR LOVE,','G:THEIR HOPES,','B:THEIR LIVES…'],
  gorge1=['B:WRING THEM','B:OUT OF'],gorge2=['G:THE WAR','B:PROFITEERS'],gorge_h=[.8,2.2],gorge_l=[.42,1.1],
+ voix_pied=.17, # la place du bas des « p » de « happens »
  abas=['B:DOWN','B:WITH WAR!','G:LONG LIVE FRANCE,','G:LONG LIVE THE REPUBLIC','G:AND LONG LIVE HUMANITY.'])
 def mots(x):return [x] if isinstance(x,str) and x[1:2]==':' else [m for y in (x.values() if isinstance(x,dict) else x) for m in mots(y)] if isinstance(x,(list,dict)) else []
 MOTS_EN='|'.join(mots(SCENES_EN)+['B:%d'%i for i in range(10)]+['G:CENTIMES','G:FRANCS','B:SOU','B:SOUS'])
