@@ -8,6 +8,8 @@ C'est la suite du [Carnet de poilu](https://takcastel.github.io/carnet-de-poilu/
 - `style.css` : la mise en page. Chaque année a son papier de couleur. Le blanc est réservé à l'État, comme le voulait la loi de 1881.
 - `python3 outils/partage.py` : image de partage.
 
+Le discours de 1921 existe aussi en anglais (`en/`). Le texte est dans `source/discours-1921-en.txt`, et les mots dessinés dans les scènes sont dans `SCENES_EN` (`outils/discours.py`). Les deux doivent rester identiques.
+
 Le site en ligne vient de la branche `gh-pages`, copie exacte de `main`. Pour mettre à jour : `git push origin main main:gh-pages`.
 
 Textes et documents réunis par Philippe Déglisière. Polices : Bowlby One, League Gothic, Besley, Old Standard TT (licence SIL OFL).

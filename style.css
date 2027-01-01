@@ -108,6 +108,7 @@ figcaption{font:400 23px/1.2 var(--gothique);margin-top:12px}
 /* Barre des années */
 .barre{background:#000;color:#fff;display:flex;flex-wrap:wrap;align-items:stretch}
 .barre>a{font:400 30px/1 var(--gothique);text-decoration:none;padding:14px clamp(16px,4vw,72px) 11px;flex:1 0 auto}
+.barre>.langue{flex:0 0 auto;font-size:24px;padding-top:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .ans{display:flex;flex:1 1 560px}
 .ans a{flex:1;background:var(--p);color:#000;text-align:center;text-decoration:none;font:400 28px/1 var(--gothique);padding:15px 4px 12px}
 .ans a[aria-current],.ans a:hover,.ans a:focus-visible{background:#000;color:var(--p)}
@@ -237,7 +238,7 @@ h1.cri{margin-top:0}
 }
 @media(max-width:700px){
   .placard{grid-template-columns:1fr}.placard a{min-height:0}
-  .barre>a{padding:12px 16px 9px}.ans{flex-wrap:wrap}.ans a{flex:1 0 11%;font-size:24px;padding:13px 0 10px}
+  .barre>a{padding:12px 16px 9px}.barre>.langue{padding-top:16px;font-size:22px}.ans{flex-wrap:wrap}.ans a{flex:1 0 11%;font-size:24px;padding:13px 0 10px}
   .unes{grid-template-columns:minmax(0,1fr)}
   .collage{margin-left:auto;margin-right:auto}
   .jour{padding-top:0}

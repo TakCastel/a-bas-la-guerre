@@ -115,10 +115,14 @@ P[1939]=('vert2','B:DÉFENSE|G:DE PÉNÉTRER ET D’ENLEVER DU BOIS|B:D. A.',
 ANS=list(P)
 RES={1919:'Il rentre et trouve sa ferme vidée',1921:'Son discours devant le monument aux morts',1925:'Il perd les élections et répond dans le journal',1927:'Les moutons, les bois et les pommiers',1931:'Il retourne sur le champ de bataille',1932:'Son discours à l’enterrement d’un ami politique',1937:'Une année dans son agenda',1938:'Il loue la ferme et vend ses bêtes',1939:'La guerre recommence'}
 def nav(ici=None):return '<nav class="ans" aria-label="Années">'+''.join(f'<a href="{a}.html" style="--p:var(--{P[a][0]})"'+(' aria-current="page"' if a==ici else '')+f'>{a}</a>' for a in ANS)+'</nav>'
-def page(f,titre,corps,theme,cls='',scripts=''):
-    an=f[:4] if f[:4].isdigit() else None;d=RES[int(an)]+'. Les textes d’Alcide Déglisière, paysan et ancien combattant des Ardennes.' if an else 'La vie d’Alcide Déglisière entre les deux guerres, avec ses discours, ses lettres et ses agendas.';im=f'partage-{an or "fr"}.jpg'
+SITE='https://takcastel.github.io/a-bas-la-guerre/'
+def page(f,titre,corps,theme,cls='',scripts='',lang='fr',d=None):
+    an=f[:4] if f[:4].isdigit() else None;b='../' if '/' in f else '';im=f'partage-{an or lang}.jpg'
+    d=d or (RES[int(an)]+'. Les textes d’Alcide Déglisière, paysan et ancien combattant des Ardennes.' if an else 'La vie d’Alcide Déglisière entre les deux guerres, avec ses discours, ses lettres et ses agendas.')
+    autres=f'<link rel="alternate" hreflang="fr" href="{SITE}1921.html"><link rel="alternate" hreflang="en" href="{SITE}en/">\n' if an=='1921' or lang=='en' else ''
+    os.makedirs(os.path.dirname(f) or '.',exist_ok=True)
     open(f,'w').write(f'''<!doctype html>
-<html lang="fr">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -126,17 +130,17 @@ def page(f,titre,corps,theme,cls='',scripts=''):
 <meta name="description" content="{d}">
 <meta name="theme-color" content="{theme}">
 <meta property="og:type" content="book"><meta property="og:title" content="{titre}"><meta property="og:description" content="{d}">
-<meta property="og:url" content="https://takcastel.github.io/a-bas-la-guerre/{'' if f=='index.html' else f}">
-<meta property="og:image" content="https://takcastel.github.io/a-bas-la-guerre/img/{im}?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{titre}">
-<meta property="og:site_name" content="À bas la guerre !"><meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="{SITE}{f.replace('index.html','')}">
+<meta property="og:image" content="{SITE}img/{im}?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{titre}">
+<meta property="og:site_name" content="{'Down with war!' if lang=='en' else 'À bas la guerre !'}"><meta property="og:locale" content="{'en_GB' if lang=='en' else 'fr_FR'}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/icone.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+{autres}<link rel="icon" href="{b}img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="{b}fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{b}style.css">
 </head>
 <body class="{cls}">
 {corps}
-{scripts}<script src="defile.js"></script>
+{scripts}<script src="{b}defile.js"></script>
 </body>
 </html>''')
 C=dict(re.findall(r'--(\w+):(#\w+)',open('style.css').read()))
@@ -145,10 +149,16 @@ page('index.html','À bas la guerre ! Alcide Déglisière, 1919-1939',f'''<heade
 <img class="portrait" src="img/portrait-alcide.jpg" width="576" height="800" alt="Alcide Déglisière" fetchpriority="high"></div></div></header>
 <main class="placard">{mur}</main>
 <footer class="bas"><a href="{CARNET}">Carnet de poilu, 1914-1919</a><p>Textes réunis et transcrits par Philippe Déglisière, son petit-fils. Les fautes de transcription ont été corrigées.</p></footer>''',C['jaune'],'accueil')
+CLIP=lambda b,l:''.join(f'<script src="{b}{x}"></script>' for x in ('vendor/gsap.min.js','vendor/EasePack.min.js','vendor/ScrollTrigger.min.js',l,'ambiance.js','clip1921.js'))
 for k,a in enumerate(ANS):
     c,_,corps=P[a];s=ANS[k+1] if k+1<len(ANS) else None
     suite=f'<a class="apres" href="{s}.html" style="--p:var(--{P[s][0]})"><span class="n">{s}</span>{cri(P[s][1],"div")}<p class="res">{e(RES[s])}</p></a>' if s else f'<a class="apres" href="{CARNET}" style="--p:var(--jaune)"><span class="n">1914-1919</span>{cri("B:CARNET|B:DE POILU","div")}</a>'
-    page(f'{a}.html',f'{a}. Alcide Déglisière, À bas la guerre !',f'''<header class="barre"><a href="index.html">Alcide Déglisière</a>{nav(a)}</header>
+    page(f'{a}.html',f'{a}. Alcide Déglisière, À bas la guerre !',f'''<header class="barre"><a href="index.html">Alcide Déglisière</a>{'<a class="langue" href="en/" hreflang="en" lang="en">Read in English</a>' if a==1921 else ''}{nav(a)}</header>
 <main class="affiche a{a}" style="--p:var(--{c})"><div class="feuille">{corps}</div></main>
-{suite}''',C[c],f'an{a}','<script src="vendor/gsap.min.js"></script><script src="vendor/EasePack.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="lettres.js"></script><script src="ambiance.js"></script><script src="clip1921.js"></script>' if a==1921 else '')
+{suite}''',C[c],f'an{a}',CLIP('','lettres.js') if a==1921 else '')
+# Le discours de 1921 en anglais : même page, mêmes scènes, autres mots (source/discours-1921-en.txt et SCENES_EN dans discours.py)
+page('en/index.html','Down with war! A speech by Alcide Déglisière, 1921',f'''<header class="barre"><a href="../index.html">Alcide Déglisière</a><a class="langue" href="../1921.html" hreflang="fr" lang="fr">Lire en français</a></header>
+<main class="affiche a1921" style="--p:var(--rose)"><div class="feuille">{cri('G:UNVEILING OF THE MEMORIAL|B:IN THE CEMETERY|B:OF BAÂLONS','h1')}{mot('Alcide Déglisière was a farmer in the Ardennes, in north-eastern France, and a soldier for the whole of the First World War. On Sunday 14 August 1921, his village of 300 people unveils its war memorial, in front of a crowd of about 600. Four men give a speech. Alcide speaks as a veteran.','“Poilus”, which means “hairy ones”, is what the French called their soldiers. “Shirkers” were the men who had found a way to avoid the front. Here is the whole speech.')}<p class="date">Baâlons, 12 August 1921</p></div>{discours.page(globals(),discours.EN)}</main>
+<a class="apres" href="{CARNET}en/" style="--p:var(--jaune)"><span class="n">1914-1919</span>{cri("B:HIS WAR|B:DIARY","div")}<p class="res">Alcide’s war, day by day, in English</p></a>
+<footer class="bas"><a href="../index.html" hreflang="fr">The rest of this site, in French</a><p>Speech collected and transcribed by Philippe Déglisière, Alcide’s grandson. Translated from the French.</p></footer>''',C['rose'],'an1921 an-en',CLIP('../','lettres-en.js'),'en','In August 1921, a French farmer back from the trenches speaks at the unveiling of his village’s war memorial.')
 print([ (a,len(open(f'{a}.html').read())) for a in ANS])

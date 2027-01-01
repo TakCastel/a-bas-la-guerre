@@ -11,6 +11,8 @@ const borne=(x,a=0,b=1)=>x<a?a:x>b?b:x,mele=(a,b,t)=>a+(b-a)*t,lisse=(a,b,x)=>{x
 
 // Dessine un mot : y est le haut des capitales, h leur hauteur. Les accents et les virgules dépassent, comme en vraie typo.
 const CAP=LETTRES.c;
+// Les mots de chaque scène. Une autre langue les remplace par les siens (window.SCENES, dans lettres-en.js).
+const X=(n,d)=>(window.SCENES||{})[n]??d;
 function mot(c,cle,x,y,w,h,trait){
   if(h<.5||w<.5)return;
   const m=MOTS[cle],[x0,,x1]=m.b,ex=w/(x1-x0),ey=h/CAP[cle[0]];
@@ -94,7 +96,7 @@ function crocs(W,H){const n=W<700?5:11,p=W/n,L=[];for(let i=-1;i<=n;i++){const x
 const PLANS={
 // 1. Il s'adresse à chacun : le mot qu'on lit prend toute la place et comprime les autres
 ouverture(){
-  const S={a:1,b:.3,c:.3,d:.3},K=W=>W<1000?['G:MESDEMOISELLES,','G:MESDAMES,','G:MESSIEURS,','G:MES CHERS CAMARADES,']:['B:MESDEMOISELLES,','B:MESDAMES,','B:MESSIEURS,','G:MES CHERS CAMARADES,'];
+  const S={a:1,b:.3,c:.3,d:.3},K=W=>W<1000?X('ouverture',['G:MESDEMOISELLES,','G:MESDAMES,','G:MESSIEURS,','G:MES CHERS CAMARADES,']):X('ouverture2',['B:MESDEMOISELLES,','B:MESDAMES,','B:MESSIEURS,','G:MES CHERS CAMARADES,']);
   const T=(W,H)=>H*(W<H?.46:.78);
   return{S,c:['rose','rose'],zone:(W,H)=>[(H-T(W,H))/2,(H+T(W,H))/2],temps:[.04,.315,.555,.79,.97],cran:1,tl(t){const e='power3.inOut',o={duration:.16,ease:e};
     t.to(S,{a:.3,b:1,...o},.1).to(S,{b:.3,c:1,...o},.35).to(S,{c:.3,d:1,...o},.59).to(S,{a:.5,b:.5,c:.5,d:.5,duration:.13,ease:e},.82)},
@@ -121,7 +123,7 @@ orage(el){
   const S={x0:0,x1:0,x2:0,x3:0,a:0},P=$('.eclairs p',el),K=[.3,.7,.42,.62];let B=[],cle='';
   const eclair=(n,W,H)=>{let p=[[K[n]*W,-10],[(K[n]+(hasard(n+9)-.5)*.3)*W,H*.5]];
     for(let d=0,a=H*.17;d<6;d++,a*=.55){const q=[p[0]];for(let i=1;i<p.length;i++){const A=p[i-1],Z=p[i];q.push([(A[0]+Z[0])/2+(hasard(n*99+d*31+i)-.5)*a*1.5,(A[1]+Z[1])/2+(hasard(n*57+d*17+i)-.5)*a*.4],Z)}p=q}return p};
-  const affiche=(W,H)=>pile(['B:C’EST LA','B:MOBILISATION !'],marge(W),W-2*marge(W),W<H?[1.5,2]:[1,1.7],H*(W<H?.5:.8),H/2);
+  const affiche=(W,H)=>pile(X('orage',['B:C’EST LA','B:MOBILISATION !']),marge(W),W-2*marge(W),W<H?X('orage_h',[1.5,2]):X('orage_l',[1,1.7]),H*(W<H?.5:.8),H/2);
   return{S,vivant:1,c:['nuit','blanc'],zone:(W,H)=>[0,affiche(W,H).bas],temps:[.13,.32,.51,.7,.96],cran:1,evts:[0,1,2,3].map(i=>[.035+.19*i,t=>t.fromTo(S,{['x'+i]:0},{['x'+i]:1,duration:1.5,ease:'none'})]),tl(t){t.to(S,{a:1,duration:.1,ease:'power2.in'},.8)},
   dessine(c,W,H,T){if(cle!==W+'x'+H){cle=W+'x'+H;B=[0,1,2,3].map(n=>eclair(n,W,H))}
     fond(c,W,H,NUIT);
@@ -139,8 +141,8 @@ orage(el){
 },
 // 4. La guerre arrive droit sur nous : on traverse chaque mot, et l'encre finit par tout recouvrir
 tunnel(){
-  const S={z0:.43,z1:0,z2:0,z3:0,z4:0},G=[['B:C’EST LA','B:GUERRE,'],['B:C’EST LA','B:FOLIE,'],['B:C’EST LA','B:BARBARIE'],['G:QUI REPREND'],['B:SES DROITS.']];let B=[],cle='';
-  const lignes=(g,W,H)=>{const w=W*(W<H?.74:.72);return pile(g,(W-w)/2,w,g.map(k=>W<H?(k[0]==='B'?1.6:1.2):1),H*(W<H?.42:.7),H/2)};
+  const S={z0:.43,z1:0,z2:0,z3:0,z4:0},G=X('tunnel',[['B:C’EST LA','B:GUERRE,'],['B:C’EST LA','B:FOLIE,'],['B:C’EST LA','B:BARBARIE'],['G:QUI REPREND'],['B:SES DROITS.']]);let B=[],cle='';
+  const lignes=(g,W,H)=>{const w=W*(W<H?.74:.72);return pile(g,(W-w)/2,w,g.map((k,i)=>(W<H?(k[0]==='B'?1.6:1.2):1)*(g[1]&&!i?X('tunnel_t',1):1)),H*(W<H?.42:.7),H/2)};
   const bloc=(c,g,W,H)=>{const L=lignes(g,W,H).L;
     // le point d'encre le plus épais près du centre : c'est par là qu'on passe
     const dedans=(X,Y)=>L.some(([k,x,y,w,h])=>{const m=MOTS[k],[x0,,x1]=m.b;if(X<x||X>x+w||Y<y||Y>y+h)return false;const u=(X-x)*(x1-x0)/w+x0,v=(Y-y-h)*CAP[k[0]]/h;return m.l.some(([q,dx])=>o.isPointInPath(trace(q),u-dx,v))});
@@ -160,7 +162,7 @@ tunnel(){
 },
 // La ligne de feu : l'horizon s'allume d'un bout à l'autre, puis « LE FRONT. » sort de terre devant les lueurs, en dernier.
 front(el){
-  const S={o:0,l:-.05,k:0,fl:0},P=$('.eclairs p',el),K='B:LE FRONT.';
+  const S={o:0,l:-.05,k:0,fl:0},P=$('.eclairs p',el),K=X('front','B:LE FRONT.');
   const g=(W,H)=>{const m=marge(W),w=W-2*m,h=Math.min(H*(W<H?.16:.3),nat(K,w)*(W<H?2:1));return{m,w,h,y:H*.66}};
   return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.17,H*.76],temps:[.1,.34,.57,.88],tenue:.6,cran:1,evts:[[.71,t=>t.fromTo(S,{k:0},{k:1,duration:1.15,ease:'power3.out'},0).fromTo(S,{fl:0},{fl:1,duration:.16,ease:'power2.in'},0).to(S,{fl:0,duration:1.5,ease:'power2.out'},.16)]],tl(t){t.to(S,{o:1,duration:.1,ease:'sine.out'},.03).to(S,{l:1.32,duration:.42,ease:'none'},.05)
     .fromTo(P[0],{autoAlpha:.35},{autoAlpha:1,duration:.05,ease:'none'},.03).to(P[0],{autoAlpha:0,duration:.03,ease:'none'},.43).fromTo(P[1],{autoAlpha:0},{autoAlpha:1,duration:.05,ease:'none'},.47)},
@@ -175,7 +177,7 @@ front(el){
 },
 // Les bombardements : chaque explosion éclaire une phrase, la terre monte et retombe devant
 obus(el){
-  const S={w:1,a0:0,a1:0,a2:0,a3:0},P=$('.eclairs p',el),B=[{K:['G:SOUS LES','B:BOMBARDEMENTS','G:CONTINUELS'],x:.3},{K:['B:DE TORPILLES'],x:.68},{K:['G:ET D’ENGINS','B:DE TOUS','B:CALIBRES,'],x:.42},{K:['G:VENANT DE','B:TOUTES','G:LES DIRECTIONS,'],x:.5}],D=[.065,.28,.48,.69];
+  const S={w:1,a0:0,a1:0,a2:0,a3:0},P=$('.eclairs p',el),B=X('obus',[['G:SOUS LES','B:BOMBARDEMENTS','G:CONTINUELS'],['B:DE TORPILLES'],['G:ET D’ENGINS','B:DE TOUS','B:CALIBRES,'],['G:VENANT DE','B:TOUTES','G:LES DIRECTIONS,']]).map((K,i)=>({K,x:[.3,.68,.42,.5][i]})),D=[.065,.28,.48,.69];
   const texte=(i,W,H)=>{const w=(W-2*marge(W))*(W<H?.94:.72);return pile(B[i].K,(W-w)/2,w,B[i].K.map(k=>W<H?(k[0]==='B'?1.6:.78):(k[0]==='B'?1:.6)),H*(W<H?.42:.58),H*.4)};
   const lueur=a=>a<=0?0:a<.03?a/.03:Math.exp(-(a-.03)*3)*.82+.18;
   return{S,vivant:1,c:['neige','noir'],zone:(W,H)=>[0,H*.78],temps:[.02,.175,.385,.58,.88],cran:1,evts:D.map((d,i)=>[d,t=>{t.fromTo(S,{['a'+i]:0},{['a'+i]:1,duration:i>2?3:2.5,ease:'none'},0);if(!i)t.fromTo(S,{w:1},{w:0,duration:.4,ease:'power2.out'},0).fromTo(P[0],{autoAlpha:1},{autoAlpha:0,duration:.02},0)}]),tl(t){},
@@ -197,7 +199,7 @@ obus(el){
 },
 // Le gaz : des soldats s'éloignent et se perdent dans le nuage, on enfile le masque, et tout se passe derrière les verres. La buée monte à chaque respiration.
 gaz(el){
-  const S={o:0,g:0,v:0,m:0,h:0,t0:0,t1:0,t2:0,t3:0,b:0,f:0},K=['G:CES HEURES ENTIÈRES','B:PASSÉES AVEC','B:LE MASQUE','G:SUR LE NEZ,'];
+  const S={o:0,g:0,v:0,m:0,h:0,t0:0,t1:0,t2:0,t3:0,b:0,f:0},K=X('gaz',['G:CES HEURES ENTIÈRES','B:PASSÉES AVEC','B:LE MASQUE','G:SUR LE NEZ,']);
   const verres=(W,H)=>W<H?{R:W*.365,d:W*.165,z:1.17,y:H*.47}:{R:H*.41,d:H*.33,z:1,y:H*.48};
   const texte=(W,H)=>{const{R,d,z,y}=verres(W,H),w=W<H?W*.74:R*2.35;return pile(K,(W-w)/2,w,W<H?[.98,1.5,1.7,.78]:[.8,.95,1.05,.58],R*z*1.3,y)};
   return{S,vivant:1,c:['noir','gaz'],zone:(W,H)=>[H*.36,H*.3],temps:[.24,.46,.56,.66,.79],pas:[1.15,.75,.75,.8],cran:1,sortie:.42,mord:.22,evts:[[.31,t=>t.fromTo(S,{m:0},{m:1,duration:.62,ease:'power3.inOut'})]],tl(t){t.to(S,{o:1,duration:.14,ease:'sine.out'},.06).to(S,{v:1,duration:.5,ease:'sine.inOut'},.08).to(S,{h:1,duration:.72,ease:'none'},.08).to(S,{g:1,duration:.56,ease:'sine.in'},.24).to(S,{b:1,duration:.34,ease:'sine.out'},.36);
@@ -213,7 +215,7 @@ gaz(el){
 },
 // La fusée éclairante : elle monte, éclate, et redescend en balançant. Les lettres et les piquets jettent leur ombre vers l'horizon.
 fusee(el){
-  const S={r:0,b:0,d:0,i:0,f:0},P=$('.eclairs p',el),K=['G:TOUJOURS LES MÊMES','B:POILUS.'];
+  const S={r:0,b:0,d:0,i:0,f:0},P=$('.eclairs p',el),K=X('fusee',['G:TOUJOURS LES MÊMES','B:POILUS.']);
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1,1.75]:[.62,.72],H*(W<H?.3:.4),H*(W<H?.66:.62));
   return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[H*.2,texte(W,H).bas+H*.05],temps:[.18,.56,.82],tenue:.4,evts:[[.07,t=>t.fromTo(S,{r:0},{r:1,duration:1.15,ease:'power2.out'},0).fromTo(S,{b:0},{b:1,duration:.07,ease:'none'},1.12).fromTo(S,{i:0},{i:1.3,duration:.09,ease:'power2.in'},1.14).to(S,{i:1,duration:.7,ease:'power2.out'},1.23).fromTo(P[0],{opacity:.4},{opacity:1,duration:.08},1.14)]],tl(t){t.fromTo(P[0],{visibility:'visible'},{visibility:'visible',duration:.001,immediateRender:true},0).set(P[0],{visibility:'hidden'},.44).to(S,{d:1,duration:.62,ease:'none'},.22).to(S,{f:1,duration:.12,ease:'sine.in'},.86)},
   dessine(c,W,H,T){const P=W<H,hz=H*.5,bal=Math.sin(S.d*11+T*.9)*W*.018;
@@ -240,7 +242,7 @@ fusee(el){
 },
 // La montée à la Côte 304 : la caméra grimpe avec la colonne, la pluie tombe, le ciel rougeoie derrière la crête
 cote(){
-  const S={y:0},K=['G:NOUS MONTIONS','B:NOTRE CALVAIRE','B:À LA CÔTE 304','G:OU À L’HARTMANNSWILLERKOPF,'],PAR=[1.22,1.1,1,.9],COUL=[[9,11,16],[17,21,30],[27,33,46],[38,46,62]];
+  const S={y:0},K=X('cote',['G:NOUS MONTIONS','B:NOTRE CALVAIRE','B:À LA CÔTE 304','G:OU À L’HARTMANNSWILLERKOPF,']),PAR=[1.22,1.1,1,.9],COUL=[[9,11,16],[17,21,30],[27,33,46],[38,46,62]];
   const bosse=(x,i,W)=>Math.sin(x/W*7+i*2.1)*.010+Math.sin(x/W*17+i*4.7)*.006+Math.sin(x/W*41+i)*.0028;
   return{S,vivant:1,c:['nuit','nuit'],zone:(W,H)=>[0,H],temps:[.04,.34,.64,.94],tenue:.35,tl(t){t.to(S,{y:1,duration:.9,ease:'none'},.04)},
   dessine(c,W,H,T){const P=W<H,an=P?-.2:-.115,pente=Math.tan(-an),D=H*1.34,m=marge(W),haut0=H*.37,L=[];
@@ -261,7 +263,7 @@ cote(){
 },
 // Le lever du jour : les nuages gris du papier s'ouvrent, le soleil passe entre les lettres
 jour(){
-  const S={o:0,s:0,g:1,b:0,r:0},K=['G:QUE LA VICTOIRE','B:EST VENUE','G:DÉLIVRER NOS','B:CHAUMIÈRES,'],O=document.createElement('canvas'),q=O.getContext('2d');let cle='';
+  const S={o:0,s:0,g:1,b:0,r:0},K=X('jour',['G:QUE LA VICTOIRE','B:EST VENUE','G:DÉLIVRER NOS','B:CHAUMIÈRES,']),O=document.createElement('canvas'),q=O.getContext('2d');let cle='';
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.05,1.25,.95,1.5]:[.62,.7,.55,.8],H*(W<H?.5:.76),H/2);
   return{S,vivant:1,c:['gris','bleu'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},temps:[.1,.52,.97],tenue:.3,tl(t){t.to(S,{g:0,duration:.14,ease:'none'},.07).to(S,{o:1,duration:.62,ease:'sine.inOut'},.12).to(S,{s:1,duration:.56,ease:'sine.out'},.16).to(S,{r:1,duration:.26,ease:'sine.inOut'},.22).to(S,{r:0,duration:.2,ease:'none'},.7).to(S,{b:1,duration:.2,ease:'sine.inOut'},.76)},
   dessine(c,W,H,T){const sy=H*mele(.74,.36,S.s),L=texte(W,H).L;
@@ -272,11 +274,11 @@ jour(){
 },
 // 5. Les sous, comptés après la phrase : les pièces tombent, le compteur suit, et ça fait quinze piles, une par mois
 sous(el){
-  const S={n:0,q:0,e:0,f:0},N=456;let reel=0,der=-9;const leg=$('.legende',el)[0];
+  const S={n:0,q:0,e:0,f:0},N=456,TOT=X('sous','G:SOIT 22 FRANCS 80.');let reel=0,der=-9;const leg=$('.legende',el)[0];
   const chute=t=>t<.74?(t/.74)**2:1-Math.sin((t-.74)/.26*Math.PI)*.03;
   // « 456 SOUS » : trois cases de même largeur pour les chiffres, pour que rien ne bouge quand ça compte
   const lg=k=>(MOTS[k].b[2]-MOTS[k].b[0])/CAP.B,cs=Math.max(...[0,1,2,3,4,5,6,7,8,9].map(d=>lg('B:'+d)))*1.05,tout=cs*3+.34+lg('B:SOUS');
-  const titre=(W,H)=>{const m=marge(W),P=W<H,w=(W-2*m)*(P?1:.62),et=P?1.45:1.05,hb=w/tout,h1=hb*et,h=nat('G:SOIT 22 FRANCS 80.',w)*(P?1.05:.8),y=P?H*.155:H*.13;return{m:(W-w)/2,w,P,hb,h1,h,y,y2:y+h1+h*.5}};
+  const titre=(W,H)=>{const m=marge(W),P=W<H,w=(W-2*m)*(P?1:.62),et=P?1.45:1.05,hb=w/tout,h1=hb*et,h=nat(TOT,w)*(P?1.05:.8),y=P?H*.155:H*.13;return{m:(W-w)/2,w,P,hb,h1,h,y,y2:y+h1+h*.5}};
   // quinze piles, une par mois, sur deux ou trois rangs
   const piles=(W,H)=>{const P=W<H,rg=P?[5,5,5]:[8,7],w=W-2*marge(W),L=[];rg.forEach((n,i)=>{const z=1-(rg.length-1-i)*(P?.1:.13),col=w/rg[0]*z,rx=col*(P?.43:.4),ry=rx*.3,ep=H*(P?.215:.29)*z/31,y=H*(P?.925:.93)-ry-(rg.length-1-i)*H*(P?.082:.13);for(let k=0;k<n;k++)L.push({i,z,x:W/2+(k-(n-1)/2)*col+(hasard(k+i*7)-.5)*col*.08,y,rx,ry,ep})});return L};
   return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>[leg.offsetTop||H*.06,H*(W<H?.94:.96)],temps:[.1,.36,.62,.92],tenue:.25,tl(t){t.fromTo(leg,{autoAlpha:.35},{autoAlpha:1,duration:.06,ease:'none'},.02).to(S,{e:1,duration:.09,ease:'power2.out'},.03).to(S,{n:1,duration:.68,ease:'none'},.09).to(S,{q:1,duration:.05,ease:'power2.out'},.83)},
@@ -299,11 +301,11 @@ sous(el){
     const v2=Math.round(borne(reel-29,0,lachees)),X1=m+cs*3*hb+.34*hb,ch=String(v2).split('').map((d,i,t)=>{const q=lg('B:'+d)*hb;return['B:'+d,m+(3-t.length+i+.5)*cs*hb-q/2,y,q,h1]});
     if(v2>0)lumiere(c,W,H,[...ch,[v2<2?'B:SOU':'B:SOUS',X1,y,lg(v2<2?'B:SOU':'B:SOUS')*hb,h1]],l);
     // le total en francs n'arrive que quand la dernière pièce est posée
-    const fr=S.q*borne((reel-N-28)/2);if(fr>0){c.globalAlpha=fr;lumiere(c,W,H,[['G:SOIT 22 FRANCS 80.',m,y2+(1-fr)*h*.3,w,h]],l);c.globalAlpha=1}}}
+    const fr=S.q*borne((reel-N-28)/2);if(fr>0){c.globalAlpha=fr;lumiere(c,W,H,[[TOT,m,y2+(1-fr)*h*.3,w,h]],l);c.globalAlpha=1}}}
 },
 // 6. Les hivers : la neige monte et avale les mots
 hiver(){
-  const S={s:0,y:0},K=['B:AH ! CES HIVERS,','G:CES LONGS HIVERS','G:PASSÉS EN LIGNE,','B:SANS ABRI,','B:SANS FEU,','B:SANS SOMMEIL','G:ET LES PIEDS GELÉS,'];
+  const S={s:0,y:0},K=X('hiver',['B:AH ! CES HIVERS,','G:CES LONGS HIVERS','G:PASSÉS EN LIGNE,','B:SANS ABRI,','B:SANS FEU,','B:SANS SOMMEIL','G:ET LES PIEDS GELÉS,']);
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),K.map(k=>W<H?(k[0]==='B'?1.45:1.1):1),W<H?H*.6:1e5,H/2);
   return{S,vivant:1,c:['nuit','neige'],zone:(W,H)=>{const t=texte(W,H);return[0,t.t>H*.84?H*.92:t.bas]},temps:[.08,.55,.98],tenue:.3,tl(t){t.to(S,{y:1,duration:.8,ease:'sine.inOut'},.1).to(S,{s:1,duration:.72,ease:'sine.in'},.24)},
   dessine(c,W,H,T){const t=texte(W,H),dy=t.t>H*.84?mele(H*.1,H*.92-t.t,S.y)-(H-t.t)/2:0,niv=mele(HT*1.1,-H*.16,S.s);
@@ -314,7 +316,7 @@ hiver(){
 },
 // 7. À petit feu : les lettres brûlent par le bas, la chaleur les fait trembler
 feu(){
-  const S={b:0},o=document.createElement('canvas'),q=o.getContext('2d'),K=['G:MÉRITENT D’ÊTRE','B:GRILLÉS','B:À PETIT FEU'];
+  const S={b:0},o=document.createElement('canvas'),q=o.getContext('2d'),K=X('feu',['G:MÉRITENT D’ÊTRE','B:GRILLÉS','B:À PETIT FEU']);
   const texte=(W,H)=>{const m=marge(W)+W*.012;return pile(K,m,W-2*m,W<H?[1.05,1.75,1.5]:[1,1.05,1],H*(W<H?.5:.8),H/2)};
   return{S,vivant:1,c:['noir','noir'],zone:(W,H)=>{const t=texte(W,H);return[t.haut,t.bas]},temps:[.08,.5,.97],tenue:.25,tl(t){t.to(S,{b:1,duration:.84,ease:'none'},.1)},
   dessine(c,W,H,T){const e=.8;if(o.width!==Math.round(W*e)||o.height!==Math.round(H*e)){o.width=Math.round(W*e);o.height=Math.round(H*e)}
@@ -330,13 +332,13 @@ feu(){
 },
 // 8. Toujours les mêmes : la phrase laisse des copies d'elle-même, encore et encore. Puis plus rien.
 memes(){
-  const S={n:0,r:0,c:0},cle=P=>P?'G:TOUJOURS LES MÊMES':'B:TOUJOURS LES MÊMES';
-  const fin=(W,H)=>pile(['G:QUI SE FONT','B:TUER »'],marge(W),W-2*marge(W),W<H?[1.1,1.75]:[.9,1.15],H*(W<H?.5:.8),H/2);
-  const mur=(W,H)=>{const m=marge(W),w=W-2*m,P=W<H,w0=P?w*.5:w*.26,h0=nat('G:« CE SONT',w0)*1.05,h=nat(cle(P),w)*(P?1.1:1),pas=h*(1+acc(cle(P))*1.25),g=h*(P?.5:.42),N=Math.min(6,Math.floor((H*.88-h0-g-h)/pas));return{m,w,P,w0,h0,h,pas,N,y:(H-h0-g-h-pas*N)/2,y0:(H-h0-g-h-pas*N)/2+h0+g}};
+  const S={n:0,r:0,c:0},cle=P=>P?X('memes_h','G:TOUJOURS LES MÊMES'):X('memes_l','B:TOUJOURS LES MÊMES'),DEB=X('memes_debut','G:« CE SONT'),LD=X('memes_w',[.5,.26]);
+  const fin=(W,H)=>pile(X('memes_fin',['G:QUI SE FONT','B:TUER »']),marge(W),W-2*marge(W),W<H?[1.1,1.75]:[.9,1.15],H*(W<H?.5:.8),H/2);
+  const mur=(W,H)=>{const m=marge(W),w=W-2*m,P=W<H,w0=w*LD[P?0:1],h0=nat(DEB,w0)*1.05,h=nat(cle(P),w)*(P?1.1:1),pas=h*(1+acc(cle(P))*1.25),g=h*(P?.5:.42),N=Math.min(6,Math.floor((H*.88-h0-g-h)/pas));return{m,w,P,w0,h0,h,pas,N,y:(H-h0-g-h-pas*N)/2,y0:(H-h0-g-h-pas*N)/2+h0+g}};
   return{S,vivant:1,c:['rose','noir'],zone:(W,H)=>[mur(W,H).y,fin(W,H).bas],temps:[.05,.46,.69,.88],pas:[1,.8,.9],cran:1,tl(t){t.to(S,{n:1,duration:.36,ease:'power2.out'},.09).to(S,{r:1,duration:.22,ease:'none'},.46).to(S,{c:1,duration:.001},.76)},
   dessine(c,W,H,T){
     if(S.c>.5){fond(c,W,H,'#000');c.fillStyle=ROSE;for(const l of fin(W,H).L)mot(c,...l);return}
-    const{m,w,P,w0,h0,h,pas,N,y,y0}=mur(W,H),K=cle(P);fond(c,W,H,ROSE);c.fillStyle='#000';mot(c,'G:« CE SONT',m,y,w0,h0);
+    const{m,w,P,w0,h0,h,pas,N,y,y0}=mur(W,H),K=cle(P);fond(c,W,H,ROSE);c.fillStyle='#000';mot(c,DEB,m,y,w0,h0);
     for(let i=N;i>0;i--){const Y=y0+pas*i*S.n,x=m+Math.sin(T*1.1-i*.55)*W*.008*S.n*Math.min(1,i/2),plein=S.r*N>=i;
       c.fillStyle=c.strokeStyle=ROSE;mot(c,K,x,Y,w,h);if(plein)mot(c,K,x,Y,w,h,W*.007);c.fillStyle=c.strokeStyle='#000';
       if(plein)mot(c,K,x,Y,w,h);else{c.globalAlpha=(1-i/(N+3))**.8;mot(c,K,x,Y,w,h,Math.max(1.2,W*.0016));c.globalAlpha=1}}
@@ -350,7 +352,7 @@ voix(el){
 },
 // 10. Ils ont tout donné : les mots partent en poussière, le vent les emporte
 poussiere(el){
-  const S={p0:0,p1:0,p2:0,p3:0},K=['B:LEUR JEUNESSE,','B:LEUR AMOUR,','G:LEURS ESPÉRANCES,','B:LEUR VIE…'],seul=$('.seul',el)[0];let cle='',R=[];
+  const S={p0:0,p1:0,p2:0,p3:0},K=X('poussiere',['B:LEUR JEUNESSE,','B:LEUR AMOUR,','G:LEURS ESPÉRANCES,','B:LEUR VIE…']),seul=$('.seul',el)[0];let cle='',R=[];
   const texte=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.9,1.9,1.2,2]:[1.1,1.1,1,1.1],H*(W<H?.5:.82),H/2);
   const prepare=(W,H)=>{const o=document.createElement('canvas'),q=o.getContext('2d',{willReadFrequently:true});
     R=texte(W,H).L.map(([k,x0,y0,w,h])=>{const dy=h*.35,s=Math.max(2.4,Math.sqrt(W*h/9000));o.width=W;o.height=Math.ceil(h*1.7);mot(q,k,x0,dy,w,h);const d=q.getImageData(0,0,W,o.height).data,P=[];for(let y=s/2;y<o.height;y+=s)for(let x=s/2;x<W;x+=s)if(d[(Math.floor(y)*W+Math.floor(x))*4+3]>120)P.push(x,y-dy,Math.random(),Math.random());return{k,x:x0,y:y0,w,h,P,s}})};
@@ -411,7 +413,7 @@ noms(el){
 // 11. Rendre gorge : des crocs noirs se referment, l'or luit dans la fente, puis tout ressort
 gorge(){
   const S={j:-.19,n:0,k:0,m:0,s:0,l:0,mo:0,ou:0};let trait,cle='';
-  const texte=(k,W,H)=>pile(k?['B:AUX PROFITEURS','G:DE LA GUERRE']:['B:FAIRE RENDRE','B:GORGE'],marge(W),W-2*marge(W),W<H?(k?[1.9,1.35]:[1.9,1.9]):(k?[1.2,.8]:[1.05,.85]),H*(W<H?.42:.56),H/2);
+  const texte=(k,W,H)=>pile(k?X('gorge2',['B:AUX PROFITEURS','G:DE LA GUERRE']):X('gorge1',['B:FAIRE RENDRE','B:GORGE']),marge(W),W-2*marge(W),W<H?(k?X('gorge_h',[1.9,1.35]):[1.9,1.9]):(k?X('gorge_l',[1.2,.8]):[1.05,.85]),H*(W<H?.42:.56),H/2);
   return{S,vivant:1,c:['orange','orange'],zone:(W,H)=>[texte(0,W,H).haut,texte(1,W,H).bas],temps:[.3,.58,.79,.99],pas:[1,.8,1.1],cran:1,evts:[[.46,t=>t.fromTo(S,{mo:0},{mo:1,duration:.14,ease:'power3.in'},0).fromTo(S,{s:0},{s:1,duration:.001},.13).to(S,{s:0,duration:.55,ease:'power1.out'},.14)],[.68,t=>t.fromTo(S,{ou:0},{ou:1,duration:.34,ease:'back.out(1.5)'},0).fromTo(S,{m:0},{m:1,duration:2.9,ease:'none'},.04)]],tl(t){t.to(S,{n:1,duration:.15,ease:'sine.inOut'},.14).to(S,{j:.115,duration:.15,ease:'power2.out'},.14).to(S,{j:.06,duration:.14,ease:'sine.inOut'},.3).to(S,{l:1,duration:.13,ease:'sine.in'},.5).set(S,{k:1},.56).to(S,{j:-.19,duration:.1,ease:'power2.in'},.85).to(S,{n:0,l:0,duration:.13,ease:'sine.inOut'},.85)},
   dessine(c,W,H,T){const jj=mele(S.j,.5,S.mo*(1-S.ou)),P=W<H,cl=W+'x'+H;if(cle!==cl){cle=cl;trait=crocs(W,H)}
     fond(c,W,H,ORANGE);c.save();if(S.s>0)c.translate(Math.sin(S.s*61)*S.s**2*W*.02,Math.cos(S.s*47)*S.s**2*H*.018);
@@ -434,12 +436,12 @@ gorge(){
 },
 // 12. « À bas » tombe et écrase « la guerre »
 abas(){
-  const S={f:0,q:0,s:0,e:0,k:0,a:0,b:0,c:0};
-  const fin=(W,H)=>pile(['B:À BAS','B:LA GUERRE !','G:VIVE LA FRANCE,','G:VIVE LA RÉPUBLIQUE','G:ET VIVE L’HUMANITÉ.'],marge(W),W-2*marge(W),W<H?[1.6,1.7,1.15,1.1,1.1]:[1,1,.9,.9,.9],H*(W<H?.56:.76),H*(W<H?.5:.54));
+  const S={f:0,q:0,s:0,e:0,k:0,a:0,b:0,c:0},K=X('abas',['B:À BAS','B:LA GUERRE !','G:VIVE LA FRANCE,','G:VIVE LA RÉPUBLIQUE','G:ET VIVE L’HUMANITÉ.']);
+  const fin=(W,H)=>pile(K,marge(W),W-2*marge(W),W<H?[1.6,1.7,1.15,1.1,1.1]:[1,1,.9,.9,.9],H*(W<H?.56:.76),H*(W<H?.5:.54));
   const debut=(W,H)=>H*(W<H?.21:.52);
   return{S,c:['jaune','jaune'],zone:(W,H)=>{const b=fin(W,H).bas;return[b-debut(W,H),b]},temps:[.1,.4,.69,.78,.93],pas:[1,1.05,.55,.65],cran:1,evts:[[.2,t=>t.fromTo(S,{f:0},{f:1,duration:.44,ease:'power3.in'},0).fromTo(S,{q:0},{q:1,duration:.06,ease:'power2.out'},.44).to(S,{q:0,duration:.75,ease:'elastic.out(1.1,.35)'},.5).fromTo(S,{s:0},{s:1,duration:.001},.44).to(S,{s:0,duration:.6,ease:'power1.out'},.45).fromTo(S,{e:0},{e:1,duration:1.1,ease:'power2.out'},.44)]],tl(t){t.to(S,{k:1,duration:.12,ease:'power3.inOut'},.5);['a','b','c'].forEach((k,i)=>t.to(S,{[k]:1,duration:.08,ease:'back.out(1.6)'},.6+i*.09))},
   dessine(c,W,H){fond(c,W,H,JAUNE);c.save();if(S.f>=1&&S.s>0)c.translate(Math.sin(S.s*47)*S.s*W*.012,Math.cos(S.s*39)*S.s*H*.018);c.fillStyle='#000';
-    const F=fin(W,H),bas=F.bas,P=W<H,m=marge(W),w=W-2*m,g=H*(P?.02:.032),plat=H*(P?.032:.05),hA=P?nat('B:À BAS',w)*2:H*.52;
+    const F=fin(W,H),bas=F.bas,P=W<H,m=marge(W),w=W-2*m,g=H*(P?.02:.032),plat=H*(P?.032:.05),hA=P?nat(K[0],w)*2:H*.52;
     const fA=mele(-H*.03,bas-plat-g,S.f),hq=hA*(1-S.q*.16),yG=Math.max(bas-debut(W,H),fA+g),t=S.k,large=1+.05*S.q,[A,G,...V]=F.L;
     mot(c,A[0],(W-w*large)/2,mele(fA-hq,A[2],t),w*large,mele(hq,A[4],t));
     mot(c,G[0],m,mele(yG,G[2],t),w,mele(bas-yG,G[4],t));

@@ -1,10 +1,12 @@
 """Images affichées quand on partage un lien : une affiche par page, avec son titre et sa couleur. Usage : python3 outils/partage.py (demande playwright)"""
-import os,re
+import os,re,sys
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 s=open(R+'/index.html').read()
 L=[('fr','var(--jaune)',re.search(r'<h1.*?</h1>',s,re.S)[0],'Alcide Déglisière, 1919-1939')]
 for a,c,t,r in re.findall(r'<a href="(\d{4})\.html" style="--p:([^"]+)"><span class="n">\d+</span><div>(<div class="cri.*?</div>)<p class="res">(.*?)</p>',s,re.S):L.append((a,c,t,f'{a}. {r}'))
+sys.path.insert(0,R+'/outils');import construire   # reconstruit les pages et donne cri()
+L.append(('en','var(--rose)',construire.cri('B:DOWN|B:WITH WAR!','h1'),'1921. A French soldier speaks at his village’s war memorial'))
 with sync_playwright() as p:
     g=p.chromium.launch().new_page(viewport={'width':1200,'height':630})
     for a,c,t,r in L:
