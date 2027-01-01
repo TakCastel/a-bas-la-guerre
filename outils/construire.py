@@ -116,6 +116,8 @@ ANS=list(P)
 RES={1919:'Il rentre et trouve sa ferme vidée',1921:'Son discours devant le monument aux morts',1925:'Il perd les élections et répond dans le journal',1927:'Les moutons, les bois et les pommiers',1931:'Il retourne sur le champ de bataille',1932:'Son discours à l’enterrement d’un ami politique',1937:'Une année dans son agenda',1938:'Il loue la ferme et vend ses bêtes',1939:'La guerre recommence'}
 def nav(ici=None):return '<nav class="ans" aria-label="Années">'+''.join(f'<a href="{a}.html" style="--p:var(--{P[a][0]})"'+(' aria-current="page"' if a==ici else '')+f'>{a}</a>' for a in ANS)+'</nav>'
 SITE='https://takcastel.github.io/a-bas-la-guerre/'
+import hashlib
+def v(f):return f+'?v='+hashlib.md5(open(f,'rb').read()).hexdigest()[:8]   # change quand le fichier change : le navigateur ne garde pas l'ancien
 def page(f,titre,corps,theme,cls='',scripts='',lang='fr',d=None):
     an=f[:4] if f[:4].isdigit() else None;b='../' if '/' in f else '';im=f'partage-{an or lang}.jpg'
     d=d or (RES[int(an)]+'. Les textes d’Alcide Déglisière, paysan et ancien combattant des Ardennes.' if an else 'La vie d’Alcide Déglisière entre les deux guerres, avec ses discours, ses lettres et ses agendas.')
@@ -136,11 +138,11 @@ def page(f,titre,corps,theme,cls='',scripts='',lang='fr',d=None):
 <meta name="twitter:card" content="summary_large_image">
 {autres}<link rel="icon" href="{b}img/icone.svg" type="image/svg+xml">
 <link rel="preload" href="{b}fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{b}style.css">
+<link rel="stylesheet" href="{b}{v("style.css")}">
 </head>
 <body class="{cls}">
 {corps}
-{scripts}<script src="{b}defile.js"></script>
+{scripts}<script src="{b}{v("defile.js")}"></script>
 </body>
 </html>''')
 C=dict(re.findall(r'--(\w+):(#\w+)',open('style.css').read()))
@@ -149,7 +151,7 @@ page('index.html','À bas la guerre ! Alcide Déglisière, 1919-1939',f'''<heade
 <img class="portrait" src="img/portrait-alcide.jpg" width="576" height="800" alt="Alcide Déglisière" fetchpriority="high"></div></div></header>
 <main class="placard">{mur}</main>
 <footer class="bas"><a href="{CARNET}">Carnet de poilu, 1914-1919</a><p>Textes réunis et transcrits par Philippe Déglisière, son petit-fils. Les fautes de transcription ont été corrigées.</p></footer>''',C['jaune'],'accueil')
-CLIP=lambda b,l:''.join(f'<script src="{b}{x}"></script>' for x in ('vendor/gsap.min.js','vendor/EasePack.min.js','vendor/ScrollTrigger.min.js',l,'ambiance.js','clip1921.js'))
+CLIP=lambda b,l:''.join(f'<script src="{b}{v(x)}"></script>' for x in ('vendor/gsap.min.js','vendor/EasePack.min.js','vendor/ScrollTrigger.min.js',l,'ambiance.js','clip1921.js'))
 for k,a in enumerate(ANS):
     c,_,corps=P[a];s=ANS[k+1] if k+1<len(ANS) else None
     suite=f'<a class="apres" href="{s}.html" style="--p:var(--{P[s][0]})"><span class="n">{s}</span>{cri(P[s][1],"div")}<p class="res">{e(RES[s])}</p></a>' if s else f'<a class="apres" href="{CARNET}" style="--p:var(--jaune)"><span class="n">1914-1919</span>{cri("B:CARNET|B:DE POILU","div")}</a>'
