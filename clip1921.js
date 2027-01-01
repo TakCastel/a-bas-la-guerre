@@ -98,7 +98,7 @@ const PLANS={
 ouverture(){
   const S={a:1,b:.3,c:.3,d:.3},K=W=>W<1000?X('ouverture',['G:MESDEMOISELLES,','G:MESDAMES,','G:MESSIEURS,','G:MES CHERS CAMARADES,']):X('ouverture2',['B:MESDEMOISELLES,','B:MESDAMES,','B:MESSIEURS,','G:MES CHERS CAMARADES,']);
   const T=(W,H)=>H*(W<H?.46:.78);
-  return{S,c:['rose','rose'],zone:(W,H)=>[(H-T(W,H))/2,(H+T(W,H))/2],temps:[.02,.26,.5,.74,.98],libre:1,tenue:.15,tl(t){const e='sine.inOut',o={duration:.24,ease:e};
+  return{S,c:['rose','rose'],zone:(W,H)=>[(H-T(W,H))/2,(H+T(W,H))/2],temps:[.02,.26,.5,.74,.98],pas:[1,1,1,.8],libre:1,tenue:.15,sortie:.12,mord:.36,tl(t){const e='sine.inOut',o={duration:.24,ease:e};
     t.to(S,{a:.3,b:1,...o},.02).to(S,{b:.3,c:1,...o},.26).to(S,{c:.3,d:1,...o},.5).to(S,{a:.5,b:.5,c:.5,d:.5,...o},.74)},
   dessine(c,W,H){fond(c,W,H,ROSE);c.fillStyle='#000';const m=marge(W),k=K(W),L=[S.a,S.b,S.c,S.d],t=T(W,H),g=t*.028,d=k.map(q=>desc(q)*.9),u=(t-3*g)/L.reduce((a,p,i)=>a+p*(1+d[i]),0);let y=(H-t)/2;
     L.forEach((p,i)=>{const h=u*p;mot(c,k[i],m,y,W-2*m,h);y+=h*(1+d[i])+g})}}
