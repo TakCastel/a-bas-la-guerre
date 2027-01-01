@@ -250,3 +250,9 @@ h1.cri{margin-top:0}
 .images figure:last-child img{filter:brightness(1.35)}
 /* sur téléphone, les coupures ne sont plus justifiées : la colonne est trop étroite, ça ferait des trous entre les mots */
 @media(max-width:700px){.presse,.presse p{text-align:left;hyphens:manual;-webkit-hyphens:manual}.presse h3{text-wrap:balance;hyphens:manual;-webkit-hyphens:manual}}
+/* Téléphone : une petite flèche en bas à droite des grands liens, pour montrer qu'on peut appuyer */
+@media(max-width:700px){
+  .placard a,.apres{position:relative}
+  .placard a::after,.apres::after{content:"";position:absolute;right:16px;bottom:20px;width:22px;height:22px;background:currentColor;--f:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 11h18M11.5 3l8 8-8 8' fill='none' stroke='%23000' stroke-width='3.2'/%3E%3C/svg%3E");-webkit-mask:var(--f) center/contain no-repeat;mask:var(--f) center/contain no-repeat}
+  .placard .res{padding-right:40px}
+}
